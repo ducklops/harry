@@ -27,21 +27,52 @@
      bots      true = search engines still see the normal site
    ========================================================================= */
 window.HARRY_STATUS = /*STATUS*/{
-  "on": false,
-  "id": "",
+  "on": true,
+  "id": "down-2612031811",
   "type": "maintenance",
   "service": "",
-  "title": "",
-  "message": "",
-  "since": "",
-  "until": "",
-  "autoEnd": false,
-  "updates": [],
+  "title": "Maintenance Mode Test",
+  "message": "We're just testing maintenance mode and the site will be back quicker than you can verbally abuse me on Twitter.",
+  "since": "2026-12-03T18:11",
+  "until": "2026-12-03T18:18",
+  "autoEnd": true,
+  "updates": [
+    {
+      "at": "2026-12-03T18:14",
+      "label": "monitoring",
+      "text": "Double-checking"
+    },
+    {
+      "at": "2026-12-03T18:13",
+      "label": "fixing",
+      "text": "Repairing it for real"
+    },
+    {
+      "at": "2026-12-03T18:13",
+      "label": "identified",
+      "text": "Someone hit the server with a hammer again"
+    },
+    {
+      "at": "2026-12-03T18:13",
+      "label": "fixing",
+      "text": "Hitting it harder with my own hammer"
+    },
+    {
+      "at": "2026-12-03T18:13",
+      "label": "identified",
+      "text": "Someone hit the server with a hammer"
+    },
+    {
+      "at": "2026-12-03T18:13",
+      "label": "investigating",
+      "text": "Taking a magnifying glass to the server"
+    }
+  ],
   "links": [],
   "socials": true,
   "notify": true,
   "history": true,
-  "bots": false
+  "bots": true
 }/*END*/;
 
 (function () {
