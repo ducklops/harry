@@ -1,4 +1,14 @@
 {
   "trackingSince": "2026-12-03",
-  "incidents": []
+  "incidents": [
+    {
+      "id": "down-2612031811",
+      "type": "maintenance",
+      "service": "",
+      "title": "Maintenance Mode Test",
+      "start": "2026-12-03T18:11",
+      "end": "2026-12-03T18:18",
+      "note": ""
+    }
+  ]
 }
