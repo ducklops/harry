@@ -67,15 +67,31 @@
     .soc-slot { margin-top: calc(var(--u)*1.8) !important; }
   }
   /* pages that hang in the jungle as little wooden signs */
-  .jsign { position: absolute; z-index: 3; pointer-events: auto; text-decoration: none; transform: translateX(-50%); }
+  /* the signs live in an overlay above every foliage layer (so leaves never cover the lettering);
+     each one follows a 1px pin on its branch in the 3D scene, frame by frame, like the social dock */
+  .sign-dock { position: fixed; inset: 0; z-index: 5; pointer-events: none; transition: opacity .6s steps(4); }
+  .loading .sign-dock { opacity: 0; }
+  body.reading .sign-dock { visibility: hidden; }
+  .jpin { position: absolute; width: 1px; height: 1px; pointer-events: none; }
+  .jsign { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; text-decoration: none; will-change: transform; }
+  .jsign .plank { pointer-events: auto; }
   .jsign .swing { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: jsway 3.4s steps(10) infinite alternate; animation-delay: var(--d, 0s); }
   .jsign .rope { width: var(--px); height: var(--len, 30px); background: repeating-linear-gradient(180deg, #2a2018 0 calc(var(--px)*2), #4a3a2a calc(var(--px)*2) calc(var(--px)*4)); }
-  .jsign .plank { display: flex; align-items: center; gap: calc(var(--px)*2); padding: calc(var(--px)*2) calc(var(--px)*3); background: #6e4630;
-    box-shadow: inset 0 calc(var(--px)*-1) 0 #46281c, inset 0 var(--px) 0 #a87452, 0 0 0 var(--px) #1e120c, 0 calc(var(--px)*2) 0 var(--px) rgba(7,14,22,.45);
-    font: 600 max(11px, calc(var(--u)*1.15)) 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: #f6e8c8; text-shadow: 0 1px 0 #1e120c; white-space: nowrap; }
-  .jsign:hover .plank, .jsign:focus-visible .plank { background: #8e5e40; color: var(--lime); }
-  .jsign:hover .swing, .jsign:focus-visible .swing { animation-duration: 1s; }
-  .jsign:focus-visible { outline: none; } .jsign:focus-visible .plank { outline: 3px solid var(--lime); outline-offset: 3px; }
+  /* the wood dims with the time of day (on ::before), but the lettering never does, so it always reads clearly */
+  .jsign .plank { position: relative; isolation: isolate; display: flex; align-items: center; gap: calc(var(--px)*2); padding: calc(var(--px)*2) calc(var(--px)*3.5);
+    font: 600 max(13px, calc(var(--u)*1.3)) 'Pixelify Sans', monospace; letter-spacing: .07em; text-transform: uppercase; color: #fff4d8; white-space: nowrap;
+    text-shadow: 1px 0 0 #1e120c, -1px 0 0 #1e120c, 0 1px 0 #1e120c, 0 -1px 0 #1e120c, 0 2px 0 #1e120c; -webkit-font-smoothing: antialiased; }
+  .jsign .plank::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #7a4e34; filter: brightness(var(--wood, 1));
+    box-shadow: inset 0 calc(var(--px)*-1) 0 #46281c, inset 0 var(--px) 0 #a87452, 0 0 0 var(--px) #1e120c, 0 calc(var(--px)*2) 0 var(--px) rgba(7,14,22,.5); }
+  .jsign .plank img { filter: brightness(var(--wood, 1)); }
+  .jsign .rope { filter: brightness(var(--wood, 1)); }
+  .jsign .rope.short { height: calc(var(--px)*4); }
+  .jsign .plank + .rope { margin-top: 0; }
+  .jsign .plank { text-decoration: none; }
+  .jsign .plank:hover::before, .jsign .plank:focus-visible::before { background: #8e5e40; }
+  .jsign .plank:hover, .jsign .plank:focus-visible { color: var(--lime); }
+  .jsign:hover .swing, .jsign:focus-within .swing { animation-duration: 1s; }
+  .jsign .plank:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
   @keyframes jsway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
   #L-content .ch, #L-content .tile { pointer-events: auto; }
   /* social icons float above every foliage layer: an empty slot keeps their place in the
@@ -248,6 +264,7 @@
     <div class="layer" id="L-vine"  data-z="440"></div>
   </div>
 </div>
+<div class="sign-dock" id="signDock"></div>
 <div class="soc-dock" id="socDock">
   <nav class="socials" id="socials" aria-label="Social media"></nav>
   <div class="soc-label" id="socLabel" aria-hidden="true"></div>
@@ -604,22 +621,97 @@
   function sizePixelImgs(root) {
     root.querySelectorAll('img.px').forEach((img) => { const set = () => { const box = img.closest('.frame, .soc'), fit = box ? box.clientHeight * 0.78 / img.naturalHeight : PX; img.style.width = img.naturalWidth * Math.min(PX, Math.max(1, fit)) + 'px'; }; if (img.complete && img.naturalWidth) set(); else img.addEventListener('load', set, { once: true }); });
   }
-  const placeOf = (p) => p.place || (['trolley', 'trivia', 'arcade', 'shush'].includes(p.url) ? 'jungle' : 'menu');
+  const placeOf = (p) => p.place || (['trolley', 'trivia', 'arcade', 'shush', 'sloth', 'vocab'].includes(p.url) ? 'jungle' : 'menu');
   /** pages set to "In the jungle" hang as wooden signs from these branch spots (viewport %) */
   function jungleSigns(L, by) {
-    const spots = PORTRAIT ? [['B3', 74], ['B2', 26], ['B4', 70], ['B1', 30]] : [['B3', 86], ['B2', 20], ['B4', 79], ['B1', 7], ['B5', 89]];
-    const gm = gradeFor().mul, bright = ((gm[0] + gm[1] + gm[2]) / 3 * 1.1).toFixed(2);
-    (SITE.pages || []).filter((p) => placeOf(p) === 'jungle').slice(0, spots.length).forEach((p, i) => {
-      const [b, vx] = spots[i], vy = by(b, vx); if (vy == null) return;
-      const a = document.createElement('a'); a.className = 'jsign'; a.href = K.safeHref(p.url);
-      if (/^https?:/i.test(p.url || '')) { a.target = '_blank'; a.rel = 'noopener'; }
-      a.style.left = Math.round(X(vx)) * PX + 'px'; a.style.top = Math.round(Y(vy) + U(0.5)) * PX + 'px';
-      a.style.setProperty('--len', Math.round(U(2 + (i % 3) * 1.2)) * PX + 'px'); a.style.setProperty('--d', (-i * 1.3) + 's');
-      a.style.filter = `brightness(${bright})`;
-      a.innerHTML = `<span class="swing"><span class="rope"></span><span class="plank">${K.iconHTML(p, 'page', '', OVERRIDES, Math.round(U(1.9)))}<span>${K.esc(p.title || 'Page')}</span></span></span>`;
-      a.querySelectorAll('img.px').forEach((img) => { const set = () => { img.style.width = img.naturalWidth * PX + 'px'; img.style.imageRendering = 'pixelated'; }; img.complete && img.naturalWidth ? set() : img.addEventListener('load', set, { once: true }); });
-      L.appendChild(a);
+    // on phones the two high branches carry the doubled-up signs, where there's open sky above the title
+    const spots = PORTRAIT ? [['B3', 74], ['B1', 30], ['B2', 26], ['B4', 70]] : [['B3', 86], ['B2', 20], ['B4', 79], ['B1', 7], ['B5', 89]];
+    const gm = gradeFor().mul, wood = Math.min(1, Math.max(0.55, (gm[0] + gm[1] + gm[2]) / 3 * 1.1)).toFixed(2);
+    const pages = (SITE.pages || []).filter((p) => placeOf(p) === 'jungle').slice(0, spots.length * 2);
+    const live = spots.filter(([b, vx]) => by(b, vx) != null);
+    // one sign per spot, then a second plank hangs under the first few spots when there are more signs than branches
+    const groups = live.map(() => []);
+    if (PORTRAIT && pages.length > live.length) {
+      // phones: the shortest sign takes the top-left branch (beside the sloth's vine), the next ones the low branches,
+      // and the longest stack up under the top-right branch where there's open sky above the title
+      const byLen = pages.slice().sort((a, b) => String(a.title || '').length - String(b.title || '').length);
+      const order = [1, 2, 3].filter((k) => live[k]);
+      byLen.forEach((p, i) => { const k = i < order.length ? order[i] : 0; groups[k].push(p); });
+    } else pages.forEach((p, i) => { const g = groups[i % Math.max(1, live.length)]; if (g) g.push(p); });
+    const signs = [], dock = document.getElementById('signDock'); dock.innerHTML = '';
+    live.forEach(([b, vx], i) => {
+      const list = groups[i]; if (!list || !list.length) return;
+      const vy = by(b, vx);
+      const pin = document.createElement('i'); pin.className = 'jpin'; pin.setAttribute('aria-hidden', 'true');
+      pin.style.left = Math.round(X(vx)) * PX + 'px'; pin.style.top = Math.round(Y(vy) + U(0.5)) * PX + 'px'; L.appendChild(pin);
+      const box = document.createElement('div'); box.className = 'jsign'; box._pin = pin;
+      box.style.setProperty('--len', Math.round(U(2 + (i % 3) * 1.2)) * PX + 'px'); box.style.setProperty('--d', (-i * 1.3) + 's'); box.style.setProperty('--wood', wood);
+      box.innerHTML = '<span class="swing">' + list.map((p, k) => {
+        const ext = /^https?:/i.test(p.url || '');
+        return `<span class="rope${k ? ' short' : ''}"></span><a class="plank" href="${K.esc(K.safeHref(p.url))}"${ext ? ' target="_blank" rel="noopener"' : ''}>${K.iconHTML(p, 'page', '', OVERRIDES, Math.round(U(1.9)))}<span>${K.esc(p.title || 'Page')}</span></a>`;
+      }).join('') + '</span>';
+      box.querySelectorAll('img.px').forEach((img) => { const set = () => { img.style.width = img.naturalWidth * PX + 'px'; img.style.imageRendering = 'pixelated'; }; img.complete && img.naturalWidth ? set() : img.addEventListener('load', set, { once: true }); });
+      dock.appendChild(box); signs.push(box);
     });
+    SIGNS = signs; placeSigns();
+    // keep every sign on screen and clear of the others (rope lengthens rather than overlapping)
+    const tidy = () => {
+      // the big foreground fronds cover the screen edges, so keep signs well inside them on phones
+      const vw = innerWidth, M = PORTRAIT ? Math.round(vw * 0.17) : 14;
+      signs.forEach((el) => { el.style.marginLeft = '0px'; });
+      signs.forEach((el) => {
+        const sw = el.querySelector('.swing'), r = sw.getBoundingClientRect(), k = r.width / Math.max(1, sw.offsetWidth) || 1, half = r.width / 2 + 6;
+        const cx = r.left + r.width / 2, want = Math.min(vw - M - half, Math.max(M + half, cx));
+        if (Math.abs(want - cx) > 1) el.style.marginLeft = Math.round((want - cx) / k) + 'px';
+      });
+      // overlaps: measure the planks (not the rope), and lengthen the lower sign's rope until it clears
+      const box = (el) => { const ps = [...el.querySelectorAll('.plank')].map((x) => x.getBoundingClientRect()); return { left: Math.min(...ps.map((r) => r.left)), right: Math.max(...ps.map((r) => r.right)), top: Math.min(...ps.map((r) => r.top)), bottom: Math.max(...ps.map((r) => r.bottom)) }; };
+      const scale = (el) => { const sw = el.querySelector('.swing'); return sw.getBoundingClientRect().width / Math.max(1, sw.offsetWidth) || 1; };
+      for (let pass = 0; pass < 6; pass++) {
+        const rects = signs.map(box); let moved = false;
+        // the page menu tiles and the floating social icons must stay clear too
+        const blocks = [...document.querySelectorAll('#menu .tile, #socDock .soc')].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
+        signs.forEach((el, i) => {
+          if (moved) return; const R = rects[i];
+          const hit = blocks.find((B) => !(R.right + 6 < B.left || B.right + 6 < R.left || R.bottom + 6 < B.top || B.bottom + 6 < R.top));
+          if (!hit || hit.bottom + 60 > innerHeight) return;
+          const cur = parseFloat(el.style.getPropertyValue('--len')) || 0;
+          el.style.setProperty('--len', Math.round(cur + (hit.bottom - R.top + 10) / scale(el)) + 'px'); moved = true;
+        });
+        for (let a = 0; a < signs.length && !moved; a++) for (let c = a + 1; c < signs.length && !moved; c++) {
+          const A = rects[a], B = rects[c];
+          if (A.right + 8 < B.left || B.right + 8 < A.left || A.bottom + 8 < B.top || B.bottom + 8 < A.top) continue;
+          const li = A.top > B.top ? a : c, lower = signs[li], other = rects[li === a ? c : a], mine = rects[li];
+          const cur = parseFloat(lower.style.getPropertyValue('--len')) || 0, push = (other.bottom - mine.top + 10) / scale(lower);
+          lower.style.setProperty('--len', Math.round(cur + Math.max(4, push)) + 'px'); moved = true;
+        }
+        if (!moved) break;
+      }
+      // a phone sign pushed too low sits under the foreground fronds: move its planks up to the high branch with room
+      if (PORTRAIT && !tidy.moved) {
+        const low = signs.filter((el) => box(el).bottom > innerHeight - 70);
+        const tops = signs.filter((el) => !low.includes(el) && box(el).top < innerHeight * 0.4);
+        if (low.length && tops.length) {
+          low.forEach((el) => {
+            const n = (x) => x.querySelectorAll('.plank').length, right = tops.slice().sort((a, b) => box(b).left - box(a).left)[0];
+            const to = right && n(right) < 4 ? right : tops.slice().sort((a, b) => n(a) - n(b))[0], sw = to.querySelector('.swing');
+            [...el.querySelectorAll('.plank')].forEach((pl) => { const r = document.createElement('span'); r.className = 'rope short'; sw.append(r, pl); });
+            el.remove(); signs.splice(signs.indexOf(el), 1);
+          });
+          tidy.moved = true; requestAnimationFrame(tidy);
+        }
+      }
+    };
+    // run once laid out, again when the pixel font arrives, and once more after the intro settles
+    requestAnimationFrame(() => requestAnimationFrame(tidy));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(tidy));
+    [700, 1800].forEach((ms) => setTimeout(() => { if (signs[0] && signs[0].isConnected) tidy(); }, ms));
+  }
+  let SIGNS = [];
+  /** moves each overlay sign onto its pin (called every frame, after the scene tilts) */
+  function placeSigns() {
+    if (document.body.classList.contains('reading')) return;
+    SIGNS.forEach((el) => { if (!el.isConnected || !el._pin || !el._pin.isConnected) return; const r = el._pin.getBoundingClientRect(); el.style.transform = `translate(${r.left.toFixed(2)}px, ${r.top.toFixed(2)}px) translateX(-50%)`; });
   }
   function renderContent() {
     const title = String(SITE.title || 'Harry');
@@ -700,7 +792,7 @@
     cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k;
     if (Math.abs(cur.x) < 0.0004) cur.x = 0; if (Math.abs(cur.y) < 0.0004) cur.y = 0;
     world.style.transform = `rotateY(${(cur.x * 6 * amp).toFixed(3)}deg) rotateX(${(-cur.y * 4 * amp).toFixed(3)}deg)`;
-    placeSocDock();
+    placeSocDock(); placeSigns();
     requestAnimationFrame(frame);
   }
 

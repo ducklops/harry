@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../status.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vocab Vine · Three free daily word games</title>
+<meta name="description" content="Three free daily word games up a jungle vine: climb twelve leaves of definitions, change one letter at a time on the Leaf Ladder, and guess the meanings of ten rare words.">
+<meta name="keywords" content="daily word game, vocabulary quiz, word ladder, definitions game, rare words quiz">
+<link rel="canonical" href="https://harryh.xyz/vocab/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harry">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://harryh.xyz/vocab/">
+<meta property="og:title" content="Vocab Vine">
+<meta property="og:description" content="Three daily word games: the Climb, the Leaf Ladder and Rare Roots.">
+<meta property="og:image" content="https://harryh.xyz/share/vocab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vocab Vine: a toucan beside a leafy jungle vine">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vocab Vine">
+<meta name="twitter:description" content="Three daily word games: the Climb, the Leaf Ladder and Rare Roots.">
+<meta name="twitter:image" content="https://harryh.xyz/share/vocab.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Vocab Vine", "url": "https://harryh.xyz/vocab/", "description": "Three free daily word games: a definitions climb, a word ladder and a rare-words quiz.", "image": "https://harryh.xyz/share/vocab.jpg", "genre": ["Word game", "Puzzle", "Quiz"], "gamePlatform": ["Web browser", "Mobile", "Desktop"], "applicationCategory": "GameApplication", "operatingSystem": "Any", "playMode": "SinglePlayer", "inLanguage": "en-GB", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "Ducklops"}, "isPartOf": {"@type": "WebSite", "name": "Harry", "url": "https://harryh.xyz/"}}</script>
+<meta name="theme-color" content="#0e2224">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --ice: #eef6d8; --lime: #c2ea6a; --teal: #82bcae; --gold: #f6d24a; --orange: #f08a1c; --red: #e0503e; --ink: #071416; }
+  * { box-sizing: border-box; }
+  *, *::before, *::after { touch-action: manipulation; }
+  html, body { margin: 0; min-height: 100%; background: #0e2224; color: var(--ice); font: 400 17px/1.5 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { overflow-x: hidden; }
+  button, input { font: inherit; color: inherit; }
+  canvas { image-rendering: pixelated; }
+  .backdrop { position: fixed; inset: 0; z-index: 0; }
+  .critters { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .critters .sp { pointer-events: auto; cursor: pointer; }
+  .bar { position: fixed; z-index: 20; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; justify-content: space-between; pointer-events: none; }
+  .bar a, .bar button { pointer-events: auto; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border: 0; cursor: pointer; text-decoration: none; color: var(--ice);
+    font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; background: rgba(7,20,22,.72); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
+  .bar a:hover, .bar button:hover, .bar a:focus-visible, .bar button:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
+  main { position: relative; z-index: 3; max-width: 760px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 58px) 12px 40px; }
+  .panel { background: rgba(9,28,30,.93); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18), 0 6px 0 rgba(0,0,0,.25); padding: 18px; }
+  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 7.5vw, 58px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071416, 0 0 26px rgba(194,234,106,.25); }
+  h1.logo span { color: var(--lime); }
+  .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  [hidden] { display: none !important; }
+  .cards { display: grid; gap: 12px; margin-top: 18px; }
+  .card { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 14px; border: 0; cursor: pointer; text-align: left; background: #143436; box-shadow: inset 0 0 0 3px rgba(238,246,216,.2); }
+  .card:hover, .card:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); background: #18403f; }
+  .card .ic { font-size: 34px; text-align: center; }
+  .card b { display: block; font: 400 19px/1.1 'Climate Crisis', 'Arial Black', sans-serif; }
+  .card small { display: block; margin-top: 4px; color: rgba(238,246,216,.75); font-size: 14px; }
+  .card .st { font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--lime); text-align: right; white-space: nowrap; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .btn { padding: 11px 16px; border: 0; cursor: pointer; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ice); background: #143436; box-shadow: inset 0 0 0 3px rgba(238,246,216,.3); }
+  .btn:hover, .btn:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); }
+  .btn.go { background: var(--lime); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
+  .btn.go:hover { color: var(--ink); filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .note { font-size: 14px; color: rgba(238,246,216,.72); } .note a { color: var(--lime); }
+  .arch { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 12px; max-height: 46vh; overflow: auto; }
+  .arch button { padding: 8px 6px; border: 0; cursor: pointer; background: #143436; box-shadow: inset 0 0 0 2px rgba(238,246,216,.2); }
+  .arch button.on { box-shadow: inset 0 0 0 3px var(--lime); }
+  .arch b { display: block; font: 600 15px 'Pixelify Sans', monospace; } .arch small { display: block; font-size: 12px; color: rgba(238,246,216,.7); }
+  .arch .dots { font-size: 12px; color: var(--lime); letter-spacing: 2px; }
+
+  /* a game */
+  .game { margin-top: 18px; }
+  .ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { padding: 6px 10px; background: rgba(7,20,22,.85); box-shadow: inset 0 0 0 2px rgba(238,246,216,.28); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .chip b { font: 400 16px 'Climate Crisis', 'Arial Black', sans-serif; margin-left: 4px; letter-spacing: 0; }
+  .split { display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: start; }
+  .vine { position: relative; height: 420px; background: linear-gradient(90deg, transparent 31px, #237438 31px, #4cae3a 35px, #2c883a 39px, transparent 39px); }
+  .vine .lf { position: absolute; left: 0; width: 70px; height: 18px; display: flex; align-items: center; justify-content: center; }
+  .vine .lf i { width: 20px; height: 10px; background: #2c883a; box-shadow: 2px 2px 0 #164c2e; }
+  .vine .lf:nth-child(odd) i { transform: translateX(-14px); } .vine .lf:nth-child(even) i { transform: translateX(14px); }
+  .vine .lf.got i { background: var(--lime); } .vine .lf.star i { background: var(--gold); }
+  .vine .sp { position: absolute; left: 50%; transition: top .7s steps(6); }
+  .q { margin: 0 0 10px; font: 500 21px/1.35 Barlow, system-ui, sans-serif; }
+  .tiles { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .tiles i { width: 34px; height: 40px; display: grid; place-items: center; font: 600 20px Barlow, sans-serif; font-style: normal; text-transform: uppercase; background: #eef6d8; color: var(--ink); }
+  .tiles i.e { background: rgba(238,246,216,.18); color: var(--ice); }
+  .tiles i.h { background: var(--gold); }
+  form.typed { display: flex; gap: 8px; }
+  form.typed input { flex: 1; min-width: 0; padding: 12px; border: 0; background: #eef6d8; color: var(--ink); font: 600 19px Barlow, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+  form.typed input:focus { outline: 3px solid var(--lime); }
+  .msg { margin: 10px 0 0; font-size: 16px; }
+  .ok { color: var(--lime); } .no { color: #ff8a7a; } .gold { color: var(--gold); }
+  .opts { display: grid; gap: 8px; }
+  .opt { padding: 12px 14px; border: 0; cursor: pointer; text-align: left; background: #143436; box-shadow: inset 0 0 0 3px rgba(238,246,216,.22); font-size: 16px; line-height: 1.35; }
+  .opt:hover:not(:disabled), .opt:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); }
+  .opt.right { background: #2c6a2e; box-shadow: inset 0 0 0 3px var(--lime); }
+  .opt.wrong { background: #6a2a24; box-shadow: inset 0 0 0 3px #ff8a7a; }
+  .opt:disabled { cursor: default; }
+  .rare { font: 400 clamp(26px, 6vw, 38px)/1.1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--gold); margin: 4px 0 14px; word-break: break-word; }
+  .ladder { display: flex; flex-direction: column-reverse; gap: 6px; margin: 6px 0 12px; }
+  .rung { display: flex; gap: 4px; align-items: center; }
+  .rung i { width: 40px; height: 42px; display: grid; place-items: center; font: 600 21px Barlow, sans-serif; font-style: normal; text-transform: uppercase; background: #eef6d8; color: var(--ink); }
+  .rung i.d { background: var(--lime); }
+  .rung.goal i { background: var(--gold); }
+  .rung.start i { background: #c6e4ec; }
+  .rung small { margin-left: 8px; font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: rgba(238,246,216,.7); }
+  .rung.gap i { background: transparent; box-shadow: inset 0 0 0 2px rgba(238,246,216,.3); color: var(--ice); }
+  .result { margin-top: 16px; padding: 14px; background: rgba(0,0,0,.22); }
+  .result h3 { margin: 0 0 6px; font: 400 22px/1.1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--lime); }
+  .result pre { margin: 10px 0 0; white-space: pre-wrap; font: 500 15px/1.5 'Pixelify Sans', monospace; }
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .copy a { color: inherit; }
+  .qcbar { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; padding: 6px; text-align: center; background: var(--gold); color: var(--ink); font: 600 13px 'Pixelify Sans', monospace; }
+  @media (max-width: 560px) { .split { grid-template-columns: 46px 1fr; gap: 8px; } .vine { height: 340px; transform: scale(.8); transform-origin: top left; width: 70px; } .tiles i { width: 28px; height: 34px; font-size: 17px; } .rung i { width: 34px; height: 38px; } }
+  @media (prefers-reduced-motion: reduce) { .vine .sp { transition: none; } }
+</style>
+</head>
+<body>
+<canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
+<div class="bar"><a href="../" aria-label="Back to Harry's jungle">◂ Harry</a><span></span></div>
+<main>
+  <h1 class="logo">Vocab <span>Vine</span></h1>
+  <p class="sub" id="sub">Three daily word games</p>
+
+  <section id="home" class="panel" style="margin-top:18px">
+    <div class="cards">
+      <button class="card" data-g="climb"><span class="ic">🌿</span><span><b>The Climb</b><small>12 definitions, easy at the roots, tough at the top. A miss slips you down a leaf.</small></span><span class="st" id="st-climb"></span></button>
+      <button class="card" data-g="ladder"><span class="ic">🪜</span><span><b>Leaf Ladder</b><small>Turn one word into another, changing one letter at a time. Can you beat par?</small></span><span class="st" id="st-ladder"></span></button>
+      <button class="card" data-g="rare"><span class="ic">🦜</span><span><b>Rare Roots</b><small>Ten unusual words. Pick the right meaning from four.</small></span><span class="st" id="st-rare"></span></button>
+    </div>
+    <div class="row"><button class="btn" id="archBtn">📅 Past days</button><button class="btn" id="shareAll" hidden>Share today's three</button><span class="note" id="sNote"></span></div>
+    <div id="arch" hidden><div class="arch" id="archList"></div></div>
+  </section>
+
+  <section id="game" class="panel game" hidden></section>
+</main>
+<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></div>
+<div class="qcbar" id="qcbar" hidden>QC play-test: this is the console's draft, and nothing is saved</div>
+
+<script src="../jungle-kit.js"></script>
+<script src="../puzzle-core.js"></script>
+<script>
+(() => {
+  'use strict';
+  const K = JungleKit, Z = Puzzles, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  K.noDoubleTapZoom();
+  document.querySelectorAll('.yr').forEach((y) => { y.textContent = new Date().getFullYear(); });
+  const QS = new URLSearchParams(location.search), QC = Z.isISO(QS.get('qc')) ? QS.get('qc') : null;
+  const TODAY = Z.londonDay(), FIRST = Z.START.vocab, ESC = K.esc;
+  const NAMES = { climb: 'The Climb', ladder: 'Leaf Ladder', rare: 'Rare Roots' }, ICONS = { climb: '🌿', ladder: '🪜', rare: '🦜' };
+
+  /* ---------- storage ---------- */
+  const KEY = 'harry-vocab';
+  let DATA = { res: {} };
+  try { const x = JSON.parse(K.store.get(KEY) || 'null'); if (x && x.res) DATA = x; } catch (e) { /* fresh */ }
+  const save = () => { if (!QC) K.store.set(KEY, JSON.stringify(DATA)); };
+  K.Consent.onChange(save);
+  const resOf = (iso, g) => (DATA.res[iso] || {})[g];
+  const setRes = (iso, g, v) => { if (QC) return; (DATA.res[iso] = DATA.res[iso] || {})[g] = v; save(); };
+
+  /* ---------- backdrop: a toucan's corner of the canopy ---------- */
+  function paint() {
+    const cv = $('#bg'), PX = Math.max(2, Math.min(5, Math.round(Math.min(innerWidth, innerHeight) / 220)));
+    const W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX);
+    cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
+    const c = cv.getContext('2d', { willReadFrequently: true }), P = new K.Painter(c, 52), T = K.TONES;
+    K.setGrade({ mul: [0.9, 1, 1], sat: 1 });
+    P.vgrad(0, 0, W, H, [[0, '#86c6c8'], [0.5, '#cfe8d6'], [1, '#3c7a6a']]);
+    P.rgrad(W * 0.3, -H * 0.05, H * 0.9, [[0, 'rgba(255,248,214,.9)'], [1, 'rgba(255,248,214,0)']]);
+    for (let i = 0; i < 26; i++) P.clump(W * (i / 25), H * (0.6 + P.r() * 0.12), 12 + P.r() * 14, T.leafTeal, [0, -1]);
+    [[0.04, 0.12], [0.96, 0.12]].forEach(([x, w]) => P.trunk(W * x, -5, H + 5, W * w * 0.5, W * w * 0.7, T.barkCool, { moss: true }));
+    for (let i = 0; i < 14; i++) P.liana([[W * (0.08 + i * 0.065), -4], [W * (0.1 + i * 0.065), H * 0.12], [W * (0.06 + i * 0.065), H * 0.24], [W * (0.07 + i * 0.065), H * (0.3 + P.r() * 0.45)]], 1.2, T.leafA, { leaves: 5, leafTone: T.leafB });
+    for (let i = 0; i < 22; i++) { P.clump(P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [0.5, -1]); P.clump(W - P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [-0.5, -1]); }
+    for (let i = 0; i < 10; i++) P.frond(P.r() * W, H + 4, 26 + P.r() * 20, -Math.PI / 2 + (P.r() - 0.5) * 1.6, T.leafB);
+    P.bromeliad(W * 0.05, H * 0.5, 6);
+    K.finalize(c, W, H, { haze: 0.08, hazeColor: '#d6ecec' });
+    cv.style.filter = 'brightness(.55) saturate(.9)';
+    return PX;
+  }
+  const PX = paint();
+  const host = document.createElement('div'); host.className = 'critters'; document.body.appendChild(host);
+  const add = (kind, w, css) => { const c = K.liveSprite(kind, w, PX); c.el.style.cssText = 'position:fixed;' + css; c.el.addEventListener('click', () => K.Motion.poke(c)); host.appendChild(c.el); return c; };
+  add('toucan', 26, 'right:2%;top:16%;'); if (innerWidth > 560) { add('macaw', 20, 'left:2%;top:22%;'); add('julia', 12, 'left:6%;top:62%;'); add('chameleon', 18, 'right:3%;bottom:8%;'); }
+  K.Motion.start();
+
+  /* ---------- days ---------- */
+  let INDEX = null, ISO = QC || TODAY, DAY = null, WORDS = null;
+  const open = (iso) => QC === iso || (Z.dayDiff(FIRST, iso) >= 0 && Z.dayDiff(iso, TODAY) >= 0);
+  if (Z.isISO(QS.get('day')) && open(QS.get('day'))) ISO = QS.get('day');
+  const indexP = fetch('data/index.json', { cache: 'no-cache' }).then((r) => r.json()).then((m) => { INDEX = m; }).catch(() => {});
+  const wordsP = fetch('data/ladder-words.json').then((r) => r.json()).then((o) => { WORDS = new Set(); Object.entries(o).forEach(([L, s]) => { for (let i = 0; i < s.length; i += +L) WORDS.add(s.slice(i, i + +L).toUpperCase()); }); }).catch(() => { WORDS = null; });
+  async function loadDay(iso) {
+    if (QC && iso === QC) { try { const x = JSON.parse(localStorage.getItem('harry-vocab-qc') || 'null'); if (x && x.iso === iso) return x.day; } catch (e) { /* file */ } }
+    const r = await fetch(`data/days/${iso}.hpz`, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status === 404 ? 'missing' : 'network');
+    return Z.decode(await r.text());
+  }
+  const stText = (g, r) => {
+    if (!r) return 'Play';
+    if (!r.done) return 'In progress';
+    if (g === 'climb') return `🌿 ${r.h}/12${r.s ? ' · ⭐' + r.s : ''}`;
+    if (g === 'ladder') return r.gave ? 'Gave up' : `${r.steps} steps · par ${r.par}`;
+    return `🦜 ${r.sc}/10`;
+  };
+  async function home(iso) {
+    ISO = iso; $('#game').hidden = true; $('#home').hidden = false;
+    $('#sub').textContent = `#${Z.numberOf('vocab', iso)} · ${Z.prettyDay(iso, true)}${iso === TODAY ? ' · today' : ''}`;
+    try { DAY = await loadDay(iso); } catch (e) { DAY = null; $('#sNote').textContent = e.message === 'missing' ? 'This day hasn\'t been built yet. Check back soon.' : 'Couldn\'t load. Check your connection.'; return; }
+    ['climb', 'ladder', 'rare'].forEach((g) => { $('#st-' + g).textContent = stText(g, resOf(iso, g)); });
+    const all = ['climb', 'ladder', 'rare'].every((g) => (resOf(iso, g) || {}).done);
+    $('#shareAll').hidden = !all;
+    $('#sNote').innerHTML = K.Consent.allowed() || QC ? '' : 'Results are kept for this visit only. <a href="../cookies" data-consent-open>Allow storage</a> to keep them.';
+  }
+  $$('.card').forEach((b) => b.addEventListener('click', () => { if (DAY) play(b.dataset.g); }));
+  $('#archBtn').addEventListener('click', async () => {
+    const box = $('#arch'); box.hidden = !box.hidden; if (box.hidden) return; await indexP;
+    const built = (INDEX && INDEX.days) || {}; let html = '';
+    for (let d = TODAY; Z.dayDiff(FIRST, d) >= 0; d = Z.addDays(d, -1)) {
+      if (!built[d]) continue; const r = DATA.res[d] || {}, dot = (x) => (x && x.done ? '●' : x ? '◐' : '○');
+      html += `<button data-iso="${d}" class="${d === ISO ? 'on' : ''}"><b>#${Z.numberOf('vocab', d)}</b><small>${Z.prettyDay(d)}</small><span class="dots">${dot(r.climb)} ${dot(r.ladder)} ${dot(r.rare)}</span></button>`;
+    }
+    $('#archList').innerHTML = html || '<p class="note">Nothing here yet.</p>';
+    $$('#archList button').forEach((b) => b.addEventListener('click', () => { $('#arch').hidden = true; home(b.dataset.iso); }));
+  });
+
+  /* ---------- shared bits ---------- */
+  const G = $('#game');
+  function frame(g, right = '') {
+    $('#home').hidden = true; G.hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
+    G.innerHTML = `<div class="ghead"><button class="btn" id="gBack" style="padding:8px 12px">◂ All three</button><span class="chip">${ICONS[g]} ${NAMES[g]} #${Z.numberOf('vocab', ISO)}</span><span class="chip" id="gRight">${right}</span></div><div id="gBody"></div>`;
+    $('#gBack').addEventListener('click', () => home(ISO));
+    return $('#gBody');
+  }
+  function toast(m) { $$('.toast').forEach((t) => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+  async function shareOut(text) {
+    const url = 'https://harryh.xyz/vocab/';
+    if (navigator.share) { try { await navigator.share({ title: 'Vocab Vine', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied, ready to paste'); } catch (e) { prompt('Copy this:', text + '\n' + url); }
+  }
+  const lineFor = (g, r) => {
+    if (!r || !r.done) return `${ICONS[g]} ${NAMES[g]}: not played`;
+    if (g === 'climb') return `🌿 Climb ${r.h}/12 ${r.m || ''}`;
+    if (g === 'ladder') return r.gave ? '🪜 Ladder: gave up' : `🪜 Ladder ${r.steps} steps (par ${r.par})${r.steps < r.par ? ' 🦅' : r.steps === r.par ? ' ⛳' : ''}`;
+    return `🦜 Rare Roots ${r.sc}/10 ${r.m || ''}`;
+  };
+  const shareFor = (g) => `🌿 Vocab Vine #${Z.numberOf('vocab', ISO)}\n` + lineFor(g, resOf(ISO, g) || LAST[g]);
+  const LAST = {};
+  $('#shareAll').addEventListener('click', () => shareOut(`🌿 Vocab Vine #${Z.numberOf('vocab', ISO)}\n` + ['climb', 'ladder', 'rare'].map((g) => lineFor(g, resOf(ISO, g))).join('\n')));
+  function resultBox(body, g, title, why) {
+    const el = document.createElement('div'); el.className = 'result';
+    el.innerHTML = `<h3>${ESC(title)}</h3><p class="note" style="margin:0">${why}</p><pre>${ESC(shareFor(g))}</pre><div class="row"><button class="btn go" data-share>Share</button><button class="btn" data-home>Back to all three</button></div>`;
+    body.appendChild(el);
+    $('[data-share]', el).addEventListener('click', () => shareOut(shareFor(g)));
+    $('[data-home]', el).addEventListener('click', () => home(ISO));
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function play(g) { ({ climb: playClimb, ladder: playLadder, rare: playRare })[g](); }
+
+  /* =========================================================
+     THE CLIMB — 12 leaves of definitions
+     ========================================================= */
+  function playClimb() {
+    const items = DAY.climb, prev = resOf(ISO, 'climb');
+    const body = frame('climb', `<span id="hH">0</span>/12`);
+    body.innerHTML = `<div class="split"><div class="vine" id="vine" aria-hidden="true">${items.map((_, i) => `<div class="lf" style="top:${(1 - (i + 1) / 13) * 100}%"><i></i></div>`).join('')}</div><div id="cBox"></div></div>`;
+    const vine = $('#vine'), monkey = K.liveSprite('capuchin', 16, 2); monkey.el.style.transform = 'translateX(-50%)'; vine.appendChild(monkey.el);
+    const leaves = $$('.lf', vine);
+    let i = 0, h = 0, stars = 0, marks = '';
+    const place = () => { monkey.el.style.top = `calc(${(1 - h / 13) * 100}% - 6px)`; leaves.forEach((l, k) => { l.classList.toggle('got', k < h); }); $('#hH').textContent = h; };
+    if (prev && prev.done) { h = prev.h; stars = prev.s; place(); $('#cBox').innerHTML = ''; resultBox($('#cBox'), 'climb', h === 12 ? 'Top of the vine!' : `You reached leaf ${h}`, `You've played this one. ${stars} first-try star${stars === 1 ? '' : 's'}.`); return; }
+    place();
+    const ask = () => {
+      if (i >= items.length) return finish();
+      const it = items[i], W = Z.letters(it.w); let tries = 0, shown = 1;
+      const tiles = () => [...W].map((ch, k) => `<i class="${k < shown ? (k ? 'h' : '') : 'e'}">${k < shown ? ch : ''}</i>`).join('');
+      $('#cBox').innerHTML = `<p class="note" style="margin:0 0 4px">Leaf ${i + 1} of 12 · ${W.length} letters</p><p class="q">${ESC(it.d)}</p><div class="tiles" id="tiles">${tiles()}</div>
+        <form class="typed" autocomplete="off"><input id="ans" maxlength="20" autocapitalize="characters" spellcheck="false" aria-label="Your answer" placeholder="${W[0]}…"><button class="btn go">Go</button></form>
+        <div class="row"><button class="btn" id="hint">Show a letter</button><button class="btn" id="skip">Pass</button></div><div id="cMsg"></div>`;
+      const inp = $('#ans'); setTimeout(() => inp.focus({ preventScroll: true }), 50);
+      const done = (ok, star) => {
+        $$('#cBox button, #cBox input').forEach((x) => { x.disabled = true; });
+        if (ok) { h = Math.min(12, h + 1); if (star) stars++; marks += star ? '🟩' : '🟨'; leaves[h - 1] && leaves[h - 1].classList.toggle('star', star); }
+        else { h = Math.max(0, h - 1); marks += '🟥'; }
+        place();
+        $('#cMsg').innerHTML = `<p class="msg">${ok ? `<b class="ok">${star ? 'First time! ⭐' : 'Got it!'}</b> Up a leaf.` : `<b class="no">The word was ${ESC(it.w.toUpperCase())}.</b> You slip down a leaf.`}</p>`;
+        $('#tiles').innerHTML = [...W].map((ch) => `<i>${ch}</i>`).join('');
+        const nb = document.createElement('div'); nb.className = 'row'; nb.innerHTML = `<button class="btn go">${i + 1 < items.length ? 'Next leaf ▸' : 'See how high you got ▸'}</button>`; $('#cMsg').appendChild(nb);
+        const b = $('button', nb); b.focus(); b.addEventListener('click', () => { i++; ask(); });
+      };
+      $('form', $('#cBox')).addEventListener('submit', (e) => {
+        e.preventDefault(); const v = Z.letters(inp.value); if (!v) return;
+        if (v === W || (it.alt || []).some((a) => Z.letters(a) === v)) { done(true, tries === 0 && shown === 1); return; }
+        tries++;
+        if (tries >= 2) { done(false); return; }
+        inp.value = ''; $('#cMsg').innerHTML = `<p class="msg"><b class="no">${v.length !== W.length ? `Needs ${W.length} letters.` : 'Not that one.'}</b> One more go.</p>`; inp.focus();
+      });
+      $('#hint').addEventListener('click', () => { if (shown < W.length - 1) { shown++; $('#tiles').innerHTML = tiles(); inp.focus(); } if (shown >= W.length - 1) $('#hint').disabled = true; });
+      $('#skip').addEventListener('click', () => done(false));
+    };
+    const finish = () => {
+      const r = { done: 1, h, s: stars, m: marks }; LAST.climb = r; setRes(ISO, 'climb', r);
+      $('#cBox').innerHTML = '';
+      resultBox($('#cBox'), 'climb', h === 12 ? 'Top of the vine! 🐒' : `You reached leaf ${h} of 12`, `${stars} first-try star${stars === 1 ? '' : 's'}. ${h >= 10 ? 'Superb vocabulary.' : h >= 7 ? 'A strong climb.' : 'The top leaves are tough. Try again tomorrow.'}`);
+    };
+    ask();
+  }
+
+  /* =========================================================
+     LEAF LADDER — one letter at a time
+     ========================================================= */
+  async function playLadder() {
+    await wordsP;
+    const L = DAY.ladder, from = L.from.toUpperCase(), to = L.to.toUpperCase(), par = L.par, prev = resOf(ISO, 'ladder');
+    const body = frame('ladder', `Par <b>${par}</b>`);
+    let steps = [from], gave = false;
+    const rung = (w, cls, note) => `<div class="rung ${cls || ''}">${[...w].map((ch, k) => `<i class="${cls === 'mid' && steps.length > 1 && w[k] !== (steps[steps.indexOf(w) - 1] || '')[k] ? 'd' : ''}">${ch}</i>`).join('')}${note ? `<small>${note}</small>` : ''}</div>`;
+    const draw = (final) => {
+      const done = steps[steps.length - 1] === to;
+      let html = rung(from, 'start', 'start');
+      steps.slice(1).forEach((w, k) => { html += rung(w, w === to ? 'goal' : 'mid', w === to ? `goal · step ${k + 1}` : `step ${k + 1}`); });
+      if (!done) html += `<div class="rung gap">${[...to].map(() => '<i>·</i>').join('')}<small>…</small></div>` + rung(to, 'goal', 'goal');
+      $('#lad').innerHTML = html;
+      $('#lCount').textContent = steps.length - 1;
+    };
+    body.innerHTML = `<p class="q">Climb from <b>${from}</b> to <b>${to}</b>, changing one letter each step. Every step must be a real word.</p>
+      <div class="ladder" id="lad"></div>
+      <form class="typed" autocomplete="off" id="lForm"><input id="lIn" maxlength="${from.length}" autocapitalize="characters" spellcheck="false" aria-label="Next word" placeholder="Next word"><button class="btn go">Add</button></form>
+      <div class="row"><span class="chip">Steps <b id="lCount">0</b></span><button class="btn" id="lUndo">Undo</button><button class="btn" id="lGive">Show a route</button></div><div id="lMsg"></div>`;
+    if (prev && prev.done) { steps = prev.path || [from, to]; gave = !!prev.gave; draw(); finish(true); return; }
+    draw();
+    const inp = $('#lIn'); setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    $('#lForm').addEventListener('submit', (e) => {
+      e.preventDefault(); const w = Z.letters(inp.value), last = steps[steps.length - 1]; if (!w) return;
+      const say = (m) => { $('#lMsg').innerHTML = `<p class="msg"><b class="no">${m}</b></p>`; inp.select(); };
+      if (w.length !== from.length) return say(`Words here have ${from.length} letters.`);
+      if (!Z.oneStep(last, w)) return say(`Change exactly one letter of ${last}.`);
+      if (steps.includes(w)) return say('You\'ve used that word already.');
+      if (WORDS && !WORDS.has(w) && w !== to) return say(`${w} isn't in our word list.`);
+      steps.push(w); inp.value = ''; $('#lMsg').innerHTML = ''; draw();
+      if (w === to) finish(false);
+    });
+    $('#lUndo').addEventListener('click', () => { if (steps.length > 1) { steps.pop(); draw(); inp.focus(); } });
+    $('#lGive').addEventListener('click', () => { if (!$('#lGive').dataset.sure) { $('#lGive').dataset.sure = 1; $('#lGive').textContent = 'Sure? Tap again'; return; } gave = true; steps = [from].concat(L.path.map((x) => x.toUpperCase()), [to]); draw(); finish(false); });
+    function finish(already) {
+      $('#lForm').hidden = true; $('#lUndo').disabled = $('#lGive').disabled = true;
+      const n = steps.length - 1, r = { done: 1, steps: n, par, gave: gave ? 1 : 0, path: steps };
+      if (!already) { LAST.ladder = r; setRes(ISO, 'ladder', r); }
+      const route = [from].concat(L.path.map((x) => x.toUpperCase()), [to]).join(' → ');
+      const title = gave ? 'Here\'s a route' : n < par ? `Under par! ${n} steps 🦅` : n === par ? `Par! ${n} steps ⛳` : `Made it in ${n}`;
+      resultBox($('#lMsg'), 'ladder', title, gave ? `One way up in ${par}: ${route}.` : n <= par ? `Lovely climbing. Our route: ${route}.` : `Par was ${par}. One way: ${route}.`);
+    }
+  }
+
+  /* =========================================================
+     RARE ROOTS — ten unusual words, four meanings each
+     ========================================================= */
+  function playRare() {
+    const items = DAY.meanings, prev = resOf(ISO, 'rare');
+    const body = frame('rare', `<span id="rS">0</span>/10`);
+    if (prev && prev.done) { resultBox(body, 'rare', `${prev.sc} out of 10`, 'You\'ve played this one.'); $('#rS').textContent = prev.sc; return; }
+    let i = 0, sc = 0, marks = '';
+    const ask = () => {
+      if (i >= items.length) return finish();
+      const it = items[i], opts = Z.shuffle([it.m].concat(it.x), Z.rng(Z.hash(ISO + it.w)));
+      body.innerHTML = `<p class="note" style="margin:0">Word ${i + 1} of 10</p><p class="rare">${ESC(it.w)}</p><div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}"><b>${'ABCD'[k]}</b> · ${ESC(o)}</button>`).join('')}</div><div id="rMsg"></div>`;
+      const pick = (k) => {
+        const ok = opts[k] === it.m; $$('.opt', body).forEach((b, j) => { b.disabled = true; if (opts[j] === it.m) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+        if (ok) sc++; marks += ok ? '🟩' : '🟥'; $('#rS').textContent = sc;
+        $('#rMsg').innerHTML = `<p class="msg">${ok ? '<b class="ok">Spot on.</b>' : '<b class="no">Not that one.</b>'} <b>${ESC(it.w)}</b>: ${ESC(it.m)}.</p><div class="row"><button class="btn go" id="rNext">${i + 1 < items.length ? 'Next word ▸' : 'See your score ▸'}</button></div>`;
+        $('#rNext').focus(); $('#rNext').addEventListener('click', () => { i++; ask(); });
+        document.onkeydown = null;
+      };
+      $$('.opt', body).forEach((b) => b.addEventListener('click', () => pick(+b.dataset.k)));
+      document.onkeydown = (e) => { const k = 'abcd'.indexOf(e.key.toLowerCase()); if (k >= 0 && !$$('.opt', body)[k].disabled) pick(k); };
+    };
+    const finish = () => {
+      const r = { done: 1, sc, m: marks }; LAST.rare = r; setRes(ISO, 'rare', r); body.innerHTML = '';
+      resultBox(body, 'rare', `${sc} out of 10`, sc >= 9 ? 'A true wordsmith.' : sc >= 6 ? 'Nicely rooted.' : 'These are rare for a reason. New words tomorrow.');
+    };
+    ask();
+  }
+
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-consent-open]')) { e.preventDefault(); K.Consent.banner('../cookies', true); } });
+  if (QC) $('#qcbar').hidden = false;
+  if (QS.has('debug')) window.__vocab = { get DAY() { return DAY; }, play, home };
+  home(ISO).then(() => { const g = QS.get('g'); if (g && NAMES[g] && DAY) play(g); });
+  K.Consent.banner('../cookies');
+})();
+</script>
+</body>
+</html>

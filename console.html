@@ -231,6 +231,15 @@
   body.pe-grabbing, body.pe-grabbing * { cursor: grabbing !important; user-select: none !important; }
   .editbtn { color: var(--lime); }
   .editbtn.edited::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 4px; background: #f6d24a; }
+  /* ---------- daily puzzles desk ---------- */
+  #ddkTabs button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); }
+  .ddk-grid { margin: 4px 0; font: 600 14px/1.15 ui-monospace, Menlo, monospace; letter-spacing: .35em; color: var(--ice); background: rgba(7,14,22,.85); padding: 8px 10px; width: fit-content; }
+  .ddk-clue { display: grid; grid-template-columns: 150px 1fr auto; gap: 8px; align-items: center; margin: 4px 0; }
+  .ddk-clue.ddk-leaf { grid-template-columns: 60px 170px 1fr; }
+  .ddk-clue .ddk-ans { font: 400 12px 'Pixelify Sans', monospace; letter-spacing: .06em; color: var(--muted); }
+  .ddk-clue .ddk-ans b { color: var(--lime); letter-spacing: .1em; }
+  .ddk-clue input[type=text] { padding: 7px 9px; font-size: 14px; }
+  @media (max-width: 640px) { .ddk-clue { grid-template-columns: 1fr; } }
   /* ---------- trivia desk ---------- */
   .td-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
   .td-stats > div { padding: 10px 12px; background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 2px var(--line); }
@@ -262,8 +271,8 @@
   .td-q label { display: grid; gap: 4px; font: 400 11px 'Pixelify Sans', monospace; letter-spacing: .08em; color: var(--muted); }
   .td-q input[type=text] { padding: 8px 10px; font-size: 14px; }
   .td-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-  .td-q textarea, #tdImportText { width: 100%; padding: 8px 10px; border: 0; resize: vertical; background: rgba(7,14,22,.85); color: var(--ice); box-shadow: inset 0 0 0 2px var(--line); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  .td-q textarea:focus, #tdImportText:focus { outline: none; box-shadow: inset 0 0 0 2px var(--lime); }
+  .td-q textarea, #tdImportText, #ddkImportText { width: 100%; padding: 8px 10px; border: 0; resize: vertical; background: rgba(7,14,22,.85); color: var(--ice); box-shadow: inset 0 0 0 2px var(--line); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .td-q textarea:focus, #tdImportText:focus, #ddkImportText:focus { outline: none; box-shadow: inset 0 0 0 2px var(--lime); }
   .td-boa { display: flex; flex-wrap: wrap; gap: 6px 14px; } .td-boa label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ice); }
   .td-warn ul, .td-err { margin: 10px 0; padding: 10px 14px 10px 30px; color: #ffd8cf; background: rgba(224,80,62,.12); box-shadow: inset 0 0 0 2px rgba(224,80,62,.5); font-size: 14px; }
   .msg.warn { box-shadow: inset 0 0 0 2px #f6d24a; color: #f6d24a; }
@@ -338,6 +347,10 @@
       <h2>Tree-Frog Trivia</h2>
       <p class="help">The daily trivia game's questions, schedule and full archive. Check and edit any day, play-test it, build more days and top up the question bank.</p>
       <button class="btn" type="button" id="openTrivia">🐸 Open the trivia desk</button>
+
+      <h2>Sloth Scramble &amp; Vocab Vine</h2>
+      <p class="help">The daily crosswords and word games: every built day, readable and editable, with checks, play-tests and a top-up pack to send to Claude when the runway gets short.</p>
+      <button class="btn" type="button" id="openDaily">🦥 Open the daily puzzles desk</button>
 
       <details class="box" style="margin-top:26px">
         <summary>Preview the jungle in other weather</summary>
@@ -428,6 +441,28 @@
       <div class="msg" id="tdMsg"></div>
     </div>
 
+    <!-- ================= DAILY PUZZLES DESK (logic in daily-desk.js) ================= -->
+    <div class="body" id="dailyEd" hidden>
+      <div class="pe-head"><button class="btn sm" type="button" id="ddkBack">← Back to the site</button><h1>Daily <b>puzzles desk</b></h1></div>
+      <div class="td-tools" id="ddkTabs"><button class="btn" type="button" data-g="sloth" aria-pressed="true">🦥 Sloth Scramble</button><button class="btn" type="button" data-g="vocab" aria-pressed="false">🌿 Vocab Vine</button></div>
+      <div id="ddkStatus"><p class="hint">Loading…</p></div>
+      <div class="td-tools">
+        <button class="btn" type="button" id="ddkPack">⬇ Download top-up pack</button>
+        <button class="btn" type="button" id="ddkImportOpen">⬆ Import days</button>
+        <button class="btn" type="button" id="ddkCheckAll">✓ Check every day</button>
+      </div>
+      <details class="box"><summary>How the daily puzzles desk works</summary><div class="in">
+        <p><b>Numbering:</b> each puzzle's number is worked out from its date (#1 was 3 December 2026), so it always goes up by one a day.</p>
+        <p><b>Top-up pack:</b> a readable file with every answer used so far and a ready-made request. Paste it into a chat with Claude, then paste the reply into Import days. Answers aren't reused within a year.</p>
+        <p><b>Editing:</b> change any clue or definition here. Grids themselves are best replaced by importing a fresh day.</p>
+        <p><b>Play-test</b> opens the day in a new tab exactly as you've edited it, without saving anything.</p>
+      </div></details>
+      <div id="ddkCal"></div>
+      <div id="ddkDay" hidden></div>
+      <div class="publish" id="ddkBar"><span class="unsaved" id="ddkUnsaved">Everything is saved</span><button class="btn go" type="button" id="ddkSave">Save</button></div>
+      <div class="msg" id="ddkMsg"></div>
+    </div>
+
     <!-- ================= DOWNTIME DESK (logic in down/desk.js) ================= -->
     <div class="body" id="downEd" hidden>
       <div class="pe-head"><button class="btn sm" type="button" id="ddBack">← Back to the site</button><h1>The <b>downtime desk</b></h1></div>
@@ -457,6 +492,18 @@
 </dialog>
 
 <!-- trivia import -->
+<dialog id="ddkImport">
+  <div class="win" style="max-width:none">
+    <div class="titlebar"><span class="name">IMPORT DAYS</span><button class="tb" id="ddkImportClose" style="border:0;cursor:pointer" aria-label="Close">×</button></div>
+    <div class="body">
+      <p class="help" style="margin-top:0">Paste Claude's reply (the ## blocks), or choose the text file. Every day is checked; days that already exist are skipped unless you tick Replace.</p>
+      <textarea id="ddkImportText" rows="12" spellcheck="false" placeholder="## mini 2027-01-01&#10;  #MUCH&#10;  ..."></textarea>
+      <div class="td-tools"><input type="file" id="ddkImportFile" accept=".txt,text/plain"><label class="check"><input type="checkbox" id="ddkReplace"> Replace days that already exist</label></div>
+      <div class="msg" id="ddkImportPrev"></div>
+      <div class="td-tools" style="justify-content:flex-end"><button class="btn go" type="button" id="ddkImportGo">Add the days</button></div>
+    </div>
+  </div>
+</dialog>
 <dialog id="tdImport">
   <div class="win" style="max-width:none">
     <div class="titlebar"><span class="name">IMPORT QUESTIONS</span><button class="tb" id="tdImportClose" style="border:0;cursor:pointer" aria-label="Close">×</button></div>
@@ -560,7 +607,7 @@
   let PAGEEDITS = {}, MEDIA = {};   // page-editor work in progress: { file → page }, { 'media/x.webp' → picture }
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const overrides = () => Object.fromEntries(Object.entries(PENDING).map(([p, v]) => [p, v.dataURL]));
-  const placeOf = (p) => p.place || (['trolley', 'trivia', 'arcade', 'shush'].includes(p.url) ? 'jungle' : 'menu');
+  const placeOf = (p) => p.place || (['trolley', 'trivia', 'arcade', 'shush', 'sloth', 'vocab'].includes(p.url) ? 'jungle' : 'menu');
   const isSlug = (u) => /^[a-z0-9][a-z0-9-]*$/i.test(u || '');
   const pageFile = (u) => (isSlug(u) ? u + '/index.html' : /^pages\/[\w-]+\.html$/.test(u || '') ? u : null);
   function dirty() { return !!SITE && (JSON.stringify(SITE) !== SAVED || Object.keys(PENDING).length > 0 || REMOVALS.size > 0 || Object.values(PAGEEDITS).some(peChanged)); }
@@ -1304,6 +1351,8 @@
 </script>
 <script src="trivia/tft-core.js"></script>
 <script src="trivia/desk.js"></script>
+<script src="puzzle-core.js"></script>
+<script src="daily-desk.js"></script>
 <script src="down/desk.js"></script>
 </body>
 </html>

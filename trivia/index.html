@@ -132,6 +132,10 @@
   .vinebtn.g0 { background: #2a63a8; } .vinebtn.g1 { background: #2f8a3a; } .vinebtn.g2 { background: #b88a14; } .vinebtn.g3 { background: #8a3a9a; }
   .vinebtn.done { cursor: default; box-shadow: inset 0 0 0 3px rgba(0,0,0,.35); color: #fff; }
   .vinebtn.shake { animation: shake .3s steps(3); }
+  .reading .vine .vtn { font: 600 15px/1 Barlow, system-ui, sans-serif; color: var(--gold); letter-spacing: .02em; }
+  .reading .opts, .reading .typed, .reading .tools { opacity: .45; transition: opacity .2s; }
+  .typed input.shake { animation: shake .3s steps(3); }
+  .tries .msg { margin-top: 8px; font-size: 15px; }
   @keyframes shake { 33% { transform: translateX(-3px); } 66% { transform: translateX(3px); } }
   .lives { font-size: 18px; letter-spacing: 2px; }
   .lives small { font-size: 11px; letter-spacing: .12em; opacity: .7; }
@@ -295,11 +299,12 @@
   class VineTimer {
     constructor(cv, num, wrap) { this.cv = cv; this.c = cv.getContext('2d'); this.num = num; this.wrap = wrap; cv.width = 120; cv.height = 20; this.fall = []; this.on = false; }
     start(sec, onEnd) {
-      this.total = sec; this.n = sec <= 20 ? Math.round(sec) : 15; this.t0 = performance.now(); this.onEnd = onEnd; this.on = true; this.snipped = 0; this.lastSec = Math.ceil(sec);
+      this.total = sec; this.n = sec <= 25 ? Math.round(sec) : 15; this.t0 = performance.now(); this.onEnd = onEnd; this.on = true; this.snipped = 0; this.lastSec = Math.ceil(sec);
       const x0 = 9, x1 = 111; this.leaves = Array.from({ length: this.n }, (_, i) => ({ x: Math.round(x1 - ((x1 - x0) * (i + 0.5)) / this.n), up: i % 2 === 0, cut: false }));
       this.x0 = x0; this.x1 = x1; this.tick();
       return this;
     }
+    preview(sec) { this.total = sec; this.n = sec <= 25 ? Math.round(sec) : 15; const x0 = 9, x1 = 111; this.leaves = Array.from({ length: this.n }, (_, i) => ({ x: Math.round(x1 - ((x1 - x0) * (i + 0.5)) / this.n), up: i % 2 === 0, cut: false })); this.x0 = x0; this.x1 = x1; this.draw(x1 + 4, 0, 1); }
     left() { return Math.max(0, this.total - (performance.now() - this.t0) / 1000); }
     stop() { const l = this.left(); this.on = false; cancelAnimationFrame(this.raf); return l; }
     tick() {
@@ -547,12 +552,22 @@
   }
   const vineHTML = '<div class="vine" role="timer" aria-label="Time left"><canvas class="vt" width="120" height="20"></canvas><span class="vtn">20</span></div>';
   /** runs a timed step: mount(done) wires up the sheet; resolves with whatever done() was given, or { timeout } */
-  function timed(sec, mount) {
+  function timed(sec, mount, read = 0) {
     return new Promise((resolve) => {
       let over = false; const vt = new VineTimer($('.vt', play), $('.vtn', play), $('.vine', play));
       const done = (v) => { if (over) return; over = true; const left = vt.stop(); KEYS = {}; resolve(Object.assign({ left }, v)); };
-      vt.start(sec, () => done({ timeout: true }));
-      mount(done, vt);
+      const go = () => {
+        play.classList.remove('reading'); $$('input, .opt, [data-tool], form .btn', play).forEach((x) => { if (x.dataset.rd) { x.disabled = false; delete x.dataset.rd; } });
+        const inp = $('input', play); if (inp && !inp.disabled) inp.focus({ preventScroll: true });
+        vt.start(sec, () => done({ timeout: true })); mount(done, vt);
+      };
+      if (!read) { go(); return; }
+      // a reading pause: the vine stays full, answers are locked, the clock hasn't started
+      play.classList.add('reading'); KEYS = {};
+      $$('input, .opt, [data-tool], form .btn', play).forEach((x) => { if (!x.disabled) { x.disabled = true; x.dataset.rd = 1; } });
+      vt.preview(sec); let k = read;
+      const lab = $('.vtn', play), wrap = $('.vine', play); lab.textContent = 'Read ' + k; wrap.setAttribute('aria-label', 'Reading time');
+      const iv = setInterval(() => { k--; if (k > 0) { lab.textContent = 'Read ' + k; return; } clearInterval(iv); go(); }, 1000);
     });
   }
   function next(label = 'Next', ms) {
@@ -579,7 +594,7 @@
       if (typed) $('form', play).addEventListener('submit', (e) => { e.preventDefault(); const v = $('#ans').value; if (v.trim()) done({ text: v }); });
       else { $$('.opt', play).forEach((b) => b.addEventListener('click', () => done({ pick: +b.dataset.i }))); const km = keyNum(n); KEYS = Object.fromEntries(Object.entries(km).map(([k, i]) => [k, () => { const b = $$('.opt', play)[i]; if (b && !b.disabled && !b.classList.contains('gone')) done({ pick: i }); }])); }
       if (o.wire) o.wire(done, opts);
-    });
+    }, R.read);
     if (res.walk || res.swap) return res;
     let ok = false, said = '';
     if (typed) {
@@ -599,24 +614,33 @@
 
   /* ---------- a "Name a…" prompt ---------- */
   async function askPrompt(P, i, n, tag) {
-    let tries = 0, m = null, said = '';
-    while (true) {
-      sheet(`<div class="step"><span>${ESC(tag)} · deep cut ${i + 1} of ${n}</span><span class="r">rarer = bigger head start</span></div>${vineHTML}
-        <p class="q">${ESC(P.q)}</p>${P.hint ? `<p class="hint">${ESC(P.hint)}</p>` : ''}
-        <form class="typed" autocomplete="off"><input id="ans" placeholder="The rarer the better" maxlength="80" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn go">Go</button></form>
-        ${tries ? '<p class="msg"><b class="gold">We didn\'t recognise that, so you get one more go.</b></p>' : ''}<div id="extra"></div>`);
-      const res = await timed(R.timer, (done) => { $('form', play).addEventListener('submit', (e) => { e.preventDefault(); const v = $('#ans').value; if (v.trim()) done({ text: v }); }); });
-      said = res.text || '';
-      m = res.text ? T.matchAnswer(res.text, P.ans, P.dec) : { ok: false, timeout: true };
-      if (!m.ok && !m.decoy && !res.timeout && res.text && tries === 0) { tries++; sfx('wrong'); continue; }
-      $('#ans').disabled = true; $('button', $('form', play)).disabled = true;
-      break;
-    }
-    const r = m.ok ? m.item.r : 0;
+    let m = null, said = '', tries = [];
+    sheet(`<div class="step"><span>${ESC(tag)} · deep cut ${i + 1} of ${n}</span><span class="r">rarer = bigger head start</span></div>${vineHTML}
+      <p class="q">${ESC(P.q)}</p>${P.hint ? `<p class="hint">${ESC(P.hint)}</p>` : ''}
+      <form class="typed" autocomplete="off"><input id="ans" placeholder="The rarer the better" maxlength="80" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn go">Go</button></form>
+      <div id="tries" class="tries" aria-live="polite"></div><div id="extra"></div>`);
+    const res = await timed(R.timer, (done) => {
+      const inp = $('#ans');
+      $('form', play).addEventListener('submit', (e) => {
+        e.preventDefault(); const v = inp.value; if (!v.trim()) return;
+        const mm = T.matchAnswer(v, P.ans, P.dec);
+        if (mm.ok) { said = v; m = mm; done({ text: v }); return; }
+        // not accepted: say why, clear the box and let them go again until the vine runs out
+        sfx('wrong'); tries.push(v);
+        const why = mm.decoy ? `<b class="no">${ESC(mm.item.n)}</b> doesn't fit. Try again.` : `<b class="no">“${ESC(v.trim().slice(0, 40))}”</b> isn't on our list. Try again.`;
+        $('#tries').innerHTML = `<p class="msg">${why}</p>`; inp.value = ''; inp.focus({ preventScroll: true });
+        inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+      });
+    }, R.read);
+    if (!m) m = { ok: false, timeout: true };
+    $('#ans').disabled = true; $('button', $('form', play)).disabled = true;
+    $('#tries').innerHTML = '';
+    const given = m.ok && T.hintGives(P.hint, [m.item]).length > 0;   // never reward an answer the hint named
+    const r = m.ok && !given ? m.item.r : 0;
     const sorted = P.ans.slice().sort((a, b) => b.r - a.r), deep = sorted.slice(0, 4), obvious = sorted.slice(-2).reverse();
     sfx(m.ok ? (r >= 70 ? 'deep' : 'right') : 'wrong');
-    $('#extra').innerHTML = `<p class="msg">${m.ok ? `<b class="ok">${ESC(m.item.n)}</b>${m.corrected ? ' <small>(counted from “' + ESC(said) + '”)</small>' : ''} scores <b class="gold">${r}</b> for rarity.`
-        : m.decoy ? `<b class="no">${ESC(m.item.n)}</b> doesn't fit, so that's 0.` : said ? '<b class="no">Not on our list</b>, so that\'s 0.' : '<b class="no">Out of time</b>, so that\'s 0.'}</p>
+    $('#extra').innerHTML = `<p class="msg">${m.ok ? `<b class="ok">${ESC(m.item.n)}</b>${m.corrected ? ' <small>(counted from “' + ESC(said) + '”)</small>' : ''} ${given ? 'counts, but the hint named it, so it scores <b class="gold">0</b>.' : `scores <b class="gold">${r}</b> for rarity.`}`
+        : `<b class="no">Out of time</b>${tries.length ? ` after ${tries.length} ${tries.length === 1 ? 'try' : 'tries'}` : ''}, so that's 0.`}</p>
       <div class="meter" aria-hidden="true"><b style="width:${r}%"></b></div>
       <p class="msg" style="font-size:14px">Deepest cuts:</p><ul class="cuts">${deep.map((a) => `<li>${ESC(a.n)} <small>${a.r}</small></li>`).join('')}</ul>
       <p class="msg" style="font-size:14px">Most obvious:</p><ul class="cuts">${obvious.map((a) => `<li>${ESC(a.n)} <small>${a.r}</small></li>`).join('')}</ul>`;
@@ -666,13 +690,13 @@
     hud({ score: base + rare });
     sheet(`<div class="step"><span>${ESC(label)}</span><span class="r">head start</span></div>
       <p class="q">${rare} rarity points: ${head ? `a <b>${head}-rung</b> head start.` : 'no head start this time.'}</p>
-      <p class="msg">You start on rung <b>${1 + head}</b> of ${rules.rungs}. The emerald tree boa starts down in the roots and climbs a rung whenever it gets a question right. Reach rung ${rules.rungs} before it reaches you.</p>
+      <p class="msg">You start on rung <b>${1 + head}</b> of ${rules.rungs}. The emerald tree boa starts down in the roots and climbs a rung whenever it gets a question right. If it catches you it costs <b class="no">${R.caughtCost}</b> points, but you wriggle free, it drops back to the roots and you keep climbing.</p>
       <p class="msg" style="font-size:14px">Thresholds: ${rules.head.map((t, i) => `${t}+ → ${i + 1} rung${i ? 's' : ''}`).join(' · ')}</p>`);
     await moveFrog(1 + head, 900);
     ACT.showBoa = true; sfx('hiss'); hud();
     await next('Climb');
     // 2 · the board
-    const marks = []; let escaped = false, caught = false;
+    const marks = []; let escaped = false, catches = 0;
     for (let i = 0; i < C.qs.length; i++) {
       const q = C.qs[i];
       sheet(`<div class="step"><span>${ESC(label)} · question ${i + 1} of ${C.qs.length}</span><span class="r">you ${ACT.frog.r} · boa ${ACT.boa.r}</span></div>
@@ -689,10 +713,15 @@
       const boaRight = !!C.boa[i];
       $('#extra').insertAdjacentHTML('beforeend', `<p class="msg">${boaRight ? '🐍 <b class="no">The boa got it right</b> and climbs a rung.' : '🐍 <b class="ok">The boa got it wrong</b> and stays put.'}</p>`);
       if (boaRight) { sfx('hiss'); await moveBoa(ACT.boa.r + 1); floater('+1', 'boa', '#bff0a8'); hud(); }
-      if (ACT.boa.r >= ACT.frog.r) { caught = true; break; }
+      if (ACT.boa.r >= ACT.frog.r) {
+        // caught: a points bite, then the frog wriggles free and the boa drops back to the roots
+        catches++; sfx('lose'); floater('−' + R.caughtCost, 'frog', '#ff7a6a');
+        $('#extra').insertAdjacentHTML('beforeend', `<p class="msg">🐍 <b class="no">Caught!</b> That bite costs ${R.caughtCost} points. You wriggle free and the boa tumbles back to the roots.</p>`);
+        hud({ score: Math.max(0, base + rare - R.caughtCost * catches) });
+        await sleep(500); await moveBoa(rules.boaStart, 900); hud();
+      }
       await next(i + 1 < C.qs.length ? 'Next question' : 'Last chance…', 4500);
     }
-    if (!escaped && !caught) { caught = true; sfx('hiss'); await moveBoa(Math.max(ACT.boa.r, ACT.frog.r)); }
     // 3 · the final pushback
     let fin = { pushes: 0, bonus: 0, gap: 0 };
     if (escaped) {
@@ -704,13 +733,13 @@
       fin = await finale(C.fin, rules.rungs);
     } else {
       sfx('lose');
-      sheet(`<div class="step"><span>${ESC(label)}</span><span class="r">caught</span></div>
-        <p class="q">${ACT.boa.r >= ACT.frog.r && ACT.frog.r < rules.rungs ? 'The boa caught up with you on rung ' + ACT.frog.r + '.' : 'Out of questions before the top.'}</p>
-        <p class="msg">Rarity points still count, plus a little for every rung you climbed.</p>`);
+      sheet(`<div class="step"><span>${ESC(label)}</span><span class="r">out of questions</span></div>
+        <p class="q">Out of questions on rung ${ACT.frog.r}, short of the top.</p>
+        <p class="msg">Rarity points still count, plus ${R.rungPts} for every rung you climbed${catches ? `, minus ${R.caughtCost} for each time the boa caught you` : ''}.</p>`);
       await next('See the result');
     }
-    const score = escaped ? rare + 100 * fin.gap + 200 + fin.bonus : rare + 40 * ACT.frog.r;
-    return { score, escaped, rare, head, marks, gap: escaped ? fin.gap : 0, pushes: fin.pushes, draft, rung: ACT.frog.r, boa: ACT.boa.r };
+    const score = Math.max(0, (escaped ? rare + 100 * fin.gap + 200 + fin.bonus : rare + R.rungPts * ACT.frog.r) - R.caughtCost * catches);
+    return { score, escaped, rare, head, marks, gap: escaped ? fin.gap : 0, pushes: fin.pushes, draft, rung: ACT.frog.r, boa: ACT.boa.r, catches };
   }
 
   /* =====================================================================
@@ -721,12 +750,12 @@
     ACT.frog = { r: 0, from: 0, t0: 0, dur: 0 };
     hud({ style: label, score: base, show: true });
     const used = {}, spares = Lr.spare.slice(), marks = [], N = rules.d.length;
-    let rung = 0, banked = 0, walked = false, fell = false;
+    let rung = 0, banked = 0, walked = false, slips = 0, best = 0;
     const pts = (r) => (r > 0 ? rules.points[r - 1] : 0);
     const safeBelow = (r) => Math.max(0, ...rules.safe.filter((s) => s <= r));
     sheet(`<div class="step"><span>${ESC(label)}</span><span class="r">${N} rungs</span></div>
       <p class="q">Climb from the forest floor to the ${N === 12 ? 'emergent layer' : 'canopy'}.</p>
-      <p class="msg">Each rung is worth more (top prize <b class="gold">${fmt(rules.points[N - 1])}</b>). Get one wrong and you fall back to the last safe ledge (rung${rules.safe.length > 1 ? 's' : ''} <b class="gold">${rules.safe.join(' and ')}</b>). You can walk away with what you've got before any question.</p>
+      <p class="msg">${N} questions, and you answer every one. Each rung is worth more (top prize <b class="gold">${fmt(rules.points[N - 1])}</b>). A right answer climbs a rung; a wrong one slips you back a rung, but never below a safe ledge you've reached (rung${rules.safe.length > 1 ? 's' : ''} <b class="gold">${rules.safe.join(' and ')}</b>). You score the rung you finish on, or walk away with it before any question.</p>
       <p class="msg" style="font-size:14px">Lifelines: ${lifelines.map((l) => ({ shake: '🍃 Shake the branch (50:50)', troop: '🐒 Ask the troop', swap: '🔁 Swap the vine' })[l]).join(' · ')}</p>`);
     await next('Start the climb');
     for (let i = 0; i < N; i++) {
@@ -734,7 +763,7 @@
       while (true) {
         const toolsHTML = lifelines.map((l) => `<button class="btn ${used[l] ? 'used' : ''}" data-tool="${l}" ${used[l] ? 'disabled' : ''}>${{ shake: '🍃 50:50', troop: '🐒 Troop', swap: '🔁 Swap' }[l]}</button>`).join('') + (rung ? `<button class="btn" data-tool="walk">🚶 Walk away with ${fmt(pts(rung))}</button>` : '');
         const res = await askMCQ(q, {
-          n: 4, title: `${label} · rung ${i + 1} of ${N}${rules.safe.includes(i + 1) ? ' · safe ledge' : ''}`, right: `${T.layerOf(i + 1, N)} · ${fmt(pts(i + 1))}`, tools: toolsHTML,
+          n: 4, title: `${label} · question ${i + 1} of ${N}${rules.safe.includes(rung + 1) ? ' · safe ledge next' : ''}`, right: `rung ${rung} → ${rung + 1} · ${fmt(pts(rung + 1))}`, tools: toolsHTML,
           wire: (done, opts) => {
             $$('[data-tool]', play).forEach((b) => b.addEventListener('click', () => {
               const t = b.dataset.tool;
@@ -752,15 +781,23 @@
         }
         if (res.walk) { walked = true; break; }
         marks.push(res.ok ? (swapped ? 'W' : 'S') : 'X');
-        if (res.ok) { rung = i + 1; await moveFrog(rung); floater('+' + fmt(pts(rung) - pts(rung - 1)), 'frog', '#f6d24a'); hud({ score: base + pts(rung) }); await next(rung === N ? 'Reach the top' : 'Next rung', 3500); }
-        else { fell = true; const s = safeBelow(rung); await next('Fall', 3500); await moveFrog(s, 700); rung = s; hud({ score: base + pts(rung) }); }
+        const last = i + 1 === N;
+        if (res.ok) { rung = Math.min(N, rung + 1); best = Math.max(best, rung); await moveFrog(rung); floater('+' + fmt(pts(rung) - pts(rung - 1)), 'frog', '#f6d24a'); hud({ score: base + pts(rung) }); await next(last ? 'See where you finished' : 'Next question', 3500); }
+        else {
+          const s = Math.max(safeBelow(best), rung - 1);
+          if (s < rung) { slips++; $('#extra').insertAdjacentHTML('beforeend', `<p class="msg">You slip back to ${s ? 'rung ' + s : 'the forest floor'}, but the climb goes on.</p>`); }
+          else $('#extra').insertAdjacentHTML('beforeend', `<p class="msg">${rung ? 'Your safe ledge holds: you stay on rung ' + rung + '.' : 'Still on the forest floor. Keep going.'}</p>`);
+          await next(last ? 'See where you finished' : 'Next question', 3500);
+          if (s < rung) { const was = rung; rung = s; await moveFrog(rung, 600); floater('−' + fmt(pts(was) - pts(rung)), 'frog', '#ff7a6a'); }
+          hud({ score: base + pts(rung) });
+        }
         break;
       }
-      if (walked || fell) break;
+      if (walked || rung === N) break;
     }
     banked = pts(rung);
-    if (rung === N) sfx('win'); else if (fell) sfx('lose');
-    return { score: banked, rung, walked, fell, top: rung === N, marks, used: Object.keys(used) };
+    if (rung === N) sfx('win');
+    return { score: banked, rung, walked, slips, fell: false, top: rung === N, marks, used: Object.keys(used) };
   }
 
   /* =====================================================================
@@ -816,7 +853,7 @@
         <div class="glist"><div class="g${i}">${grp.v.map(ESC).join(' · ')}</div></div>
         <p class="q" style="margin-top:12px">What's the connection?</p>
         <form class="typed" autocomplete="off"><input id="ans" placeholder="Type the link" maxlength="80" autocapitalize="off" spellcheck="false" aria-label="The connection"><button class="btn go">Go</button></form><div id="extra"></div>`);
-      const r2 = await timed(R.timer, (done) => { $('form', play).addEventListener('submit', (e) => { e.preventDefault(); const v = $('#ans').value; if (v.trim()) done({ text: v }); }); });
+      const r2 = await timed(R.timer, (done) => { $('form', play).addEventListener('submit', (e) => { e.preventDefault(); const v = $('#ans').value; if (v.trim()) done({ text: v }); }); }, R.read);
       const ok = !!r2.text && T.matchLink(r2.text, (grp.k || []).concat([grp.l]));
       sfx(ok ? 'right' : 'wrong'); named.push(ok);
       $('#ans').disabled = true;
@@ -844,10 +881,10 @@
   }
   function rulesFor(style) {
     const li = (ic, t) => `<li><span class="ic">${ic}</span><span>${t}</span></li>`;
-    if (style === 'chase') return li('🌿', 'Answer 3 “Name a…” prompts. The rarer your answer, the bigger your head start up the tree.') + li('🐍', 'Then 7 questions against the emerald tree boa. It gets the same questions right for everyone, every day.') + li('🟨', 'Play safe (3 options, +1 rung) or take a risky leap (no options, +2).') + li('⏱️', 'Escape the canopy, then push the boa back down with 30 seconds of quick connections.');
-    if (style === 'ladder') return li('🪜', '12 rungs from the forest floor to the emergent layer, each worth more than the last.') + li('🛟', 'Safe ledges at rungs 3 and 9. A wrong answer drops you to the last one you passed.') + li('🍃', 'Three lifelines: Shake the branch (50:50), Ask the troop, Swap the vine.') + li('🚶', 'Walk away with your points before any question.');
+    if (style === 'chase') return li('🌿', 'Answer 3 “Name a…” prompts. The rarer your answer, the bigger your head start up the tree. Keep guessing until one counts.') + li('🐍', `Then 7 questions against the emerald tree boa. It gets the same questions right for everyone, every day. If it catches you, you lose ${R.caughtCost} points and keep climbing.`) + li('🟨', 'Play safe (3 options, +1 rung) or take a risky leap (no options, +2).') + li('⏱️', 'Escape the canopy, then push the boa back down with 30 seconds of quick connections.');
+    if (style === 'ladder') return li('🪜', '12 rungs from the forest floor to the emergent layer, each worth more than the last.') + li('🛟', 'You answer all 12. A wrong answer slips you back a rung, never below a safe ledge (rungs 3 and 9) you\'ve reached.') + li('🍃', 'Three lifelines: Shake the branch (50:50), Ask the troop, Swap the vine.') + li('🚶', 'Walk away with your points before any question.');
     if (style === 'wall') return li('🌿', '16 vines hide 4 groups of 4. Tap four that belong together.') + li('🐟', 'Red herrings everywhere: some vines seem to fit two groups.') + li('🐸', 'Once two groups are found you have 3 lives. The whole wall is on one 2½-minute vine.') + li('💬', 'Then name each connection for bonus points.');
-    return li('🌿', 'A mini wall: 8 vines, 2 groups, 3 lives.') + li('🪜', 'A short ladder: 5 rungs, one 50:50.') + li('🐍', 'A quick chase: one deep cut, 4 questions and the pushback.') + li('⛰️', 'Your three scores add up to one Summit score.');
+    return li('🌿', 'A mini wall: 8 vines, 2 groups, 3 lives.') + li('🪜', 'A short ladder: 5 questions, one 50:50. Misses slip you back a rung.') + li('🐍', 'A quick chase: one deep cut, 4 questions and the pushback.') + li('⛰️', 'Your three scores add up to one Summit score.');
   }
   function weekStrip() {
     const el = $('#week'); let html = '';
@@ -913,7 +950,7 @@
     const chaseLine = (c, rules) => {
       L.push(`🌿 Deep cuts ${c.draft.map((d) => (d.ok ? d.r : '✗')).join(' · ')} → +${c.head} rung${c.head === 1 ? '' : 's'}`);
       L.push('🐸 ' + c.marks.map((m) => ({ S: '🟩', L: '🟨', M: '🟥', X: '⬛' })[m]).join('') + (c.escaped ? ' 🌳' : ' 🐍'));
-      L.push(c.escaped ? `🐍 pushed back ${c.pushes} · ${c.gap} rungs clear` : `🐍 caught on rung ${c.rung}`);
+      L.push((c.escaped ? `🐍 pushed back ${c.pushes} · ${c.gap} rungs clear` : `🐸 reached rung ${c.rung}`) + (c.catches ? ` · bitten ×${c.catches}` : ''));
     };
     const ladderLine = (l, rules) => L.push('🪜 ' + l.marks.map((m) => ({ S: '🟩', W: '🟩', X: '🟥' })[m]).join('') + (l.walked ? ' 🚶' : l.top ? ' 🏆' : '') + (l.used.length ? ' ' + l.used.map((u) => ({ shake: '🍃', troop: '🐒', swap: '🔁' })[u]).join('') : '') + ` · rung ${l.rung}/${rules.d.length}`);
     const wallLine = (w) => L.push('🧩 ' + [...Array(w.n)].map((_, i) => (w.groupsFound[i] ? ['🟦', '🟩', '🟨', '🟪'][i] : '⬜')).join('') + ' · ' + w.named.map((x) => (x ? '✅' : '❌')).join(''));
@@ -925,8 +962,8 @@
   }
   function whyLine(style, res) {
     const p = res.parts;
-    if (style === 'chase') return p.chase.escaped ? `You escaped the canopy and pushed the boa ${p.chase.gap} rungs clear.` : `The boa caught you on rung ${p.chase.rung}.`;
-    if (style === 'ladder') return p.ladder.top ? 'You reached the emergent layer!' : p.ladder.walked ? `You walked away from rung ${p.ladder.rung}.` : `You fell back to rung ${p.ladder.rung}.`;
+    if (style === 'chase') return (p.chase.escaped ? `You escaped the canopy and pushed the boa ${p.chase.gap} rungs clear.` : `You ran out of questions on rung ${p.chase.rung}.`) + (p.chase.catches ? ` The boa caught you ${p.chase.catches === 1 ? 'once' : p.chase.catches + ' times'} (−${R.caughtCost * p.chase.catches}).` : '');
+    if (style === 'ladder') return p.ladder.top ? 'You reached the emergent layer!' : p.ladder.walked ? `You walked away from rung ${p.ladder.rung}.` : `You finished on rung ${p.ladder.rung}.`;
     if (style === 'wall') return `${p.wall.groups} of 4 groups untangled, ${p.wall.links} of 4 connections named.`;
     return `Wall ${fmt(p.wall.score)} + ladder ${fmt(p.ladder.score)} + chase ${fmt(p.chase.score)}.`;
   }

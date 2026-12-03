@@ -38,6 +38,20 @@
       "place": "jungle"
     },
     {
+      "id": "sloth",
+      "title": "Sloth Scramble",
+      "url": "sloth",
+      "icon": "animal:sloth",
+      "place": "jungle"
+    },
+    {
+      "id": "vocab",
+      "title": "Vocab Vine",
+      "url": "vocab",
+      "icon": "animal:toucan",
+      "place": "jungle"
+    },
+    {
       "id": "contact",
       "title": "Contact",
       "url": "contact",

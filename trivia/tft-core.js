@@ -45,7 +45,10 @@
 
   /* ---------------- rules shared by the game, console and builder ---------------- */
   const RULES = {
-    timer: 20,                     // seconds for every question
+    timer: 25,                     // seconds for every question
+    read: 3,                       // seconds to read each question before the vine starts
+    caughtCost: 100,               // Canopy Chase: points lost each time the boa catches you (you then play on)
+    rungPts: 40,                   // Canopy Chase: points per rung if you don't escape
     wallTimer: 150, miniWallTimer: 75, finaleTimer: 30,
     chase: { rungs: 8, qs: 7, head: [50, 120, 200], prompts: 3, finale: 10, d: [2, 2, 2, 3, 3, 3, 4], boa: [4, 5, 5, 5, 6], boaStart: -1 },
     miniChase: { rungs: 6, qs: 4, head: [40, 75], prompts: 1, finale: 8, d: [2, 2, 3, 3], boa: [2, 3, 3], boaStart: -1 },
@@ -116,6 +119,12 @@
     return p1[n];
   }
   const formsOf = (it) => [it.n].concat(it.a || []);
+  /** valid answers a prompt's hint gives away (named in the hint, as whole words) */
+  function hintGives(hint, items) {
+    const h = ' ' + norm(hint) + ' ';
+    if (h.trim() === '') return [];
+    return (items || []).filter((it) => formsOf(it).some((f) => { const n = norm(f); return n.length >= 2 && h.includes(' ' + n + ' '); }));
+  }
   /**
    * match a typed answer.
    * valid / decoys: [{ n: name, a: [alternative names] }]
@@ -352,6 +361,7 @@
       const seen = new Map();
       (p.ans || []).forEach((a) => formsOf(a).forEach((f) => { const kk = k(f); if (seen.has(kk) && seen.get(kk) !== a.n) W.push(where + `: “${f}” matches both ${seen.get(kk)} and ${a.n}`); seen.set(kk, a.n); }));
       if (p.rs !== 'views' && !p.fixed) W.push(where + ': rarity is still the hand estimate (run the Action, or Refresh rarity)');
+      hintGives(p.hint, p.ans).forEach((x) => W.push(where + `: the hint gives away a valid answer (${x.n}). Hints should only state limits, never name answers`));
     };
     const wall = (w, where) => {
       const items = (w.g || []).flatMap((g) => g.v || []).map(k);
@@ -640,7 +650,7 @@
 
   return {
     VERSION, rng, hash, shuffle, clone, londonDay, addDays, dayDiff, weekday, isISO, prettyDay, styleOf, ROTA, STYLES, RULES, layerOf,
-    encode, decode, norm, keyOf, osa, matchAnswer, matchLink, rarity, applyRarity, expandPrompt, promptForDay, CONT,
+    encode, decode, norm, keyOf, osa, hintGives, matchAnswer, matchLink, rarity, applyRarity, expandPrompt, promptForDay, CONT,
     BankEmpty, NO_REPEAT, newState, stateToUsed, buildDay, allPrompts, bankRunway, bankCounts, check,
     canonicalTitles, fetchViews, fetchWikidata, mergeWikidata, refreshDay, packResult, unpackResult,
     parseEntry, entryText, parseMCQ, mcqText, parseLink, parseGroup, groupText, parsePrompt, parseQuestionText, addToBank, packText

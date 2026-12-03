@@ -842,7 +842,7 @@
     ]
   };
   /** page folders that must not be used for new pages */
-  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'arcade-kit', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
+  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'sloth', 'vocab', 'adders', 'puzzle-core', 'daily-desk', 'arcade-kit', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
   const pageSlug = (title, taken = []) => { let b = slugify(title); if (RESERVED.includes(b)) b += '-page'; let s = b, n = 1; while (taken.includes(s)) s = `${b}-${++n}`; return s; };
 
   /* =======================================================================
@@ -850,7 +850,7 @@
      accepts. Until then those values only live in memory for this visit.
      ======================================================================= */
   const CONSENT_KEY = 'harry-consent';
-  const FUNCTIONAL = ['harry-wx', 'harry-sound', 'harry-flappy', 'harry-trolley', 'harry-trivia', 'harry-swing', 'harry-stack', 'harry-snap'];
+  const FUNCTIONAL = ['harry-wx', 'harry-sound', 'harry-flappy', 'harry-trolley', 'harry-trivia', 'harry-swing', 'harry-stack', 'harry-snap', 'harry-sloth', 'harry-vocab', 'harry-adders', 'harry-adders-mute'];
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage off */ } }, del(k) { try { localStorage.removeItem(k); } catch (e) { /* storage off */ } } };
   const MEM = {}, subs = [];
   const Consent = {

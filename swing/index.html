@@ -185,11 +185,28 @@
     if (L && ph === curPhase && !now) return;
     prevL = now ? null : L; fadeT = now ? 1 : 0; curPhase = ph;
     L = paintPhase(ph);
-    K.setGrade(AR.gradeFor(ph, A.wx));
+    K.setGrade(AR.gradeFor(ph === 'night' ? 'dusk' : ph === 'dusk' ? 'golden' : ph, A.wx));
     makeMonkey();
+    K.setGrade(AR.gradeFor(ph, A.wx));
   }
   const PHASE_M = 400;   // metres per time of day
   const phaseName = () => AR.PHASES[(START_PHASE + Math.floor(Math.max(0, dist) / PHASE_M)) % 5];
+
+  /* ---------- after dusk: a pale moonlit rim so characters stand out from the dark jungle ---------- */
+  const DARK = () => curPhase === 'night' || curPhase === 'dusk';
+  const rimCache = new WeakMap();
+  function lit(img) {
+    if (!img || !DARK()) return img;
+    let m = rimCache.get(img); const key = curPhase;
+    if (m && m.k === key) return m.c;
+    const w = img.width + 2, h = img.height + 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const c = cv.getContext('2d'), sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+    const sc = sil.getContext('2d'); sc.drawImage(img, 1, 1); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = curPhase === 'night' ? '#dff0ff' : '#ffe9b8'; sc.fillRect(0, 0, w, h);
+    c.globalAlpha = curPhase === 'night' ? 0.95 : 0.7; [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => c.drawImage(sil, dx, dy));
+    c.globalAlpha = 1; c.filter = curPhase === 'night' ? 'brightness(1.55) saturate(1.2)' : 'brightness(1.25)'; c.drawImage(img, 1, 1); c.filter = 'none';
+    rimCache.set(img, { k: key, c: cv }); return cv;
+  }
+  const drawLit = (img, x, y) => { const i2 = lit(img); ctx.drawImage(i2, x - (i2 === img ? 0 : 1), y - (i2 === img ? 0 : 1)); };
 
   /* ---------- the monkey ---------- */
   const MW = 16;
@@ -462,7 +479,7 @@
       const cols = a.type === 'rot' ? C.rotv : C.vine, shake = a === rope && a.type === 'rot' && a.hold > 0.5 ? Math.round(Math.sin(t * 60)) : 0;
       vine(curve(a.topX, -2, (a.topX + a.x) / 2 + 3, a.y * 0.5, a.x + shake, a.y), cols, 2);
       const tip = a.tip; vine(curve(a.x, a.y, (a.x + tip.x) / 2 + (a === rope ? 0 : 2), (a.y + tip.y) / 2 + (a === rope ? 0 : 3), tip.x, tip.y, 6), cols, 1);
-      ctx.drawImage(a.type === 'rot' ? L.rot : L.knot[a.v], Math.round(a.x - 9 + shake), Math.round(a.y - 8));
+      drawLit(a.type === 'rot' ? L.rot : L.knot[a.v], Math.round(a.x - 9 + shake), Math.round(a.y - 8));
       if (a === tgt && Math.floor(t * 6) % 2 === 0) { ctx.fillStyle = C.lime; const x = Math.round(a.x), y = Math.round(a.y); [[-8, -8], [6, -8], [-8, 6], [6, 6]].forEach(([dx, dy]) => { ctx.fillRect(x + dx, y + dy, 2, 1); ctx.fillRect(x + dx + (dx < 0 ? 0 : 1), y + dy + (dy < 0 ? 0 : -1), 1, 2); }); }
     }
     for (const s of snapped) vine([[s.x, s.y], [s.x + 3, s.y + s.len * 0.6]], C.rotv, 1);
@@ -472,18 +489,19 @@
     for (const b of bananas) {
       const img = b.big ? BUNCH : BANANA, bob = Math.round(Math.sin(t * 3 + b.bob) * 1.5);
       if (b.got) { ctx.globalAlpha = Math.max(0, 1 - b.t * 2); ctx.drawImage(img, Math.round(b.x - img.width / 2), Math.round(b.y - img.height / 2 - b.t * 20)); ctx.globalAlpha = 1; }
-      else ctx.drawImage(img, Math.round(b.x - img.width / 2), Math.round(b.y - img.height / 2) + bob);
+      else drawLit(img, Math.round(b.x - img.width / 2), Math.round(b.y - img.height / 2) + bob);
     }
     // wasps
-    for (const w of wasps) { const wx = w.x + Math.sin(t * w.sp * 0.7 + w.ph) * 10, wy = w.y0 + Math.sin(t * w.sp + w.ph) * w.amp; ctx.drawImage(WASP[Math.floor(t * 14) % 2], Math.round(wx - 2), Math.round(wy - 2)); }
+    for (const w of wasps) { const wx = w.x + Math.sin(t * w.sp * 0.7 + w.ph) * 10, wy = w.y0 + Math.sin(t * w.sp + w.ph) * w.amp; drawLit(WASP[Math.floor(t * 14) % 2], Math.round(wx - 2), Math.round(wy - 2)); }
     // the monkey
     if (frames.hang && !(croc && croc.t > 0.15)) {
       const air = !rope && state !== 'menu', set = air ? frames.air : frames.hang, img = set[Math.floor(t * (air ? 8 : 3)) % 2];
       ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(ang);
-      ctx.drawImage(img, -Math.round(img.width * HAND.x), -Math.round(img.height * HAND.y) - 1); ctx.restore();
+      const im2 = lit(img), o = im2 === img ? 0 : 1;
+      ctx.drawImage(im2, -Math.round(img.width * HAND.x) - o, -Math.round(img.height * HAND.y) - 1 - o); ctx.restore();
     }
     // toucan taxi
-    if (rescue) { const ts = toucan(); ctx.drawImage(ts, Math.round(p.x - ts.width / 2), Math.round(p.y - ts.height - 2)); }
+    if (rescue) { const ts = toucan(); drawLit(ts, Math.round(p.x - ts.width / 2), Math.round(p.y - ts.height - 2)); }
     // river, lily pads, crocodile
     const ww = L.water.width, wo = Math.floor((camX - t * 6) / ww) * ww + (t * 6) % ww;
     for (let x = wo - ww; x < camX + W + ww; x += ww) ctx.drawImage(L.water, Math.round(x), WATER - 2);
@@ -495,7 +513,7 @@
       ctx.fillStyle = C.pad[0]; ctx.fillRect(x + Math.floor(q.w * 0.6), y - 1, 2, 2);
       if (q.flower) { ctx.fillStyle = C.pad[3]; ctx.fillRect(x + 4, y - 4, 3, 3); ctx.fillStyle = '#fff09a'; ctx.fillRect(x + 5, y - 3, 1, 1); }
     }
-    if (croc) { const cs = crocSprite(), k = Math.min(1, croc.t / 0.25), down = Math.max(0, croc.t - 0.9) * 40; ctx.drawImage(cs, Math.round(croc.x - cs.width * 0.78), Math.round(WATER - cs.height * 0.75 * k + 8 + down)); }
+    if (croc) { const cs = crocSprite(), k = Math.min(1, croc.t / 0.25), down = Math.max(0, croc.t - 0.9) * 40; drawLit(cs, Math.round(croc.x - cs.width * 0.78), Math.round(WATER - cs.height * 0.75 * k + 8 + down)); }
     // decoration: croc eyes drifting in the water
     const ey = Math.floor((camX + 300) / 420); for (let i = ey - 1; i <= ey + 1; i++) { const ex = i * 420 + 100 + Math.sin(t * 0.4 + i) * 30; if (state !== 'menu') { ctx.fillStyle = '#46622a'; ctx.fillRect(Math.round(ex), WATER - 1, 5, 2); ctx.fillStyle = '#d8c03a'; ctx.fillRect(Math.round(ex) + 1, WATER - 1, 1, 1); ctx.fillRect(Math.round(ex) + 3, WATER - 1, 1, 1); } }
     // night fireflies

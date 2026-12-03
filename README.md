@@ -10,10 +10,15 @@ A layered, pixel-art 3D jungle home page for GitHub Pages, with a console for ed
 | `about/`, `projects/`, `gallery/`, `contact/` | Your pages. Each is a folder with an `index.html`, so it lives at harryh.xyz/about and so on |
 | `flappy/` | Jungle Flappy, the game, at harryh.xyz/flappy. It's a cabinet in the Jungle Arcade (its **◂ Arcade** button goes back there) |
 | `trolley/` | Trolley Trials, the jungle-market trolley game, at harryh.xyz/trolley |
-| `arcade/` | The Jungle Arcade, at harryh.xyz/arcade: four CRT cabinets standing in the jungle (Jungle Flappy, Vine Swing, Canopy Stack and Tongue Snap), each playing a tiny preview of its game. It hangs as one **Arcade** sign in the jungle |
+| `arcade/` | The Jungle Arcade, at harryh.xyz/arcade: five CRT cabinets standing in the jungle (Jungle Flappy, Vine Swing, Canopy Stack, Tongue Snap and Snakes and 'Adders), each playing a tiny preview of its game. It hangs as one **Arcade** sign in the jungle |
 | `swing/`, `stack/`, `snap/` | The arcade's three endless games: Vine Swing, Canopy Stack and Tongue Snap |
 | `arcade-kit.js`, `arcade-kit.css` | The shared frame for the three arcade games: menu, missions, ranks, shop, result screen, sounds and share card |
 | `shush/` | Shush Snake, the jungle noise meter, at harryh.xyz/shush. Too loud and a snake eats the animals one by one; quiet for long enough and they come back. The microphone level is worked out on the device and never sent or stored (see below) |
+| `sloth/` | Sloth Scramble, the daily crosswords (a 5×5 mini and a 13×13 large), at harryh.xyz/sloth. `sloth/data/` holds the built days (encoded) |
+| `vocab/` | Vocab Vine, three daily word games (the Climb, Leaf Ladder, Rare Roots), at harryh.xyz/vocab. `vocab/data/` holds the built days (encoded) and the ladder word list |
+| `adders/` | Snakes and 'Adders, local multiplayer snakes and ladders for 2–6 players (with computer players), at harryh.xyz/adders |
+| `puzzle-core.js`, `daily-desk.js` | Shared code for Sloth Scramble and Vocab Vine (dates, numbering, encoding, checks, the top-up text format), and the console's daily puzzles desk |
+| `.github/scripts/sloth-grids.py` | Fills new crossword grids from real, common words (for topping up Sloth Scramble; instructions at the top of the file) |
 | `trivia/` | Tree-Frog Trivia, the daily trivia climb, at harryh.xyz/trivia. `trivia/data/` holds the question bank and the built days (encoded, see below) |
 | `cookies/` | The cookie policy, at harryh.xyz/cookies |
 | `404.html` | The "Lost in the jungle" page, at harryh.xyz/404. GitHub Pages shows it for any address that doesn't exist; it switches the address to /404 and suggests the page you probably meant. Keep it at the top of the repository |
@@ -31,7 +36,7 @@ A layered, pixel-art 3D jungle home page for GitHub Pages, with a console for ed
 | `icons/` | Icons you upload through the console end up here |
 | `robots.txt` | Tells search engines what to read: everything except the console and the old `pages` folder, and where the sitemap is |
 | `sitemap.xml` | The list of pages for search engines: home, the games and the arcade. Add a line if you make a new game |
-| `share/` | The 1200×630 preview pictures shown when a game is shared or turns up in search (`home.jpg`, `trivia.jpg`, `flappy.jpg`, `trolley.jpg`, `arcade.jpg`, `swing.jpg`, `stack.jpg`, `snap.jpg`) |
+| `share/` | The 1200×630 preview pictures shown when a game is shared or turns up in search (`home.jpg`, `trivia.jpg`, `sloth.jpg`, `vocab.jpg`, `adders.jpg`, `flappy.jpg`, `trolley.jpg`, `arcade.jpg`, `swing.jpg`, `stack.jpg`, `snap.jpg`) |
 
 ## The Jungle Arcade
 
@@ -74,7 +79,7 @@ A daily trivia climb from the forest floor to the canopy at harryh.xyz/trivia. E
 | Wed, Sat | **Tangled Wall**: 16 vines, 4 hidden groups with red herrings, 3 lives once two groups are found, 2½ minutes, then name each connection. |
 | Sun | **Summit**: a mini wall, a 5-rung ladder and a quick chase, added together. |
 
-- **Timer.** Every question has 20 seconds on a pixel vine: a leafcutter ant snips one leaf per second and carries it off. The wall (2½ minutes) and the final pushback (30 seconds) have their own vines.
+- **Timer.** Every question gives you 3 seconds to read it, then 25 seconds on a pixel vine: a leafcutter ant snips one leaf per second and carries it off. The wall (2½ minutes) and the final pushback (30 seconds) have their own vines.
 - **Typed answers are forgiving.** Small typos are corrected, alternative names count (“Swaziland” → Eswatini, “Henry the Eighth” → Henry VIII), and the game says what it counted. Real things that don't fit (“Australia” for a landlocked country) are recognised and refused.
 - **Rarity** in the “Name a…” prompts is worked out ahead of time from how often each answer's English Wikipedia page was viewed over the last 12 months. 0 means the most obvious answer and 100 the deepest cut. Until the Action first runs, it uses hand estimates.
 - **Nothing repeats within 730 days.** Every question, finale clue, wall and prompt is retired for two years once used.
@@ -102,6 +107,42 @@ Console → **Open the trivia desk**:
 2. builds days so there are always about 5 weeks ready, as far as the bank allows.
 
 If the bank runs low it leaves a warning on the run. The first 12 weeks (to 11 February 2027) are already built. **Run the Action once after uploading** so the first weeks get Wikipedia rarity.
+
+### No elimination
+
+- **“Name a…” prompts:** keep typing until an answer counts or the vine runs out. Hints under a prompt only state limits (like “Up to 2022”); they never name an answer, and an answer a hint names would score 0. The desk's checks flag any hint that gives an answer away.
+- **Canopy Chase (and the Summit's quick chase):** if the boa catches you it costs 100 points, you wriggle free, the boa drops back to the roots and you keep climbing all 7 questions.
+- **Vine Ladder (and the Summit's mini ladder):** you answer every question. A wrong answer slips you back a rung (never below a safe ledge you've reached); you score the rung you finish on, or walk away.
+
+## Sloth Scramble (daily crosswords)
+
+harryh.xyz/sloth has a new **mini** (5×5, straight clues) and **large** (13×13 British-style grid) every day at midnight UK time. They're numbered from **#1 on Thursday 3 December 2026**, one more each day.
+
+- **Clues:** mostly straight definitions with misdirection and some general knowledge; clues ending in “?” are playful; clues marked 🦥 are easy cryptics (about six in each large). The help screen explains how cryptics work.
+- **Stopwatch** by default, with pause. **Beat the Boa** races a clock (3 minutes mini, 25 large): a snake climbs the branch towards the sloth.
+- **Check and reveal** (square, word, grid). Each use is a 💤 nap on the result.
+- A sloth climbs the branch beside the grid as squares fill, and naps at the top. **Archive** of every past day, **share** and **challenge a friend** links.
+- Phones get an on-screen keyboard; computers use the keyboard (arrows, Tab for the next clue, space to switch direction).
+- **No answer repeats within a year.** 28 days are built (to 30 December 2026).
+
+## Vocab Vine (three daily word games)
+
+harryh.xyz/vocab, numbered from **#1 on 3 December 2026**:
+- **The Climb:** 12 definitions, easy at the roots and hard at the top; the first letter and length are shown, two tries each, “show a letter” costs the star. A miss slips you down a leaf.
+- **Leaf Ladder:** change one letter at a time from the start word to the goal; every step must be a real word (`vocab/data/ladder-words.json`). Par is the length of our route.
+- **Rare Roots:** 10 unusual words, pick the meaning from four.
+Each has its own score and share; once all three are done there's a combined share. 28 days are built (to 30 December 2026).
+
+### The daily puzzles desk (console)
+
+Console → **Open the daily puzzles desk**, with a tab for each game:
+- **Calendar** of every built day. Open a day to read and edit clues, definitions, the ladder route and the meanings, with automatic checks (missing clues, a clue containing its answer, a ladder step that isn't one letter, repeats within a year).
+- **Play-test** opens the day as you've edited it in a new tab, without saving anything.
+- **Download top-up pack:** a readable file with every answer used so far, the last days as examples and a ready-made request. Paste it into a chat with Claude, then paste the reply into **Import days**: it checks every day (and that each answer matches its grid) before adding it. **Save** commits to GitHub.
+
+## Snakes and 'Adders
+
+harryh.xyz/adders (an Arcade cabinet): 2–6 players on one device, each a jungle animal, and any seat can be a computer player. Classic 100-square board or a quick 50. Snakes wriggle and you slide down their bodies; ladders are branches. House rules (all can be switched off): **a six rolls again** (with confetti; three sixes in a row sends you back to the start), **exact roll to finish** (overshoot and you bounce back), and **'Adders**: land on an adder and either set it on another player (it slithers across and knocks them down a row) or take the bite yourself (down a row, but you roll again); then it moves to a new square. Setup and sound are remembered with cookies accepted.
 
 ## Downtime (closing the site)
 
