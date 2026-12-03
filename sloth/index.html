@@ -388,6 +388,7 @@
       done: !!(prev && prev.done), gave: !!(prev && prev.gave), mode: prev && prev.mode ? prev.mode : DATA.mode, boa: prev ? prev.boa || null : null,
       cur: null, dir: 'a', paused: false, last: performance.now() };
     if (G.mode === 'boa' && !LIMIT[kind]) G.mode = 'slow';
+    clearTimeout(saveT); $('#la').innerHTML = ''; $('#ld').innerHTML = ''; $('#clueText').innerHTML = ''; $('#grid').classList.remove('done'); $('#done').hidden = true;
     $('#start').hidden = true; $('#help').hidden = true; $('#play').hidden = false;
     $('#cTitle').textContent = `#${Z.numberOf('sloth', ISO)} · ${kind === 'mini' ? 'Mini' : 'Large'}`;
     $('#cClock').classList.toggle('boa', G.mode === 'boa');
@@ -440,7 +441,7 @@
       $$('#lists li').forEach((li) => li.classList.toggle('alt', !!other && li.dataset.k === other.key));
       const on = $(`#lists li[data-k="${s.key}"]`); if (on && matchMedia('(min-width: 881px)').matches) on.scrollIntoView({ block: 'nearest' });
     }
-    $$('#lists li').forEach((li) => { const sl = G.slots.find((x) => x.key === li.dataset.k); li.classList.toggle('full', sl.cells.every(([r, c]) => G.fill[r][c])); });
+    $$('#lists li').forEach((li) => { const sl = G.slots.find((x) => x.key === li.dataset.k); if (sl) li.classList.toggle('full', sl.cells.every(([r, c]) => G.fill[r][c])); });
   }
   function select(r, c, dir) {
     if (dir && slotOf(r, c, dir)) G.dir = dir;
@@ -507,9 +508,12 @@
 
   /* ---------- progress, the clock and the boa ---------- */
   let saveT = null;
-  function persist() {
+  const snapshot = (g) => ({ f: g.fill.map((row) => row.map((x) => (x === '#' ? '#' : x || '.')).join('')), t: Math.round(g.t), nz: g.nz, rev: [...g.rev], done: g.done ? 1 : 0, gave: g.gave ? 1 : 0, mode: g.mode, boa: g.boa });
+  function persist(now) {
     if (!G) return; clearTimeout(saveT);
-    saveT = setTimeout(() => setRes(ISO, G.kind, { f: G.fill.map((row) => row.map((x) => (x === '#' ? '#' : x || '.')).join('')), t: Math.round(G.t), nz: G.nz, rev: [...G.rev], done: G.done ? 1 : 0, gave: G.gave ? 1 : 0, mode: G.mode, boa: G.boa }), 300);
+    const g = G, iso = ISO;
+    if (now) { setRes(iso, g.kind, snapshot(g)); return; }
+    saveT = setTimeout(() => setRes(iso, g.kind, snapshot(g)), 300);
   }
   function changed() {
     paintCells(); updateClimb(); persist();
@@ -628,7 +632,7 @@
     if (!already) $('#shareBtn').focus();
   }
   $('#doneClose').addEventListener('click', () => { $('#done').hidden = true; });
-  $('#backBtn').addEventListener('click', () => { if (G) persist(); G = null; showStart(ISO); });
+  $('#backBtn').addEventListener('click', () => { if (G) persist(true); G = null; cancelAnimationFrame(tickClock.raf); showStart(ISO); });
   const keepName = () => { const v = $('#dName').value.trim().slice(0, 14); if (v !== DATA.name) { DATA.name = v; save(); } };
   async function shareOut(text, title, url) {
     if (navigator.share) { try { await navigator.share(url ? { title, text, url } : { title, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

@@ -206,7 +206,7 @@
     return `🦜 ${r.sc}/10`;
   };
   async function home(iso) {
-    ISO = iso; $('#game').hidden = true; $('#home').hidden = false;
+    document.onkeydown = null; ISO = iso; $('#game').hidden = true; $('#home').hidden = false;
     $('#sub').textContent = `#${Z.numberOf('vocab', iso)} · ${Z.prettyDay(iso, true)}${iso === TODAY ? ' · today' : ''}`;
     try { DAY = await loadDay(iso); } catch (e) { DAY = null; $('#sNote').textContent = e.message === 'missing' ? 'This day hasn\'t been built yet. Check back soon.' : 'Couldn\'t load. Check your connection.'; return; }
     ['climb', 'ladder', 'rare'].forEach((g) => { $('#st-' + g).textContent = stText(g, resOf(iso, g)); });
@@ -229,6 +229,7 @@
   /* ---------- shared bits ---------- */
   const G = $('#game');
   function frame(g, right = '') {
+    document.onkeydown = null;   // Rare Roots' A–D keys belong to that game only
     $('#home').hidden = true; G.hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
     G.innerHTML = `<div class="ghead"><button class="btn" id="gBack" style="padding:8px 12px">◂ All three</button><span class="chip">${ICONS[g]} ${NAMES[g]} #${Z.numberOf('vocab', ISO)}</span><span class="chip" id="gRight">${right}</span></div><div id="gBody"></div>`;
     $('#gBack').addEventListener('click', () => home(ISO));
