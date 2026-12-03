@@ -842,7 +842,7 @@
     ]
   };
   /** page folders that must not be used for new pages */
-  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'arcade-kit', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page'];
+  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'arcade-kit', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
   const pageSlug = (title, taken = []) => { let b = slugify(title); if (RESERVED.includes(b)) b += '-page'; let s = b, n = 1; while (taken.includes(s)) s = `${b}-${++n}`; return s; };
 
   /* =======================================================================
@@ -936,6 +936,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../status.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t} · ${st}</title>
 <script>if (!/[?&]standalone\\b/.test(location.search)) location.replace('../?p=' + encodeURIComponent('${sl}') + location.hash);</script>
@@ -962,7 +963,7 @@ ${body}
     // an older page opened directly → show it inside the home page instead
     if (opts.redirect !== false && !/[?&]standalone\b/.test(location.search) && location.href.startsWith(SITE_ROOT)) {
       const rel = location.href.slice(SITE_ROOT.length).split(/[?#]/)[0].replace(/index\.html$/, '').replace(/\/$/, '');
-      if (rel && !/^(console|404)(\.html)?$/.test(rel) && !rel.includes('..')) { location.replace(SITE_ROOT + '?p=' + encodeURIComponent(rel)); return; }
+      if (rel && !/^(console|404|down)(\.html)?$/.test(rel) && !rel.includes('..')) { location.replace(SITE_ROOT + '?p=' + encodeURIComponent(rel)); return; }
     }
     document.querySelectorAll('.yr').forEach((y) => { y.textContent = new Date().getFullYear(); });
     if (!cv) return;

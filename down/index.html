@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../status.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Status · Harry</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1f2e">
+<!-- The downtime / status page. Everything on it is set in the console's
+     Downtime desk (or status.js). While downtime is on, every other page
+     sends visitors here. -->
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../page.css">
+<style>
+  :root { --wood: #6e4630; --wood-dk: #46281c; --wood-lt: #a87452; --rope: #1e120c; --amber: #f6c445; --ember: #ff8a6a; --led: var(--amber); }
+  body[data-kind="outage"] { --led: var(--ember); }
+  body[data-kind="service"] { --led: #ffa94d; }
+  body[data-kind="up"] { --led: var(--lime); }
+  *, *::before, *::after { touch-action: manipulation; }
+  [hidden] { display: none !important; }
+  .top .home { cursor: default; }
+  .top .home:hover { color: var(--ice); }
+  .px-font { font-family: 'Pixelify Sans', ui-monospace, monospace; }
+
+  .preview { position: relative; z-index: 3; text-align: center; padding: 8px 12px; background: var(--lime); color: var(--ink); font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; }
+
+  .dn { position: relative; z-index: 2; width: min(900px, calc(100% - 24px)); margin: 0 auto 12vh; }
+  .dn .sheet { max-width: none; margin: 0 0 18px; }
+  .dn .sheet h2 { margin: 0 0 14px; font: 600 15px 'Pixelify Sans', monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--lime); display: flex; align-items: center; gap: 10px; }
+  .dn .sheet h2 img { height: 26px; width: auto; image-rendering: pixelated; }
+
+  /* the hanging wooden sign */
+  .sign { display: flex; justify-content: center; margin: 3vh 0 -6px; position: relative; z-index: 3; pointer-events: none; }
+  .sign .swing { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: jsway 3.4s steps(10) infinite alternate; }
+  .sign .ropes { display: flex; gap: 160px; }
+  .sign .ropes i { width: 4px; height: 34px; background: repeating-linear-gradient(180deg, #2a2018 0 8px, #4a3a2a 8px 16px); }
+  .sign .plank { position: relative; min-width: 210px; text-align: center; padding: 10px 22px 9px; background: var(--wood); color: #f6e8c8; text-shadow: 0 2px 0 var(--rope);
+    box-shadow: inset 0 -4px 0 var(--wood-dk), inset 0 4px 0 var(--wood-lt), 0 0 0 4px var(--rope), 0 10px 0 4px rgba(7,14,22,.45);
+    font: 600 clamp(14px, 2.4vw, 20px)/1.2 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; }
+  .sign .plank::before, .sign .plank::after { content: ''; position: absolute; top: 8px; width: 6px; height: 6px; background: #c9b089; box-shadow: 0 0 0 2px var(--rope); }
+  .sign .plank::before { left: 8px; } .sign .plank::after { right: 8px; }
+  .sign .sloth { height: 64px; width: auto; image-rendering: pixelated; margin-top: -4px; transform-origin: 50% 0; animation: jsway 2.6s steps(8) infinite alternate-reverse; }
+  body[data-kind="up"] .sign .plank { background: #2f6a34; box-shadow: inset 0 -4px 0 #1c4a22, inset 0 4px 0 #4f9a4c, 0 0 0 4px var(--rope), 0 10px 0 4px rgba(7,14,22,.45); }
+  @keyframes jsway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @media (max-width: 520px) { .sign .ropes { gap: 110px; } }
+
+  /* the main sheet */
+  .kick { display: inline-flex; align-items: center; gap: 10px; padding: 4px 10px; background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 2px rgba(238,246,216,.2); font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--ice); }
+  .kick i { width: 10px; height: 10px; background: var(--led); box-shadow: 0 0 8px var(--led); animation: blinkled 1.2s steps(1) infinite; }
+  body[data-kind="up"] .kick i { animation: none; }
+  @keyframes blinkled { 50% { opacity: .2; box-shadow: none; } }
+  .sheet h1.dn-title { margin: 14px 0 8px; font: 400 clamp(34px, 7.4vw, 70px)/1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; overflow-wrap: break-word; letter-spacing: 0; text-transform: none; }
+  .dn-msg { font: italic 500 clamp(19px, 2.6vw, 24px)/1.4 'Cormorant Garamond', Georgia, serif; color: rgba(238,246,216,.92); max-width: 40em; }
+  .dn-msg p { margin: 0 0 .5em; }
+
+  .clocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0 0; }
+  @media (max-width: 560px) { .clocks { grid-template-columns: 1fr; } }
+  .clock { padding: 14px 16px 12px; background: rgba(7,14,22,.7); box-shadow: inset 0 0 0 3px rgba(238,246,216,.14); }
+  .clock b { display: block; font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .2em; text-transform: uppercase; color: rgba(238,246,216,.7); }
+  .clock .v { display: block; margin: 6px 0 4px; font: 600 clamp(28px, 4.6vw, 40px)/1.1 'Pixelify Sans', monospace; letter-spacing: .04em; color: var(--lime); text-shadow: 0 0 12px rgba(194,234,106,.35); font-variant-numeric: tabular-nums; }
+  .clock .v small { font-size: .5em; color: rgba(194,234,106,.7); margin: 0 .25em 0 .08em; }
+  .clock .v.late { color: var(--amber); text-shadow: 0 0 12px rgba(246,196,69,.35); }
+  .clock span:last-child { font-size: 14px; color: rgba(238,246,216,.7); }
+
+  /* progress: a vine growing towards "expected back" */
+  .vine { margin: 18px 0 0; }
+  .vine .track { position: relative; height: 22px; background: rgba(7,14,22,.7); box-shadow: inset 0 0 0 3px rgba(238,246,216,.14); }
+  .vine .grow { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 0; max-width: calc(100% - 6px); transition: width .6s steps(8);
+    background: repeating-linear-gradient(90deg, #237438 0 8px, #4cae3a 8px 12px, #237438 12px 16px), #237438;
+    -webkit-mask: linear-gradient(#000 0 0); }
+  .vine .grow::after { content: ''; position: absolute; right: -2px; top: -6px; width: 12px; height: 12px; background: #4cae3a; box-shadow: 0 0 0 2px #0e2a22; transform: rotate(45deg); }
+  .vine .labels { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.65); }
+
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .b { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border: 0; cursor: pointer; text-decoration: none; color: var(--ice); background: rgba(15,31,46,.95); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35);
+    font: 600 13px/1.2 'Pixelify Sans', ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  .b:hover, .b:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
+  .b.go { color: var(--ink); background: var(--lime); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
+  .b.go:hover, .b.go:focus-visible { color: var(--ink); filter: brightness(1.08); }
+  .b[aria-pressed="true"] { background: #2f6a34; color: var(--ice); box-shadow: inset 0 0 0 3px var(--lime); }
+  .b img { height: 22px; width: auto; image-rendering: pixelated; }
+
+  .checked { margin-top: 18px; padding-top: 12px; border-top: 2px solid rgba(238,246,216,.12); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.6); }
+  .checked .led::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--led); vertical-align: 0; }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .two.solo { grid-template-columns: 1fr; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .two > .sheet { margin: 0; }
+  .two + .sheet, .dn > .sheet + .two { margin-top: 18px; }
+  .note { min-height: 1.4em; margin: 10px 0 0; font-size: 15px; color: rgba(238,246,216,.72); }
+  .links { display: grid; gap: 8px; margin-top: 16px; }
+  .links a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-decoration: none; color: var(--ice); background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 2px rgba(238,246,216,.18); }
+  .links a:hover, .links a:focus-visible { box-shadow: inset 0 0 0 2px var(--lime); outline: none; }
+  .links a .ji { width: 24px; height: 24px; object-fit: contain; flex: none; }
+  .links a b { display: block; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+  .links a span { display: block; font-size: 14px; color: rgba(238,246,216,.65); overflow-wrap: anywhere; line-height: 1.3; }
+
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { padding: 12px 0; border-top: 2px dashed rgba(238,246,216,.14); }
+  .feed li:first-child { border-top: 0; padding-top: 0; }
+  .feed time { display: block; font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.6); }
+  .feed .tag { display: inline-block; margin: 6px 8px 4px 0; padding: 1px 8px; font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--lime); }
+  .feed .tag[data-l="investigating"] { background: var(--ember); }
+  .feed .tag[data-l="identified"] { background: #ffa94d; }
+  .feed .tag[data-l="fixing"] { background: var(--amber); }
+  .feed .tag[data-l="monitoring"] { background: #8fd3e8; }
+  .feed p { margin: 0; font-size: 17px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+  .stats .clock .v { font-size: clamp(24px, 3.4vw, 30px); }
+  .days { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; padding: 6px; background: rgba(7,14,22,.7); box-shadow: inset 0 0 0 3px rgba(238,246,216,.14); }
+  @media (max-width: 560px) { .days { grid-template-columns: repeat(15, minmax(0, 1fr)); } }
+  .days span { aspect-ratio: 1; background: #4cae3a; box-shadow: inset 0 -3px 0 #237438; cursor: pointer; }
+  .days span[data-s="none"] { background: rgba(238,246,216,.08); box-shadow: none; }
+  .days span[data-s="minor"] { background: var(--amber); box-shadow: inset 0 -3px 0 #b5860f; }
+  .days span[data-s="major"] { background: var(--ember); box-shadow: inset 0 -3px 0 #b8432a; }
+  .days span[data-s="now"] { background: var(--ember); animation: blinkled 1.2s steps(1) infinite; }
+  .days span:hover, .days span:focus-visible { outline: 3px solid var(--ice); outline-offset: 0; position: relative; z-index: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 6px; font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(238,246,216,.65); }
+  .legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; background: #4cae3a; }
+  .legend i.m { background: var(--amber); } .legend i.x { background: var(--ember); } .legend i.n { background: rgba(238,246,216,.15); }
+  .dayinfo { min-height: 1.6em; margin: 4px 0 18px; font-size: 16px; color: rgba(238,246,216,.85); }
+  .past th { font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--lime); }
+  .past td small { display: block; font-size: 14px; color: rgba(238,246,216,.62); }
+  .past .k { font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .past .k i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--amber); }
+  .past .k[data-k="outage"] i { background: var(--ember); } .past .k[data-k="service"] i { background: #ffa94d; }
+  .none { padding: 16px; text-align: center; background: rgba(7,14,22,.5); box-shadow: inset 0 0 0 2px rgba(238,246,216,.14); }
+  @media (prefers-reduced-motion: reduce) { .sign .swing, .sign .sloth, .kick i, .days span[data-s="now"] { animation: none; } }
+</style>
+</head>
+<body data-kind="maintenance">
+<canvas class="backdrop" aria-hidden="true"></canvas>
+<div class="preview" id="preview" hidden>Preview from the console · nobody else can see this</div>
+<header class="top"><span class="home" id="siteName">Harry</span></header>
+
+<div class="sign" aria-hidden="true"><div class="swing"><div class="ropes"><i></i><i></i></div><div class="plank" id="plank">Closed for maintenance</div><img class="sloth" id="sloth" alt=""></div></div>
+
+<main class="dn">
+  <section class="sheet" aria-labelledby="dnTitle">
+    <span class="kick" role="status"><i aria-hidden="true"></i><span id="kind">Checking…</span></span>
+    <h1 class="dn-title" id="dnTitle">One moment</h1>
+    <div class="dn-msg" id="msg"></div>
+    <div class="clocks">
+      <div class="clock"><b id="c1">Down for</b><span class="v" id="c1v" role="timer">--</span><span id="c1n">&nbsp;</span></div>
+      <div class="clock"><b id="c2">Expected back</b><span class="v" id="c2v">--</span><span id="c2n">&nbsp;</span></div>
+    </div>
+    <div class="vine" id="vine" hidden>
+      <div class="track" role="progressbar" aria-label="Progress towards the expected time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="grow" id="grow"></div></div>
+      <div class="labels"><span id="vFrom"></span><span id="vTo"></span></div>
+    </div>
+    <div class="acts" id="acts" hidden>
+      <a class="b go" href="../" id="ret">◂ Back to the jungle</a>
+      <button class="b" type="button" id="stay" hidden>Stay here</button>
+    </div>
+    <div class="checked"><span class="led" id="checked">Checking…</span><span id="auto">Updates show here by themselves</span></div>
+  </section>
+
+  <div class="two" id="two">
+    <section class="sheet" id="keep">
+      <h2><img id="bellIcon" alt="">Keep me posted</h2>
+      <p style="margin:0" id="keepText">Leave this page open and it'll tell you the moment the site's back.</p>
+      <div class="acts" style="margin-top:14px"><button class="b go" type="button" id="ping" aria-pressed="false">Wake me when it's back</button></div>
+      <p class="note" id="pingNote" aria-live="polite"></p>
+      <div class="links" id="links"></div>
+    </section>
+    <section class="sheet" id="updates" hidden>
+      <h2><img id="updIcon" alt="">Updates</h2>
+      <ol class="feed" id="feed"></ol>
+    </section>
+  </div>
+
+  <section class="sheet" id="history" hidden aria-labelledby="histH">
+    <h2 id="histH"><img id="histIcon" alt="">Uptime log</h2>
+    <div class="stats">
+      <div class="clock"><b>Last 30 days</b><span class="v" id="u30">--</span><span>Uptime</span></div>
+      <div class="clock"><b>Last 90 days</b><span class="v" id="u90">--</span><span>Uptime</span></div>
+      <div class="clock"><b>Outages</b><span class="v" id="count">--</span><span id="countNote">Logged</span></div>
+    </div>
+    <div class="days" id="days" role="list" aria-label="Each day for the last 90 days, oldest first"></div>
+    <div class="legend"><span><i></i>All good</span><span><i class="m"></i>Under an hour down</span><span><i class="x"></i>An hour or more</span><span><i class="n"></i>Before records began</span></div>
+    <p class="dayinfo" id="dayInfo" aria-live="polite">Oldest day first. Tap a square to see what happened.</p>
+    <div id="past"></div>
+  </section>
+</main>
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops</footer>
+
+<script src="../jungle-kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  const K = window.JungleKit, D = window.HarryDown;
+  if (!K || !D) return;
+  K.decoratePage(document.querySelector('.backdrop'), { redirect: false });
+  K.noDoubleTapZoom();
+  const $ = (id) => document.getElementById(id);
+  const esc = K.esc, ROOT = D.ROOT, DAY = 864e5, MIN = 6e4, POLL = 60e3, POLL_FAST = 30e3;
+  const q = new URLSearchParams(location.search);
+  const PREVIEW = q.has('preview'), PREVIEW_BACK = q.get('preview') === 'back';
+  const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+
+  $('sloth').src = K.animalIconURL('sloth', 40);
+  $('bellIcon').src = K.animalIconURL('toucan', 26);
+  $('updIcon').src = K.animalIconURL('frog', 26);
+  $('histIcon').src = K.animalIconURL('turtle', 26);
+
+  /* ---------- settings ---------- */
+  let st = window.HARRY_STATUS || {}, log = null, site = null;
+  if (PREVIEW) {
+    try { const dr = JSON.parse(localStorage.getItem('harry-down-draft') || 'null'); if (dr && dr.status) st = dr.status; if (dr && dr.uptime) log = dr.uptime; } catch (e) { /* none */ }
+    $('preview').hidden = false;
+  }
+  let info = D.info(st);
+  let from = q.get('from') || '';
+  if (!/^\/(?!\/)/.test(from) || /\/(console(\.html)?|down)(\/|$)/i.test(from.split(/[?#]/)[0])) from = '';
+
+  const KINDS = {
+    maintenance: { label: 'Scheduled maintenance', sign: 'Closed for maintenance', title: 'Back soon', msg: 'The jungle’s having a tidy-up, so the site is closed for a little while.\nThe animals are having a nap. Check back shortly.' },
+    outage: { label: 'Emergency downtime', sign: 'Out of order', title: 'Something’s broken', msg: 'Something’s gone wrong and the site is offline while it gets fixed. Sorry!\nNothing you did. It’ll be back as soon as it can be.' },
+    service: { label: 'Service outage', sign: 'Waiting on {service}', title: 'Waiting on {service}', msg: 'Something the site relies on ({service}) isn’t working right now, so the site is paused until it’s back.\nNothing’s lost, and your game progress is safe on your device.' }
+  };
+  const LABELS = { investigating: 'Looking into it', identified: 'Found the problem', fixing: 'Fixing it', monitoring: 'Keeping an eye on it', update: 'Update', resolved: 'Fixed' };
+  const kindOf = (d) => (KINDS[d.type] ? d.type : 'maintenance');
+  const fill = (s, d) => String(s || '').replace(/\{service\}/g, String(d.service || '').trim() || 'a service');
+  const paras = (s) => String(s || '').split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('');
+
+  /* ---------- times ---------- */
+  function when(t, o = {}) { try { return new Date(t).toLocaleString('en-GB', Object.assign({ weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, o)); } catch (e) { return new Date(t).toLocaleString(); } }
+  const pad = (n) => (n < 10 ? '0' : '') + n;
+  function clock(ms) {
+    const s = Math.floor(Math.max(0, ms) / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    return d ? `${d}<small>d</small>${pad(h)}<small>h</small>${pad(m)}<small>m</small>` : `${pad(h)}<small>h</small>${pad(m)}<small>m</small>${pad(s % 60)}<small>s</small>`;
+  }
+  function words(ms) {
+    const m = Math.max(1, Math.round(Math.max(0, ms) / MIN)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
+    return d ? d + 'd' + (h ? ' ' + h + 'h' : '') : h ? h + 'h' + (mm ? ' ' + mm + 'm' : '') : mm + 'm';
+  }
+
+  /* ---------- state ---------- */
+  let mode = null, wasDown = false, downSince = null, backAt = null, ping = false, lastCheck = 0, checkFail = false, autoBack = null;
+  const decide = (now) => (PREVIEW ? (PREVIEW_BACK ? 'back' : 'down') : D.active(info, now) ? 'down' : wasDown || from ? 'back' : 'up');
+
+  function render() {
+    const now = Date.now(), m = decide(now), changed = m !== mode;
+    if (m === 'down') { wasDown = true; if (info.since != null) downSince = info.since; }
+    if (changed && m === 'back') backAt = info.autoEnd && info.until != null && info.until < now ? info.until : now;
+    mode = m;
+    if (m === 'down') renderDown(); else renderOk(m === 'back', changed);
+    $('two').classList.toggle('solo', $('keep').hidden || $('updates').hidden);
+    $('two').hidden = $('keep').hidden && $('updates').hidden;
+    renderHistory();
+    tick();
+  }
+
+  function renderDown() {
+    const d = st, k = KINDS[kindOf(d)], title = fill(d.title || k.title, d);
+    document.body.dataset.kind = kindOf(d);
+    $('plank').textContent = fill(k.sign, d);
+    $('kind').textContent = d.type === 'service' && d.service ? k.label + ': ' + d.service : k.label;
+    $('dnTitle').textContent = title;
+    $('msg').innerHTML = paras(fill(d.message || k.msg, d));
+    $('c1').textContent = 'Down for'; $('c2').textContent = 'Expected back';
+    $('acts').hidden = true;
+    if (!ping) document.title = title + ' · Harry';
+
+    const links = (d.links || []).filter((l) => l && l.url && /^(https?:|mailto:)/i.test(l.url)).map((l) => ({ label: l.label, url: l.url, icon: 'auto', platform: 'website' }));
+    const socials = d.socials !== false && site ? (site.socials || []).filter((s) => s && s.url && /^(https?:|mailto:)/i.test(s.url)) : [];
+    $('links').innerHTML = links.map((l) => linkHTML(l, 'link')).concat(socials.map((s) => linkHTML(s, 'social'))).join('');
+    $('keep').hidden = d.notify === false && !links.length && !socials.length;
+    $('ping').parentNode.hidden = d.notify === false;
+    $('keepText').textContent = d.notify === false ? 'News goes here while the site is closed.' : 'Leave this page open and it’ll tell you the moment the site’s back.';
+
+    const ups = (d.updates || []).filter((u) => u && (u.text || u.label)).slice().sort((a, b) => (D.ukTime(b.at) || 0) - (D.ukTime(a.at) || 0));
+    $('updates').hidden = !ups.length;
+    $('feed').innerHTML = ups.map((u) => {
+      const t = D.ukTime(u.at), lab = LABELS[u.label] || u.label || '';
+      return `<li><time${t != null ? ` datetime="${new Date(t).toISOString()}">${esc(when(t))}` : '>'}</time>${lab ? `<span class="tag" data-l="${esc(u.label)}">${esc(lab)}</span>` : ''}${paras(u.text)}</li>`;
+    }).join('');
+  }
+  function linkHTML(it, kind) {
+    const host = it.url.replace(/^mailto:/i, '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+    const icon = kind === 'social' ? K.iconHTML(it, 'social', '../', {}, 14) : `<img class="ji px" alt="" src="${K.glyphIconURL('link', 14)}">`;
+    return `<a href="${esc(K.safeHref(it.url))}" target="_blank" rel="noopener">${icon}<div><b>${esc(it.label || host)}</b><span>${esc(host)}</span></div></a>`;
+  }
+
+  function renderOk(back, fresh) {
+    document.body.dataset.kind = 'up';
+    $('kind').textContent = 'All systems go';
+    $('keep').hidden = true; $('updates').hidden = true; $('vine').hidden = true;
+    const ret = $('ret'), stay = $('stay');
+    $('acts').hidden = false;
+    if (back) {
+      $('plank').textContent = 'Open again';
+      $('dnTitle').textContent = 'We’re back!';
+      $('msg').innerHTML = paras('Everything’s up and running again. Thanks for waiting.');
+      $('c1').textContent = 'Was down for'; $('c2').textContent = 'Status';
+      if (!PREVIEW) ss(D.CLEAR, info.id);
+      ret.href = from || ROOT; ret.textContent = from ? '◂ Back to where you were' : '◂ Back to the jungle';
+      if (fresh) {
+        if (ping) celebrate();
+        if (from && !PREVIEW && !autoBack) {
+          let n = 10; stay.hidden = false;
+          const label = () => { ret.textContent = '◂ Back to where you were (' + n + ')'; };
+          label();
+          autoBack = setInterval(() => { n--; label(); if (n <= 0) { clearInterval(autoBack); location.href = ret.href; } }, 1000);
+        }
+      }
+      if (!ping) document.title = 'We’re back! · Harry';
+    } else {
+      $('plank').textContent = 'Open';
+      $('dnTitle').textContent = 'All systems go';
+      let msg = 'The jungle is open and everything’s working. Below is the uptime log.';
+      if (st.on && info.since != null && info.since > Date.now()) msg += `\nHeads-up: ${KINDS[kindOf(st)].label.toLowerCase()} is planned for ${when(info.since)}${info.until != null ? ', until about ' + when(info.until) : ''} (your time).`;
+      $('msg').innerHTML = paras(msg);
+      $('c1').textContent = 'Up for';
+      $('c2').textContent = st.on && info.since != null && info.since > Date.now() ? 'Maintenance in' : 'Status';
+      ret.href = ROOT; ret.textContent = '◂ Into the jungle'; stay.hidden = true;
+      document.title = 'Status: all systems go · Harry';
+    }
+  }
+
+  /* ---------- the ticking bits ---------- */
+  function tick() {
+    const now = Date.now();
+    if (decide(now) !== mode) { render(); return; }
+    const v1 = $('c1v'), n1 = $('c1n'), v2 = $('c2v'), n2 = $('c2n');
+    v2.classList.remove('late');
+    if (mode === 'down') {
+      if (info.since != null) { v1.innerHTML = clock(now - info.since); n1.textContent = 'Since ' + when(info.since); } else { v1.textContent = 'A little while'; n1.innerHTML = '&nbsp;'; }
+      if (info.until == null) { v2.textContent = 'Not sure yet'; n2.textContent = 'Watch for updates below.'; }
+      else if (now < info.until) { v2.innerHTML = clock(info.until - now); n2.textContent = 'Around ' + when(info.until) + ' (your time)'; }
+      else { v2.textContent = 'Any minute'; v2.classList.add('late'); n2.textContent = 'Running late. It was due ' + when(info.until); }
+      if (info.since != null && info.until != null && info.until > info.since) {
+        const pct = Math.max(0, Math.min(100, (now - info.since) / (info.until - info.since) * 100));
+        $('vine').hidden = false; $('grow').style.width = `calc(${pct.toFixed(1)}% - 6px)`;
+        $('vine').querySelector('[role=progressbar]').setAttribute('aria-valuenow', Math.round(pct));
+        $('vFrom').textContent = 'Closed ' + when(info.since, { weekday: undefined });
+        $('vTo').textContent = (now < info.until ? 'Due ' : 'Was due ') + when(info.until, { weekday: undefined });
+      } else $('vine').hidden = true;
+    } else if (mode === 'back') {
+      const s = info.since != null && info.since <= now ? info.since : downSince;
+      if (s != null) { v1.innerHTML = clock((backAt || now) - s); n1.textContent = 'From ' + when(s); } else { v1.textContent = '--'; n1.innerHTML = '&nbsp;'; }
+      v2.textContent = 'Open'; n2.textContent = 'Everything’s working';
+    } else {
+      const last = lastEnd();
+      if (last != null) { v1.innerHTML = clock(now - last); n1.textContent = log && log.incidents && log.incidents.length ? 'Since the last outage' : 'Since records began'; } else { v1.textContent = '--'; n1.innerHTML = '&nbsp;'; }
+      if (st.on && info.since != null && info.since > now) { v2.innerHTML = clock(info.since - now); n2.textContent = when(info.since) + ' (your time)'; }
+      else { v2.textContent = 'Open'; n2.textContent = 'Everything’s working'; }
+    }
+    if (PREVIEW) { $('checked').textContent = 'Preview'; $('auto').textContent = 'Not checking while previewing'; }
+    else if (mode === 'down') {
+      const ago = lastCheck ? Math.round((now - lastCheck) / 1000) : null;
+      $('checked').textContent = checkFail ? 'Couldn’t check just now' : ago == null ? 'Checking…' : ago < 5 ? 'Checked just now' : 'Checked ' + (ago < 60 ? ago + 's' : Math.round(ago / 60) + 'm') + ' ago';
+      $('auto').textContent = 'Updates show here by themselves';
+    } else { $('checked').textContent = 'Open'; $('auto').textContent = 'Jungle status'; }
+  }
+  function lastEnd() {
+    let best = null;
+    ((log && log.incidents) || []).forEach((x) => { const e = D.ukTime(x.end); if (e != null && (best == null || e > best)) best = e; });
+    if (best == null && log && log.trackingSince) best = D.ukTime(log.trackingSince + 'T00:00');
+    return best;
+  }
+
+  /* ---------- checking for news ---------- */
+  let pollTimer = null;
+  function schedule() { clearTimeout(pollTimer); if (!PREVIEW && mode === 'down') pollTimer = setTimeout(check, ping ? POLL_FAST : POLL); }
+  function check() {
+    if (PREVIEW) return Promise.resolve();
+    return fetch(ROOT + 'status.js?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((txt) => {
+        const fresh = D.parse(txt); if (!fresh) throw new Error('no status');
+        const before = mode;
+        st = fresh; info = D.info(st); lastCheck = Date.now(); checkFail = false;
+        render();
+        if (before === 'down' && mode !== 'down') loadLog(true);
+      })
+      .catch(() => { checkFail = true; tick(); })
+      .then(schedule);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mode === 'down' && Date.now() - lastCheck > POLL / 2) check(); });
+  window.__harryDown = { check };   // for testing
+
+  /* ---------- wake me ---------- */
+  let ac = null;
+  function chirp(up) {          // a little bird call (only after a tap, as browsers require)
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime;
+      [0, 0.16].concat(up ? [0.32] : []).forEach((dt, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(1400 + i * 300, t + dt); o.frequency.exponentialRampToValueAtTime(2600 + i * 300, t + dt + 0.09);
+        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.06, t + dt + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.12);
+        o.connect(g); g.connect(ac.destination); o.start(t + dt); o.stop(t + dt + 0.13);
+      });
+    } catch (e) { /* no sound */ }
+  }
+  const canNotify = () => 'Notification' in window;
+  function pingNote() {
+    if (!ping) { $('pingNote').textContent = ''; return; }
+    const how = canNotify() && Notification.permission === 'granted' ? 'You’ll get a notification and a bird call' : 'You’ll hear a bird call and this tab’s title will flash';
+    $('pingNote').textContent = 'Keep this tab open. ' + how + ' the moment it’s back.';
+  }
+  $('ping').addEventListener('click', () => {
+    ping = !ping;
+    $('ping').setAttribute('aria-pressed', String(ping));
+    $('ping').textContent = ping ? 'I’ll wake you ✓' : 'Wake me when it’s back';
+    if (ping) chirp(false);
+    if (ping && canNotify() && Notification.permission === 'default') { try { const p = Notification.requestPermission(pingNote); if (p && p.then) p.then(pingNote); } catch (e) { /* old browser */ } }
+    pingNote();
+    if (ping && mode === 'down' && !PREVIEW) { if (Date.now() - lastCheck > POLL_FAST) check(); else schedule(); }
+  });
+  let flash = null;
+  function celebrate() {
+    chirp(true);
+    if (canNotify() && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
+      try { const n = new Notification((site && site.title || 'Harry') + ' is back!', { body: 'The jungle is open again.', icon: ROOT + 'favicon-512.png', tag: 'harry-back' }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) { /* none */ }
+    }
+    let on = false; const base = 'We’re back! · Harry';
+    clearInterval(flash); flash = setInterval(() => { on = !on; document.title = on ? '● Back online!' : base; }, 900);
+    const stop = () => { if (document.visibilityState === 'visible') { setTimeout(() => { clearInterval(flash); document.title = base; }, 4000); document.removeEventListener('visibilitychange', stop); } };
+    document.addEventListener('visibilitychange', stop); stop();
+  }
+  $('stay').addEventListener('click', () => { clearInterval(autoBack); autoBack = -1; $('stay').hidden = true; $('ret').textContent = '◂ Back to where you were'; });
+  $('ret').addEventListener('click', () => { if (!PREVIEW && mode !== 'up') ss(D.CLEAR, info.id); });
+
+  /* ---------- uptime log ---------- */
+  function loadLog(force) {
+    if (log && !force) { renderHistory(); return; }
+    if (PREVIEW && log) return;
+    fetch(ROOT + 'uptime.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((j) => { log = j || {}; renderHistory(); tick(); })
+      .catch(() => { log = log || { incidents: [] }; renderHistory(); });
+  }
+  function incidents(now) {
+    const list = ((log && log.incidents) || []).map((x) => ({ start: D.ukTime(x.start), end: D.ukTime(x.end), type: x.type, service: x.service, title: x.title, note: x.note })).filter((x) => x.start != null);
+    if (mode === 'down' && info.since != null) list.push({ start: info.since, end: null, now: true, type: st.type, service: st.service, title: st.title });
+    list.forEach((x) => { x.stop = x.end != null ? x.end : now; });
+    return list.sort((a, b) => b.start - a.start);
+  }
+  const nameOf = (x) => { const t = String(x.title || '').trim(); return t ? fill(t, x) : x.type === 'service' && x.service ? 'Waiting on ' + x.service : KINDS[KINDS[x.type] ? x.type : 'maintenance'].label; };
+  const overlap = (list, a, b) => list.reduce((t, x) => { const s = Math.max(a, x.start), e = Math.min(b, x.stop); return e > s ? t + e - s : t; }, 0);
+
+  function renderHistory() {
+    if (st.history === false || !log) { $('history').hidden = true; return; }
+    $('history').hidden = false;
+    const now = Date.now(), list = incidents(now);
+    let start = log.trackingSince ? D.ukTime(log.trackingSince + 'T00:00') : null;
+    list.forEach((x) => { if (start == null || x.start < start) start = x.start; });
+    if (start == null) start = now;
+    const uptime = (days) => { const a = Math.max(now - days * DAY, start), total = now - a; if (total < MIN) return '100%'; const p = 100 * (1 - overlap(list, a, now) / total); return p >= 99.995 ? '100%' : p.toFixed(2) + '%'; };
+    $('u30').textContent = uptime(30); $('u90').textContent = uptime(90);
+    $('count').textContent = String(list.length);
+    $('countNote').textContent = 'Since ' + when(start, { weekday: undefined, hour: undefined, minute: undefined, year: 'numeric' });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let html = '';
+    for (let i = 89; i >= 0; i--) {
+      const a = new Date(today); a.setDate(a.getDate() - i);
+      const b = new Date(a); b.setDate(b.getDate() + 1);
+      const as = a.getTime(), bs = Math.min(b.getTime(), now);
+      let s, label = when(as, { hour: undefined, minute: undefined });
+      if (bs <= start) { s = 'none'; label += ': before records began'; }
+      else {
+        const down = overlap(list, Math.max(as, start), bs), live = i === 0 && list.some((x) => x.now);
+        s = live ? 'now' : down >= 60 * MIN ? 'major' : down > 0 ? 'minor' : 'ok';
+        label += down > 0 ? ': down for ' + words(down) + (live ? ' (still going)' : '') : ': no downtime';
+      }
+      html += `<span role="listitem" tabindex="0" data-s="${s}" data-day="${as}" aria-label="${esc(label)}" title="${esc(label)}"></span>`;
+    }
+    $('days').innerHTML = html;
+    $('past').innerHTML = !list.length ? '<div class="none">Nothing to report. The jungle’s been open since records began.</div>'
+      : '<table class="past"><thead><tr><th>When</th><th>What happened</th><th>Down for</th></tr></thead><tbody>' + list.slice(0, 60).map((x) => {
+        const k = KINDS[x.type] ? x.type : 'maintenance';
+        return `<tr><td>${esc(when(x.start, { weekday: undefined, year: 'numeric' }))}</td><td>${esc(nameOf(x))}<small class="k" data-k="${k}"><i></i>${esc(KINDS[k].label)}${x.now ? ' · still going' : ''}</small>${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td>${esc(words(x.stop - x.start))}${x.now ? ' so far' : ''}</td></tr>`;
+      }).join('') + '</tbody></table>';
+  }
+  function dayInfo(el) {
+    if (!el || !el.dataset || !el.dataset.day) return;
+    const a = +el.dataset.day, b = a + DAY, hits = incidents(Date.now()).filter((x) => x.start < b && x.stop > a);
+    const head = when(a, { hour: undefined, minute: undefined, year: 'numeric' });
+    $('dayInfo').textContent = el.dataset.s === 'none' ? head + ': before records began.' : hits.length ? head + ': ' + hits.map((x) => nameOf(x) + ' (' + words(Math.min(b, x.stop) - Math.max(a, x.start)) + ')').join(', ') + '.' : head + ': no downtime.';
+  }
+  $('days').addEventListener('click', (e) => dayInfo(e.target));
+  $('days').addEventListener('focusin', (e) => dayInfo(e.target));
+
+  /* ---------- go ---------- */
+  fetch(ROOT + 'site.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j) return; site = j;
+    if (j.title) $('siteName').textContent = j.title;
+    if (mode === 'down') render();
+  }).catch(() => { /* no socials */ });
+  render();
+  loadLog(false);
+  if (!PREVIEW && mode === 'down') check();   // this browser may have cached old settings: ask for the latest
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

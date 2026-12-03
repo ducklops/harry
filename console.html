@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="status.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Console · Harry</title>
@@ -100,6 +101,23 @@
   .drop { display: block; margin-top: 14px; padding: 16px; text-align: center; cursor: pointer; color: var(--muted); box-shadow: inset 0 0 0 2px var(--line); font-size: 14px; }
   .drop b { color: var(--ice); }
   .drop.over { box-shadow: inset 0 0 0 2px var(--lime); color: var(--lime); }
+  /* ---------- downtime desk ---------- */
+  .dd input[type=datetime-local], .dd input[type=date], .dd textarea { width: 100%; padding: 10px 12px; background: rgba(7,14,22,.85); color: var(--ice); border: 0; box-shadow: inset 0 0 0 2px var(--line); font: inherit; border-radius: 0; color-scheme: dark; }
+  .dd textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+  .dd input:focus, .dd textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--lime); }
+  .dd input::placeholder, .dd textarea::placeholder { color: rgba(238,246,216,.38); }
+  .dd .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  @media (max-width: 600px) { .dd .two { grid-template-columns: 1fr; } }
+  .dd .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; }
+  .dd .state { margin: 0 0 14px; padding: 12px 14px; font: 400 14px 'Pixelify Sans', monospace; letter-spacing: .04em; background: rgba(7,14,22,.95); box-shadow: inset 0 0 0 2px var(--lime); color: var(--lime); }
+  .dd .state.warn { box-shadow: inset 0 0 0 2px #f6d24a; color: #f6d24a; }
+  .dd .state.err { box-shadow: inset 0 0 0 2px var(--red); color: #ffb4a8; }
+  .dd .item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 2px var(--line); }
+  .dd .item small { display: block; color: var(--muted); font-size: 12px; }
+  .dd .entry { padding: 12px 14px 14px; background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 2px var(--line); }
+  .dd .entry .eh { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 400 12px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .dd .entry label.lbl { margin-top: 10px; }
+  .dd .stack { display: flex; flex-direction: column; gap: 8px; }
   /* ---------- page editor ---------- */
   .wrap.pe-wide { max-width: 900px; }
   .pe-head { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin: 0 0 14px; }
@@ -312,6 +330,11 @@
         <button class="btn go" type="submit">Add</button>
       </form>
 
+      <h2>Downtime</h2>
+      <p class="help">For emergencies, maintenance or when something the site relies on is down. Closes every page and shows a status page instead, with a live countdown, updates and the uptime log. This console keeps working.</p>
+      <p class="hint" id="downLine" style="margin:0 0 12px">Checking the site's status…</p>
+      <button class="btn" type="button" id="openDown">🦥 Open the downtime desk</button>
+
       <h2>Tree-Frog Trivia</h2>
       <p class="help">The daily trivia game's questions, schedule and full archive. Check and edit any day, play-test it, build more days and top up the question bank.</p>
       <button class="btn" type="button" id="openTrivia">🐸 Open the trivia desk</button>
@@ -403,6 +426,18 @@
         <button class="btn go" type="button" id="tdSave">Save</button>
       </div>
       <div class="msg" id="tdMsg"></div>
+    </div>
+
+    <!-- ================= DOWNTIME DESK (logic in down/desk.js) ================= -->
+    <div class="body" id="downEd" hidden>
+      <div class="pe-head"><button class="btn sm" type="button" id="ddBack">← Back to the site</button><h1>The <b>downtime desk</b></h1></div>
+      <div id="ddBody"><p class="hint">Loading…</p></div>
+      <div class="publish" id="ddBar">
+        <span class="unsaved" id="ddUnsaved">Everything is published</span>
+        <button class="btn" type="button" id="ddUndo">Undo changes</button>
+        <button class="btn go" type="button" id="ddPublish">Publish</button>
+      </div>
+      <div class="msg" id="ddMsg"></div>
     </div>
 
     <div class="statusbar"><span><span class="led off" id="led"></span><span id="statusText">Not connected</span></span><span>Changes go live about a minute after publishing</span></div>
@@ -1269,5 +1304,6 @@
 </script>
 <script src="trivia/tft-core.js"></script>
 <script src="trivia/desk.js"></script>
+<script src="down/desk.js"></script>
 </body>
 </html>

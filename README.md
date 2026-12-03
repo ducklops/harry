@@ -18,6 +18,9 @@ A layered, pixel-art 3D jungle home page for GitHub Pages, with a console for ed
 | `cookies/` | The cookie policy, at harryh.xyz/cookies |
 | `404.html` | The "Lost in the jungle" page, at harryh.xyz/404. GitHub Pages shows it for any address that doesn't exist; it switches the address to /404 and suggests the page you probably meant. Keep it at the top of the repository |
 | `console.html` | The console for editing the site (harryh.xyz/console.html) |
+| `status.js` | The downtime switch. Every page loads it first; while downtime is on it sends visitors to `down/`. The console's Downtime desk writes it |
+| `down/` | The status page shown while the site is closed (harryh.xyz/down), and `desk.js`, the console's Downtime desk |
+| `uptime.json` | The downtime log, kept by the console |
 | `site.json` | The content: title, tagline, pages and socials. The console edits this for you |
 | `letterboxd.json`, `letterboxd/` | Harry's most recent Letterboxd review and its poster, refreshed automatically (see below) |
 | `.github/` | The automatic jobs: one refreshes the Letterboxd review, one builds Tree-Frog Trivia days |
@@ -99,6 +102,34 @@ Console → **Open the trivia desk**:
 2. builds days so there are always about 5 weeks ready, as far as the bank allows.
 
 If the bank runs low it leaves a warning on the run. The first 12 weeks (to 11 February 2027) are already built. **Run the Action once after uploading** so the first weeks get Wikipedia rarity.
+
+## Downtime (closing the site)
+
+For emergencies, maintenance, or when something the site relies on (the weather, Letterboxd, GitHub) isn't working. While it's on, every page sends visitors to **harryh.xyz/down**, and only the console still opens.
+
+The status page hangs a wooden sign in the jungle ("Closed for maintenance", "Out of order" or "Waiting on …") and shows:
+- what's happening, in your words or the standard wording
+- a **Down for** counter, and **Expected back** with a countdown and a growing vine if you give a time
+- **Updates** you post while it's down, newest first
+- **Keep me posted**: a "Wake me when it's back" button (a notification and a bird call, while the page is open), your extra links and the social links from the main page
+- the **uptime log**: uptime for the last 30 and 90 days, a square for each of the last 90 days, and a table of past downtime
+
+It checks for news every minute, so updates and the all-clear appear without a refresh. When the site comes back, people who were sent there get a "We're back!" screen and are taken back to the page they wanted. Visited when nothing's wrong, /down/ shows "All systems go".
+
+Console → **Open the downtime desk**:
+1. Pick the kind of downtime, and optionally a headline, message and expected time (quick picks: 30 min to 1 day). Press **Take the site down**, then **Publish**.
+2. Post updates as you go (**Add update**, then **Publish**).
+3. When it's fixed, press **Bring the site back** (add a note for the log if you like), then **Publish**. It goes into the uptime log automatically.
+
+Also on the desk: a future **Down since** time schedules it; **Bring the site back by itself at the expected time** ends it automatically; **Preview the page** and **Preview "we're back"** use your unpublished settings; **Look around on this device** lets your browser see the normal site during downtime (with a reminder in the corner); **Let search engines keep seeing the normal site** helps if it's down for days; and the **Uptime log** section lets you fix, add or delete entries.
+
+By hand: the block between the `STATUS` markers in `status.js` (each setting is explained at the top of the file) and `uptime.json`.
+
+Good to know:
+- New pages made in the console include the switch automatically. If you make a page by hand, put `<script src="../status.js"></script>` straight after `<meta charset="utf-8">`.
+- GitHub Pages lets browsers keep a copy of `status.js` for up to about 10 minutes, so someone mid-visit may take a few minutes to be sent to the status page. The status page itself always asks for the latest.
+- It closes the pages, not the files: someone who knows a file's exact address could still open it.
+- The status page stores nothing on the visitor's device (just a note for that tab that the site is back).
 
 ## Updating your GitHub repository
 
