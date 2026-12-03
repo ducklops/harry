@@ -132,6 +132,24 @@
   .vinebtn.g0 { background: #2a63a8; } .vinebtn.g1 { background: #2f8a3a; } .vinebtn.g2 { background: #b88a14; } .vinebtn.g3 { background: #8a3a9a; }
   .vinebtn.done { cursor: default; box-shadow: inset 0 0 0 3px rgba(0,0,0,.35); color: #fff; }
   .vinebtn.shake { animation: shake .3s steps(3); }
+  /* the reading pause: the question big in the middle, then it drops into the sheet */
+  .play.readhide { opacity: 0; pointer-events: none; }
+  .play.readshow > *:not(.q):not(.step):not(.vine) { animation: rqfade .45s ease both; }
+  .play.readshow .q { visibility: hidden; }
+  @keyframes rqfade { from { opacity: 0; } to { opacity: 1; } }
+  .readq { position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; padding: 20px; background: rgba(7,14,22,0); transition: background .3s ease; pointer-events: none; }
+  .readq.on { background: rgba(7,14,22,.55); }
+  .readq.go { background: rgba(7,14,22,0); transition: background .45s ease; }
+  .readq .rq-box { width: min(680px, 100%); text-align: center; }
+  .readq .rq-q { margin: 0; font: 600 clamp(26px, 6.4vw, 44px)/1.22 Barlow, system-ui, sans-serif; color: var(--ice); text-shadow: 0 2px 0 #070e16, 0 0 28px rgba(7,14,22,.9);
+    opacity: 0; transform: translateY(14px) scale(.97); transition: opacity .35s ease, transform .35s ease; text-align: left; display: inline-block; }
+  .readq.on .rq-q { opacity: 1; transform: none; }
+  .readq.go .rq-q { transition: transform .45s cubic-bezier(.5,0,.25,1); }
+  .readq .glist, .readq .hint { margin: 14px auto 0; max-width: 560px; text-align: left; transition: opacity .3s ease; }
+  .readq .hint { font-size: 16px; }
+  .readq .rq-count { margin-top: 22px; display: inline-flex; align-items: center; gap: 10px; font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.75); transition: opacity .25s ease; }
+  .readq .rq-count b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font: 400 20px/1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--gold); box-shadow: inset 0 0 0 3px var(--gold); }
+  .readq.go .glist, .readq.go .hint, .readq.go .rq-count { opacity: 0; }
   .reading .vine .vtn { font: 600 15px/1 Barlow, system-ui, sans-serif; color: var(--gold); letter-spacing: .02em; }
   .reading .opts, .reading .typed, .reading .tools { opacity: .45; transition: opacity .2s; }
   .typed input.shake { animation: shake .3s steps(3); }
@@ -562,12 +580,36 @@
         vt.start(sec, () => done({ timeout: true })); mount(done, vt);
       };
       if (!read) { go(); return; }
-      // a reading pause: the vine stays full, answers are locked, the clock hasn't started
+      // a reading pause: the question sits big in the middle of the screen, then drops down into the answer sheet.
+      // The vine stays full, answers are locked and the clock hasn't started.
       play.classList.add('reading'); KEYS = {};
       $$('input, .opt, [data-tool], form .btn', play).forEach((x) => { if (!x.disabled) { x.disabled = true; x.dataset.rd = 1; } });
       vt.preview(sec); let k = read;
       const lab = $('.vtn', play), wrap = $('.vine', play); lab.textContent = 'Read ' + k; wrap.setAttribute('aria-label', 'Reading time');
-      const iv = setInterval(() => { k--; if (k > 0) { lab.textContent = 'Read ' + k; return; } clearInterval(iv); go(); }, 1000);
+      const qEl = $('.q', play), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let ov = null;
+      if (qEl) {
+        play.classList.add('readhide');
+        ov = document.createElement('div'); ov.className = 'readq'; ov.setAttribute('aria-hidden', 'true');
+        const extra = [$('.glist', play), $('.hint', play)].filter(Boolean).map((x) => x.outerHTML).join('');
+        ov.innerHTML = `<div class="rq-box"><p class="rq-q">${qEl.innerHTML}</p>${extra}<div class="rq-count"><b>${k}</b><span>read the question</span></div></div>`;
+        document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
+      }
+      const land = () => new Promise((res) => {
+        if (!ov) { res(); return; }
+        const from = $('.rq-q', ov), a = from.getBoundingClientRect(), b = qEl.getBoundingClientRect();
+        play.classList.remove('readhide'); play.classList.add('readshow');
+        if (still || !a.width) { ov.remove(); res(); return; }
+        const sc = b.width / a.width;
+        from.style.transformOrigin = '0 0'; from.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${sc})`;
+        ov.classList.add('go');
+        setTimeout(() => { ov.remove(); res(); }, 480);
+      });
+      const iv = setInterval(() => {
+        k--;
+        if (k > 0) { lab.textContent = 'Read ' + k; if (ov) $('.rq-count b', ov).textContent = k; return; }
+        clearInterval(iv); land().then(() => { play.classList.remove('readshow'); go(); });
+      }, 1000);
     });
   }
   function next(label = 'Next', ms) {
