@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../status.js"></script>
+<script>if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Games · Harry's jungle</title>
+<meta name="description" content="Harry's free daily games in one place: Tree-Frog Trivia, Sloth Scramble crosswords, Vocab Vine word games and the Gecko Grid wordsearch. Tick them off and share all your scores at once.">
+<link rel="canonical" href="https://harryh.xyz/daily/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harry">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://harryh.xyz/daily/">
+<meta property="og:title" content="Harry's Daily Games">
+<meta property="og:description" content="Trivia, crosswords, word games and a wordsearch, new every day.">
+<meta property="og:image" content="https://harryh.xyz/share/trivia.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Harry's Daily Games">
+<meta name="twitter:description" content="Trivia, crosswords, word games and a wordsearch, new every day.">
+<meta name="twitter:image" content="https://harryh.xyz/share/trivia.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Harry's Daily Games", "url": "https://harryh.xyz/daily/", "inLanguage": "en-GB", "isPartOf": {"@type": "WebSite", "name": "Harry", "url": "https://harryh.xyz/"}, "hasPart": [{"@type": "VideoGame", "name": "Tree-Frog Trivia", "url": "https://harryh.xyz/trivia/"}, {"@type": "VideoGame", "name": "Sloth Scramble", "url": "https://harryh.xyz/sloth/"}, {"@type": "VideoGame", "name": "Vocab Vine", "url": "https://harryh.xyz/vocab/"}, {"@type": "VideoGame", "name": "Gecko Grid", "url": "https://harryh.xyz/gecko/"}]}</script>
+<meta name="theme-color" content="#0e2018">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --ice: #eef6d8; --lime: #c2ea6a; --gold: #f6d24a; --ink: #071410; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #0e2018; color: var(--ice); font: 400 17px/1.5 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; }
+  canvas.backdrop { position: fixed; inset: 0; z-index: 0; image-rendering: pixelated; }
+  [hidden] { display: none !important; }
+  .bar { position: fixed; z-index: 20; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); }
+  .bar a { display: grid; place-items: center; height: 44px; padding: 0 12px; text-decoration: none; color: var(--ice); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; background: rgba(7,20,16,.72); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
+  .bar a:hover, .bar a:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
+  main { position: relative; z-index: 3; max-width: 720px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 60px) 12px 40px; }
+  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 8vw, 60px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071410, 0 0 26px rgba(194,234,106,.25); }
+  h1.logo span { color: var(--lime); }
+  .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.8); }
+  .panel { margin-top: 18px; background: rgba(9,28,20,.93); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18), 0 6px 0 rgba(0,0,0,.25); padding: 16px; }
+  .prog { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .prog .track { flex: 1; height: 14px; background: #0c140e; box-shadow: inset 0 0 0 2px rgba(238,246,216,.25); position: relative; }
+  .prog .fill { position: absolute; inset: 2px auto 2px 2px; background: repeating-linear-gradient(90deg, var(--lime) 0 10px, #8ccf4a 10px 14px); transition: width .5s steps(8); }
+  .prog b { font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .1em; white-space: nowrap; }
+  .game { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; padding: 12px; margin-top: 10px; background: #12301f; box-shadow: inset 0 0 0 3px rgba(238,246,216,.14); text-decoration: none; color: inherit; }
+  .game:hover, .game:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); background: #173b26; }
+  .game img { grid-row: span 2; width: 48px; height: auto; image-rendering: pixelated; align-self: center; }
+  .game .nm { font: 400 18px/1.15 'Climate Crisis', 'Arial Black', sans-serif; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .game .nm small { font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: rgba(238,246,216,.6); }
+  .ticks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .ticks li { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+  .ticks li i { flex: none; width: 18px; height: 18px; box-shadow: inset 0 0 0 2px rgba(238,246,216,.45); display: grid; place-items: center; font: 700 13px/1 Barlow, sans-serif; font-style: normal; }
+  .ticks li.done i { background: var(--lime); color: var(--ink); box-shadow: none; }
+  .ticks li.part i { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
+  .ticks li span { color: rgba(238,246,216,.85); } .ticks li.done span { color: var(--ice); } .ticks li em { font-style: normal; color: var(--gold); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .04em; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .btn { padding: 12px 16px; border: 0; cursor: pointer; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ice); background: #12301f; box-shadow: inset 0 0 0 3px rgba(238,246,216,.3); text-decoration: none; }
+  .btn:hover, .btn:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); }
+  .btn.go { background: var(--lime); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .note { font-size: 14px; color: rgba(238,246,216,.75); } .note a { color: var(--lime); }
+  pre.txt { margin: 12px 0 0; padding: 12px; white-space: pre-wrap; background: rgba(0,0,0,.25); font: 500 15px/1.5 'Pixelify Sans', monospace; }
+  .card { margin-top: 14px; text-align: center; }
+  .card img { width: min(100%, 420px); box-shadow: 0 0 0 3px #0c140e, 0 8px 0 rgba(0,0,0,.35); }
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .copy a { color: inherit; }
+</style>
+</head>
+<body>
+<canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
+<div class="bar"><a href="../" aria-label="Back to Harry's jungle">◂ Harry</a></div>
+<main>
+  <h1 class="logo">Daily <span>Games</span></h1>
+  <p class="sub" id="sub">New every day at midnight</p>
+
+  <section class="panel" aria-label="Today's checklist">
+    <div class="prog"><div class="track"><div class="fill" id="fill" style="width:0"></div></div><b id="progTxt">0 of 8 done</b></div>
+    <div id="list"></div>
+    <p class="note" id="keepNote" hidden>Your results only stay on this checklist if storage is allowed. <a href="../cookies" data-consent-open>Allow storage</a>, then play, and they'll tick off here.</p>
+  </section>
+
+  <section class="panel" aria-label="Share your scores">
+    <div class="row" style="margin-top:0">
+      <button class="btn go" id="copyBtn">📋 Copy all scores</button>
+      <button class="btn" id="cardBtn">🖼️ Make a score card</button>
+    </div>
+    <p class="note" id="shareNote" style="margin:10px 0 0">Copies the games you've finished today in one tidy block.</p>
+    <pre class="txt" id="txt" hidden></pre>
+    <div class="card" id="card" hidden>
+      <img id="cardImg" alt="Your daily games score card">
+      <div class="row" style="justify-content:center"><button class="btn go" id="shareImg">Share image</button><button class="btn" id="copyImg">Copy image</button><a class="btn" id="saveImg" download="harry-daily-scores.png">Save</a></div>
+    </div>
+  </section>
+</main>
+<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></div>
+
+<script src="../jungle-kit.js"></script>
+<script src="../puzzle-core.js"></script>
+<script>
+(() => {
+  'use strict';
+  const K = JungleKit, Z = Puzzles, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], ESC = K.esc;
+  $$('.yr').forEach((y) => { y.textContent = new Date().getFullYear(); });
+  const TODAY = Z.londonDay(), LINK = 'harryh.xyz/daily';
+  const fmt = (n) => Math.round(n || 0).toLocaleString('en-GB');
+  const TRIVIA_STYLE = { chase: 'Canopy Chase', ladder: 'Vine Ladder', wall: 'Tangled Wall', summit: 'Summit Sunday' };
+  const read = (k) => { try { return JSON.parse(K.store.get(k) || 'null') || {}; } catch (e) { return {}; } };
+  const num = (start, iso) => Z.dayDiff(start, iso) + 1;
+
+  /* ---------- the backdrop ---------- */
+  (function paint() {
+    const cv = $('#bg'), PX = Math.max(2, Math.min(5, Math.round(Math.min(innerWidth, innerHeight) / 220)));
+    const W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX);
+    cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
+    const c = cv.getContext('2d', { willReadFrequently: true }), P = new K.Painter(c, 19), T = K.TONES;
+    K.setGrade({ mul: [0.92, 1, 0.95], sat: 1 });
+    P.vgrad(0, 0, W, H, [[0, '#6aa88a'], [0.5, '#c2dcae'], [1, '#2c5a3a']]);
+    for (let i = 0; i < 26; i++) P.clump(W * (i / 25), H * (0.6 + P.r() * 0.1), 12 + P.r() * 14, T.leafTeal, [0, -1]);
+    [[0.05, 0.12], [0.95, 0.12]].forEach(([x, w]) => P.trunk(W * x, -5, H + 5, W * w * 0.5, W * w * 0.7, T.barkCool, { moss: true }));
+    for (let i = 0; i < 20; i++) { P.clump(P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [0.5, -1]); P.clump(W - P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [-0.5, -1]); }
+    K.finalize(c, W, H, { haze: 0.08, hazeColor: '#d6ecd6' });
+    cv.style.filter = 'brightness(.5) saturate(.9)';
+  })();
+
+  /* ---------- reading today's results from each game ---------- */
+  function collect() {
+    const tr = (read('harry-trivia').res || {})[TODAY], sl = (read('harry-sloth').res || {})[TODAY] || {}, vo = (read('harry-vocab').res || {})[TODAY] || {}, ge = (read('harry-gecko').res || {})[TODAY] || {};
+    const st = (r) => (r && r.done ? 'done' : r && (r.started || r.f || r.t) ? 'part' : '');
+    const slothScore = (r) => r.gave ? 'revealed' : Z.clock(r.t) + (r.nz ? ` 💤${r.nz}` : '') + (r.boa === 'won' ? ' 🐍' : '');
+    return [
+      { id: 'trivia', name: 'Tree-Frog Trivia', icon: 'frog', href: '../trivia/', meta: TRIVIA_STYLE[tr && tr.s] || '',
+        items: [{ label: tr && tr.s ? TRIVIA_STYLE[tr.s] : 'Today\'s climb', st: st(tr), score: tr && tr.done ? fmt(tr.sc) + ' pts' : '', short: '' }] },
+      { id: 'sloth', name: 'Sloth Scramble', icon: 'sloth', href: '../sloth/', meta: '#' + num(Z.START.sloth, TODAY),
+        items: [{ label: 'Mini', st: st(sl.mini), score: sl.mini && sl.mini.done ? slothScore(sl.mini) : '' }, { label: 'Large', st: st(sl.large), score: sl.large && sl.large.done ? slothScore(sl.large) : '' }] },
+      { id: 'vocab', name: 'Vocab Vine', icon: 'toucan', href: '../vocab/', meta: '#' + num(Z.START.vocab, TODAY),
+        items: [
+          { label: 'Climb', st: st(vo.climb), score: vo.climb && vo.climb.done ? `${vo.climb.h}/12` : '', g: 'climb' },
+          { label: 'Ladder', st: st(vo.ladder), score: vo.ladder && vo.ladder.done ? (vo.ladder.gave ? 'gave up' : `${vo.ladder.steps} (par ${vo.ladder.par})${vo.ladder.steps < vo.ladder.par ? ' 🦅' : vo.ladder.steps === vo.ladder.par ? ' ⛳' : ''}`) : '', g: 'ladder' },
+          { label: 'Rare Roots', st: st(vo.rare), score: vo.rare && vo.rare.done ? `${vo.rare.sc}/10` : '', g: 'rare' }] },
+      { id: 'gecko', name: 'Gecko Grid', icon: 'gecko', href: '../gecko/', meta: '#' + num('2026-12-04', TODAY),
+        items: [{ label: 'Medium', st: st(ge.medium), score: ge.medium && ge.medium.done ? Z.clock(ge.medium.t) + (ge.medium.h ? ` 💡${ge.medium.h}` : '') : '', k: 'medium' },
+          { label: 'Hard', st: st(ge.hard), score: ge.hard && ge.hard.done ? Z.clock(ge.hard.t) + (ge.hard.h ? ` 💡${ge.hard.h}` : '') : '', k: 'hard' }] }
+    ];
+  }
+  const EMO = { trivia: '🐸', sloth: '🦥', vocab: '🌿', gecko: '🦎' };
+
+  function render() {
+    const G = collect(), all = G.flatMap((g) => g.items), done = all.filter((i) => i.st === 'done').length;
+    $('#sub').textContent = Z.prettyDay(TODAY, true);
+    $('#fill').style.width = `calc(${(done / all.length) * 100}% - 4px)`;
+    $('#progTxt').textContent = done === all.length ? `All ${all.length} done! 🎉` : `${done} of ${all.length} done`;
+    $('#list').innerHTML = G.map((g) => {
+      const href = g.href;
+      return `<a class="game" href="${href}"><img src="${K.animalIconURL(g.icon, 26)}" alt=""><span class="nm">${ESC(g.name)}<small>${g.id === 'trivia' ? '' : ESC(g.meta)}</small></span>
+        <ul class="ticks">${g.items.map((i) => `<li class="${i.st}"><i>${i.st === 'done' ? '✓' : i.st === 'part' ? '…' : ''}</i><span>${ESC(i.label)}</span>${i.score ? `<em>${ESC(i.score)}</em>` : ''}</li>`).join('')}</ul></a>`;
+    }).join('');
+    $('#keepNote').hidden = K.Consent.allowed();
+    const any = done > 0;
+    $('#copyBtn').disabled = !any; $('#cardBtn').disabled = !any;
+    $('#shareNote').textContent = any ? 'Copies the games you\'ve finished today in one tidy block.' : 'Finish a game today and your scores will be ready to copy here.';
+    return G;
+  }
+
+  /* ---------- the text version ---------- */
+  function finished() {
+    return collect().map((g) => ({ g, items: g.items.filter((i) => i.st === 'done') })).filter((x) => x.items.length);
+  }
+  function scoreText() {
+    const F = finished(), total = collect().flatMap((g) => g.items).length, done = F.reduce((a, x) => a + x.items.length, 0);
+    const lines = [`🌴 Harry's Daily Games · ${Z.prettyDay(TODAY)}`];
+    F.forEach(({ g, items }) => {
+      if (g.id === 'trivia') lines.push(`🐸 Trivia · ${g.meta} · ${items[0].score}`);
+      else lines.push(`${EMO[g.id]} ${g.name} ${g.meta} · ` + items.map((i) => `${i.label} ${i.score}`).join(' · '));
+    });
+    lines.push(`✅ ${done}/${total} done`, LINK);
+    return lines.join('\n');
+  }
+  function toast(m) { $$('.toast').forEach((t) => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+  $('#copyBtn').addEventListener('click', async () => {
+    const text = scoreText(); $('#txt').textContent = text; $('#txt').hidden = false;
+    try { await navigator.clipboard.writeText(text); toast('Copied, ready to paste'); } catch (e) { prompt('Copy this:', text); }
+  });
+
+  /* ---------- the 1:1 score card ---------- */
+  const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  async function drawCard() {
+    try { await Promise.all(["400 60px 'Climate Crisis'", "600 30px 'Pixelify Sans'", "600 40px Barlow", "500 40px Barlow"].map((f) => document.fonts.load(f))); } catch (e) { /* system fonts */ }
+    const S = 1080, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const c = cv.getContext('2d');
+    // a little pixel jungle behind it, painted small and scaled up crisp
+    const lo = document.createElement('canvas'), LW = 216; lo.width = LW; lo.height = LW;
+    const lc = lo.getContext('2d', { willReadFrequently: true }), P = new K.Painter(lc, 41 + Z.dayDiff('2026-12-04', TODAY)), T = K.TONES;
+    K.setGrade({ mul: [0.95, 1, 0.95], sat: 1 });
+    P.vgrad(0, 0, LW, LW, [[0, '#3c7a5a'], [0.55, '#9cc88a'], [1, '#1e4a2c']]);
+    for (let i = 0; i < 18; i++) P.clump(LW * (i / 17), LW * (0.82 + P.r() * 0.1), 10 + P.r() * 10, T.leafTeal, [0, -1]);
+    for (let i = 0; i < 16; i++) { P.clump(P.r() * LW * 0.3, P.r() * LW * 0.2, 8 + P.r() * 8, T.leafA, [0.5, -1]); P.clump(LW - P.r() * LW * 0.3, P.r() * LW * 0.2, 8 + P.r() * 8, T.leafA, [-0.5, -1]); }
+    for (let i = 0; i < 6; i++) P.liana([[LW * (0.1 + i * 0.16), -2], [LW * (0.12 + i * 0.16), LW * 0.08], [LW * (0.09 + i * 0.16), LW * 0.16], [LW * (0.1 + i * 0.16), LW * (0.22 + P.r() * 0.1)]], 1, T.leafA, { leaves: 4, leafTone: T.leafB });
+    K.finalize(lc, LW, LW, { haze: 0.06, hazeColor: '#d6ecd6' });
+    c.imageSmoothingEnabled = false; c.drawImage(lo, 0, 0, S, S);
+    // the board
+    const F = finished(), total = collect().flatMap((g) => g.items).length, done = F.reduce((a, x) => a + x.items.length, 0);
+    const bx = 70, by = 70, bw = S - 140, bh = S - 140;
+    c.fillStyle = 'rgba(7,20,16,.9)'; c.fillRect(bx, by, bw, bh);
+    c.strokeStyle = 'rgba(238,246,216,.3)'; c.lineWidth = 6; c.strokeRect(bx + 3, by + 3, bw - 6, bh - 6);
+    c.textBaseline = 'alphabetic'; c.textAlign = 'center';
+    c.fillStyle = '#eef6d8'; c.font = "400 72px 'Climate Crisis', 'Arial Black', sans-serif";
+    const t1 = 'DAILY ', t2 = 'GAMES', w1 = c.measureText(t1).width, w2 = c.measureText(t2).width, tx = S / 2 - (w1 + w2) / 2;
+    c.textAlign = 'left'; c.fillText(t1, tx, by + 118); c.fillStyle = '#c2ea6a'; c.fillText(t2, tx + w1, by + 118);
+    c.textAlign = 'center'; c.fillStyle = 'rgba(238,246,216,.8)'; c.font = "600 30px 'Pixelify Sans', monospace";
+    c.fillText(Z.prettyDay(TODAY, true).toUpperCase(), S / 2, by + 168);
+    // rows
+    const top = by + 210, bottom = by + bh - 170, rowH = Math.min(150, (bottom - top) / Math.max(1, F.length));
+    for (let k = 0; k < F.length; k++) {
+      const { g, items } = F[k], y = top + k * rowH, mid = y + rowH / 2;
+      const img = await loadImg(K.animalIconURL(g.icon, 26));
+      if (img) { const s = Math.min(rowH - 34, 96) / img.width; c.imageSmoothingEnabled = false; c.drawImage(img, bx + 50, mid - img.height * s / 2, img.width * s, img.height * s); }
+      c.textAlign = 'left'; c.fillStyle = '#eef6d8'; c.font = "400 36px 'Climate Crisis', 'Arial Black', sans-serif";
+      c.fillText(g.name, bx + 170, mid - 8);
+      c.fillStyle = '#f6d24a'; c.font = "600 34px 'Pixelify Sans', monospace";
+      const sc = g.id === 'trivia' ? `${g.meta} · ${items[0].score}` : items.map((i) => `${i.label} ${i.score}`).join('  ·  ');
+      let fs = 34; while (fs > 20 && c.measureText(sc).width > bw - 210) { fs -= 2; c.font = `600 ${fs}px 'Pixelify Sans', monospace`; }
+      c.fillText(sc, bx + 170, mid + 36);
+      if (k < F.length - 1) { c.fillStyle = 'rgba(238,246,216,.12)'; c.fillRect(bx + 50, y + rowH - 2, bw - 100, 3); }
+    }
+    // progress pips
+    c.textAlign = 'center'; c.fillStyle = '#c2ea6a'; c.font = "600 30px 'Pixelify Sans', monospace";
+    c.fillText(done === total ? `ALL ${total} DONE TODAY` : `${done} OF ${total} DONE TODAY`, S / 2, bottom + 46);
+    // the sign: join me
+    const sw = 760, sh = 84, sx = (S - sw) / 2, sy = by + bh - 104;
+    c.fillStyle = '#071410'; c.fillRect(sx + 8, sy + 8, sw, sh);
+    c.fillStyle = '#c2ea6a'; c.fillRect(sx, sy, sw, sh);
+    c.fillStyle = '#071410'; c.font = "600 42px Barlow, system-ui, sans-serif";
+    c.fillText('Join me at ' + LINK, S / 2, sy + 56);
+    return cv;
+  }
+  let CARD = null;
+  $('#cardBtn').addEventListener('click', async () => {
+    $('#cardBtn').disabled = true;
+    const cv = await drawCard(); $('#cardBtn').disabled = false;
+    CARD = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+    const url = URL.createObjectURL(CARD);
+    $('#cardImg').src = url; $('#saveImg').href = url; $('#card').hidden = false;
+    const file = new File([CARD], 'harry-daily-scores.png', { type: 'image/png' });
+    $('#shareImg').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+    $('#copyImg').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+    $('#card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('#shareImg').addEventListener('click', async () => {
+    if (!CARD) return; const file = new File([CARD], 'harry-daily-scores.png', { type: 'image/png' });
+    try { await navigator.share({ files: [file], text: scoreText() }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Sharing didn\'t work. Try Save instead.'); }
+  });
+  $('#copyImg').addEventListener('click', async () => {
+    if (!CARD) return;
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': CARD })]); toast('Image copied, ready to paste'); } catch (e) { toast('Your browser won\'t copy images. Try Save instead.'); }
+  });
+
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-consent-open]')) { e.preventDefault(); K.Consent.banner('../cookies', true); } });
+  K.Consent.onChange(render);
+  addEventListener('pageshow', render);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') render(); });
+  render();
+  K.Consent.banner('../cookies');
+})();
+</script>
+</body>
+</html>

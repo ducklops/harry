@@ -10,12 +10,15 @@ A layered, pixel-art 3D jungle home page for GitHub Pages, with a console for ed
 | `about/`, `projects/`, `gallery/`, `contact/` | Your pages. Each is a folder with an `index.html`, so it lives at harryh.xyz/about and so on |
 | `flappy/` | Jungle Flappy, the game, at harryh.xyz/flappy. It's a cabinet in the Jungle Arcade (its **◂ Arcade** button goes back there) |
 | `trolley/` | Trolley Trials, the jungle-market trolley game, at harryh.xyz/trolley |
-| `arcade/` | The Jungle Arcade, at harryh.xyz/arcade: five CRT cabinets standing in the jungle (Jungle Flappy, Vine Swing, Canopy Stack, Tongue Snap and Snakes and 'Adders), each playing a tiny preview of its game. It hangs as one **Arcade** sign in the jungle |
+| `arcade/` | The Jungle Arcade, at harryh.xyz/arcade: six CRT cabinets standing in the jungle (Jungle Flappy, Vine Swing, Canopy Stack, Tongue Snap, Grub Sort and Snakes and 'Adders), each playing a tiny preview of its game. It hangs as one **Arcade** sign in the jungle |
 | `swing/`, `stack/`, `snap/` | The arcade's three endless games: Vine Swing, Canopy Stack and Tongue Snap |
 | `arcade-kit.js`, `arcade-kit.css` | The shared frame for the three arcade games: menu, missions, ranks, shop, result screen, sounds and share card |
 | `shush/` | Shush Snake, the jungle noise meter, at harryh.xyz/shush. Too loud and a snake eats the animals one by one; quiet for long enough and they come back. The microphone level is worked out on the device and never sent or stored (see below) |
 | `sloth/` | Sloth Scramble, the daily crosswords (a 5×5 mini and a 13×13 large), at harryh.xyz/sloth. `sloth/data/` holds the built days (encoded) |
 | `vocab/` | Vocab Vine, three daily word games (the Climb, Leaf Ladder, Rare Roots), at harryh.xyz/vocab. `vocab/data/` holds the built days (encoded) and the ladder word list |
+| `daily/` | The Daily Games hub, at harryh.xyz/daily: one **Daily Games** sign in the jungle leads here. A checklist of today's daily games (ticks come from each game's saved results, so storage must be allowed), **Copy all scores** for one tidy text block, and a 1:1 score-card image that says "Join me at harryh.xyz/daily" |
+| `gecko/` | Gecko Grid, the daily themed wordsearch, at harryh.xyz/gecko: a Medium 12×12 and a Hard 18×18 (any direction, backwards too). Grids are built in the browser from the date, so there are no day files. `gecko/bank.js` holds about 120 themes, one per day in order (about four months before a theme comes back with a fresh word mix); add new themes at the end |
+| `grub/` | Grub Sort, an endless Arcade cabinet at harryh.xyz/grub: sort 30 jungle-bug words into four baskets, with the reason shown for every sneaky one. The baskets and words are in the page itself |
 | `adders/` | Snakes and 'Adders, local multiplayer snakes and ladders for 2–6 players (with computer players), at harryh.xyz/adders |
 | `puzzle-core.js`, `daily-desk.js` | Shared code for Sloth Scramble and Vocab Vine (dates, numbering, encoding, checks, the top-up text format), and the console's daily puzzles desk |
 | `.github/scripts/sloth-grids.py` | Fills new crossword grids from real, common words (for topping up Sloth Scramble; instructions at the top of the file) |

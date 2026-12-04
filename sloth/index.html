@@ -66,6 +66,13 @@
   .mini-grid { float: right; display: grid; gap: 2px; margin-left: 10px; }
   .mini-grid i { width: 8px; height: 8px; background: #f2f0dc; } .mini-grid i.b { background: #0c140e; }
   .modes { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .mossTog { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 12px; border: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; background: #1b2e22; box-shadow: inset 0 0 0 3px rgba(242,240,220,.18); }
+  .mossTog[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #7fd36a; background: #1f3a1e; }
+  .mossTog .sw { flex: none; width: 40px; height: 22px; background: #0c140e; position: relative; box-shadow: inset 0 0 0 2px rgba(242,240,220,.3); }
+  .mossTog .sw::after { content: ''; position: absolute; top: 4px; left: 4px; width: 14px; height: 14px; background: rgba(242,240,220,.6); transition: left .15s steps(3); }
+  .mossTog[aria-pressed="true"] .sw::after { left: 22px; background: #7fd36a; }
+  .mossTog b { display: block; font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .mossTog small { color: rgba(242,240,220,.75); font-size: 14px; }
   .mode { flex: 1 1 200px; padding: 12px; border: 0; cursor: pointer; text-align: left; background: #1b2e22; box-shadow: inset 0 0 0 3px rgba(242,240,220,.18); }
   .mode[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--gold); background: #2c3a1c; }
   .mode b { display: block; font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; }
@@ -120,6 +127,11 @@
   .cell.bad::after { content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: var(--red); transform: rotate(-35deg); }
   .cell.rev .l { color: #1d6ab4; }
   .cell.ok .l { color: #237438; }
+  .cell.moss { background: #c3e8a8; }
+  .cell.moss .l { color: #1d5e2c; }
+  .cell.moss.w { background: #a6d98a; }
+  .cell.moss.s { background: var(--sel); }
+  .grid.done .cell.moss { background: #f7f4e4; }
   .grid.done .cell { cursor: default; }
   .grid.done .cell.w, .grid.done .cell.s { background: #f7f4e4; }
 
@@ -176,7 +188,7 @@
 <body>
 <canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
 <div class="bar">
-  <a href="../" aria-label="Back to Harry's jungle">◂ Harry</a>
+  <a href="../daily/" aria-label="Back to the Daily Games">◂ Daily</a>
   <div class="r"><button id="helpBtn" aria-label="How to play">?</button></div>
 </div>
 <main>
@@ -193,6 +205,7 @@
       <button class="mode" data-mode="slow" aria-pressed="true"><b>⏱️ Stopwatch</b><small>Take it at sloth speed. Pause any time.</small></button>
       <button class="mode" data-mode="boa" aria-pressed="false"><b>🐍 Beat the Boa</b><small>3 minutes for the mini, 25 for the large. Finish before the boa reaches the sloth.</small></button>
     </div>
+    <button class="mossTog" id="mossTog" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span><b>🌿 Moss Mode</b><small>A word goes mossy green the moment it's right. Shows as 🌿 on your result.</small></span></button>
     <div class="row"><button class="btn" id="archBtn">📅 Past crosswords</button><span class="note" id="sNote"></span></div>
     <div id="arch" hidden>
       <div class="arch" id="archList"></div>
@@ -207,6 +220,7 @@
       <li>The number in brackets is the answer's length. Answers are single words or names; the odd well-known abbreviation says (abbr.).</li>
       <li><b>🦥 marks a cryptic clue.</b> One end of the clue is a plain definition; the rest is wordplay that builds the same answer: an anagram (look for words like <i>mixed</i>, <i>wild</i>, <i>scrambled</i>), a word hidden inside the clue (<i>in</i>, <i>some</i>, <i>holds</i>), a reversal (<i>back</i>, <i>returns</i>) or pieces put together. Clues ending in <b>?</b> are playful: think sideways.</li>
       <li><b>Check</b> and <b>reveal</b> are always there if you're stuck. Each use is a 💤 nap on your result.</li>
+      <li><b>🌿 Moss Mode</b> (on the start screen) turns each word green as soon as it's fully right. It isn't a nap, but your result shows 🌿 so friends know.</li>
       <li><b>Beat the Boa</b> races a clock (3 min mini, 25 min large). If the boa gets there first you can still finish, but it won't count as a win.</li>
     </ul>
     <div class="row"><button class="btn" id="helpClose">Got it</button></div>
@@ -274,7 +288,7 @@
 
   /* ---------- storage (consent-aware) ---------- */
   const KEY = 'harry-sloth';
-  let DATA = { res: {}, mode: 'slow', name: '' };
+  let DATA = { res: {}, mode: 'slow', name: '', moss: false };
   try { const x = JSON.parse(K.store.get(KEY) || 'null'); if (x && x.res) DATA = Object.assign(DATA, x); } catch (e) { /* fresh */ }
   const save = () => { if (QC) return; K.store.set(KEY, JSON.stringify(DATA)); };
   K.Consent.onChange(() => save());
@@ -361,6 +375,8 @@
   function streak() { let s = 0; for (let d = TODAY; Z.dayDiff(FIRST, d) >= 0; d = Z.addDays(d, -1)) { const r = DATA.res[d]; if (r && ((r.mini && r.mini.done && !r.mini.gave) || (r.large && r.large.done && !r.large.gave))) s++; else if (d !== TODAY) break; } return s; }
   $$('.mode').forEach((b) => b.addEventListener('click', () => { DATA.mode = b.dataset.mode; save(); $$('.mode').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   $$('.mode').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === DATA.mode)));
+  $('#mossTog').setAttribute('aria-pressed', String(!!DATA.moss));
+  $('#mossTog').addEventListener('click', () => { DATA.moss = !DATA.moss; save(); $('#mossTog').setAttribute('aria-pressed', String(DATA.moss)); });
   $$('.pick').forEach((b) => b.addEventListener('click', () => { if (DAY) begin(b.dataset.kind); }));
   $('#archBtn').addEventListener('click', async () => {
     const box = $('#arch'); box.hidden = !box.hidden; if (box.hidden) return;
@@ -385,7 +401,7 @@
     const { slots, numAt } = Z.cwSlots(grid);
     const fill = grid.map((row, r) => [...row].map((ch, c) => (ch === '#' ? '#' : ((prev && prev.f && prev.f[r] && prev.f[r][c] && prev.f[r][c] !== '.') ? prev.f[r][c] : ''))));
     G = { kind, p, grid, n, slots, numAt, fill, rev: new Set(prev && prev.rev || []), bad: new Set(), t: prev ? prev.t || 0 : 0, nz: prev ? prev.nz || 0 : 0,
-      done: !!(prev && prev.done), gave: !!(prev && prev.gave), mode: prev && prev.mode ? prev.mode : DATA.mode, boa: prev ? prev.boa || null : null,
+      done: !!(prev && prev.done), gave: !!(prev && prev.gave), mode: prev && prev.mode ? prev.mode : DATA.mode, boa: prev ? prev.boa || null : null, moss: !!((prev && prev.moss) || DATA.moss),
       cur: null, dir: 'a', paused: false, last: performance.now() };
     if (G.mode === 'boa' && !LIMIT[kind]) G.mode = 'slow';
     clearTimeout(saveT); $('#la').innerHTML = ''; $('#ld').innerHTML = ''; $('#clueText').innerHTML = ''; $('#grid').classList.remove('done'); $('#done').hidden = true;
@@ -425,8 +441,11 @@
   }
   function paintCells() {
     const s = G.cur ? slotOf(G.cur[0], G.cur[1], G.dir) : null, inWord = new Set(s ? s.cells.map(([r, c]) => r + ',' + c) : []);
+    const mossy = new Set();
+    if (G.moss && !G.done) G.slots.forEach((sl) => { if (sl.cells.every(([r, c]) => G.fill[r][c] === G.grid[r][c])) sl.cells.forEach(([r, c]) => mossy.add(r + ',' + c)); });
     G.grid.forEach((row, r) => [...row].forEach((ch, c) => {
       if (ch === '#') return; const el = cellEl(r, c), k = r + ',' + c;
+      el.classList.toggle('moss', mossy.has(k));
       el.querySelector('.l').textContent = G.fill[r][c] || '';
       el.classList.toggle('s', !G.done && !!G.cur && G.cur[0] === r && G.cur[1] === c);
       el.classList.toggle('w', !G.done && inWord.has(k));
@@ -508,7 +527,7 @@
 
   /* ---------- progress, the clock and the boa ---------- */
   let saveT = null;
-  const snapshot = (g) => ({ f: g.fill.map((row) => row.map((x) => (x === '#' ? '#' : x || '.')).join('')), t: Math.round(g.t), nz: g.nz, rev: [...g.rev], done: g.done ? 1 : 0, gave: g.gave ? 1 : 0, mode: g.mode, boa: g.boa });
+  const snapshot = (g) => ({ f: g.fill.map((row) => row.map((x) => (x === '#' ? '#' : x || '.')).join('')), t: Math.round(g.t), nz: g.nz, rev: [...g.rev], done: g.done ? 1 : 0, gave: g.gave ? 1 : 0, mode: g.mode, boa: g.boa, moss: g.moss ? 1 : 0 });
   function persist(now) {
     if (!G) return; clearTimeout(saveT);
     const g = G, iso = ISO;
@@ -607,14 +626,14 @@
     $('#grid').classList.add('done');
     G.grid.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '#' && !G.rev.has(r + ',' + c)) cellEl(r, c).classList.add('ok'); }));
     paintCells(); updateClimb(); persist();
-    clearTimeout(saveT); setRes(ISO, G.kind, { f: G.fill.map((row) => row.map((x) => (x === '#' ? '#' : x || '.')).join('')), t: Math.round(G.t), nz: G.nz, rev: [...G.rev], done: 1, gave: G.gave ? 1 : 0, mode: G.mode, boa: G.boa });
+    clearTimeout(saveT); setRes(ISO, G.kind, { f: G.fill.map((row) => row.map((x) => (x === '#' ? '#' : x || '.')).join('')), t: Math.round(G.t), nz: G.nz, rev: [...G.rev], done: 1, gave: G.gave ? 1 : 0, mode: G.mode, boa: G.boa, moss: G.moss ? 1 : 0 });
     if (!gaveUp) confetti();
     setTimeout(() => showDone(false), gaveUp ? 200 : 900);
   }
   function shareText() {
     const n = Z.numberOf('sloth', ISO), kind = G.kind === 'mini' ? 'Mini' : 'Large';
     const lines = [`🦥 Sloth Scramble #${n} · ${kind}`];
-    lines.push(G.gave ? '🏳️ Revealed' : `⏱️ ${Z.clock(G.t)}${G.nz ? ` · 💤×${G.nz}` : ' · no naps'}`);
+    lines.push(G.gave ? '🏳️ Revealed' : `⏱️ ${Z.clock(G.t)}${G.nz ? ` · 💤×${G.nz}` : ' · no naps'}${G.moss ? ' · 🌿' : ''}`);
     if (G.mode === 'boa') lines.push(G.boa === 'won' ? '🐍 Beat the boa!' : '🐍 The boa won this time');
     return lines.join('\n');
   }

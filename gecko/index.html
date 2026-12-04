@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../status.js"></script>
+<script>if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gecko Grid · A free daily themed wordsearch</title>
+<meta name="description" content="Gecko Grid: a free daily themed wordsearch from Harry's jungle. A Medium 12×12 grid and a big Hard 18×18 grid with diagonal and backwards words, the same for everyone each day.">
+<meta name="keywords" content="daily wordsearch, word search puzzle, themed word search, free word search online">
+<link rel="canonical" href="https://harryh.xyz/gecko/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harry">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://harryh.xyz/gecko/">
+<meta property="og:title" content="Gecko Grid">
+<meta property="og:description" content="A daily themed wordsearch: Medium and a big Hard grid.">
+<meta property="og:image" content="https://harryh.xyz/share/vocab.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gecko Grid">
+<meta name="twitter:description" content="A daily themed wordsearch: Medium and a big Hard grid.">
+<meta name="twitter:image" content="https://harryh.xyz/share/vocab.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Gecko Grid", "url": "https://harryh.xyz/gecko/", "description": "A free daily themed wordsearch with a Medium and a Hard grid.", "genre": ["Word game", "Puzzle"], "gamePlatform": ["Web browser", "Mobile", "Desktop"], "applicationCategory": "GameApplication", "operatingSystem": "Any", "playMode": "SinglePlayer", "inLanguage": "en-GB", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "Ducklops"}, "isPartOf": {"@type": "WebSite", "name": "Harry", "url": "https://harryh.xyz/"}}</script>
+<meta name="theme-color" content="#10241a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --ice: #eef6d8; --lime: #c2ea6a; --gold: #f6d24a; --red: #e0503e; --ink: #071410; }
+  * { box-sizing: border-box; }
+  *, *::before, *::after { touch-action: manipulation; }
+  html, body { margin: 0; min-height: 100%; background: #10241a; color: var(--ice); font: 400 17px/1.5 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { overflow-x: hidden; }
+  button { font: inherit; color: inherit; }
+  canvas { image-rendering: pixelated; }
+  [hidden] { display: none !important; }
+  .backdrop { position: fixed; inset: 0; z-index: 0; }
+  .critters { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .critters .sp { pointer-events: auto; cursor: pointer; }
+  .bar { position: fixed; z-index: 20; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; justify-content: space-between; pointer-events: none; }
+  .bar a { pointer-events: auto; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; text-decoration: none; color: var(--ice);
+    font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; background: rgba(7,20,16,.72); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
+  .bar a:hover, .bar a:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
+  main { position: relative; z-index: 3; max-width: 820px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 58px) 10px 40px; }
+  .panel { background: rgba(10,30,22,.93); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18), 0 6px 0 rgba(0,0,0,.25); padding: 18px; }
+  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 7.5vw, 58px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071410, 0 0 26px rgba(194,234,106,.25); }
+  h1.logo span { color: var(--lime); }
+  .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .theme { margin: 0 0 4px; text-align: center; font: 400 clamp(20px, 4.6vw, 28px)/1.15 'Climate Crisis', 'Arial Black', sans-serif; color: var(--gold); }
+  .cards { display: grid; gap: 12px; margin-top: 14px; }
+  .card { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 14px; border: 0; cursor: pointer; text-align: left; background: #163a28; box-shadow: inset 0 0 0 3px rgba(238,246,216,.2); }
+  .card:hover, .card:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); background: #1a4630; }
+  .card .ic { font-size: 34px; text-align: center; }
+  .card b { display: block; font: 400 19px/1.1 'Climate Crisis', 'Arial Black', sans-serif; }
+  .card small { display: block; margin-top: 4px; color: rgba(238,246,216,.75); font-size: 14px; }
+  .card .st { font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--lime); text-align: right; white-space: nowrap; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .btn { padding: 11px 16px; border: 0; cursor: pointer; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ice); background: #163a28; box-shadow: inset 0 0 0 3px rgba(238,246,216,.3); }
+  .btn:hover, .btn:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); }
+  .btn.go { background: var(--lime); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .note { font-size: 14px; color: rgba(238,246,216,.72); } .note a { color: var(--lime); }
+  .arch { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; max-height: 46vh; overflow: auto; }
+  .arch button { padding: 8px 6px; border: 0; cursor: pointer; background: #163a28; box-shadow: inset 0 0 0 2px rgba(238,246,216,.2); }
+  .arch button.on { box-shadow: inset 0 0 0 3px var(--lime); }
+  .arch b { display: block; font: 600 15px 'Pixelify Sans', monospace; } .arch small { display: block; font-size: 12px; color: rgba(238,246,216,.7); }
+  .arch .dots { font-size: 12px; color: var(--lime); letter-spacing: 2px; }
+
+  /* the puzzle */
+  .ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip { padding: 6px 10px; background: rgba(7,20,16,.85); box-shadow: inset 0 0 0 2px rgba(238,246,216,.28); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .wrapG { position: relative; margin: 0 auto; width: min(100%, var(--gw)); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); background: #f7f4e4; color: #13241a; box-shadow: 0 0 0 4px #0c140e, 0 8px 0 rgba(0,0,0,.35); touch-action: none; }
+  .grid i { display: grid; place-items: center; aspect-ratio: 1; font: 600 var(--fs)/1 Barlow, system-ui, sans-serif; font-style: normal; text-transform: uppercase; position: relative; z-index: 2; pointer-events: none; }
+  .grid i.anchor { background: var(--gold); }
+  .grid i.hint { animation: hint .5s steps(2) 4; background: #ffe680; }
+  @keyframes hint { 50% { background: #f08a1c; color: #fff; } }
+  .wrapG svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .words { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin-top: 16px; padding: 0; list-style: none; }
+  .words li { font: 600 15px 'Pixelify Sans', monospace; letter-spacing: .08em; text-transform: uppercase; padding: 2px 4px; }
+  .words li.f { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
+  .words li.f::before { content: '✓ '; color: var(--lime); }
+  .result { margin-top: 16px; padding: 14px; background: rgba(0,0,0,.22); }
+  .result h3 { margin: 0 0 6px; font: 400 22px/1.1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--lime); }
+  .result pre { margin: 10px 0 0; white-space: pre-wrap; font: 500 15px/1.5 'Pixelify Sans', monospace; }
+  .help { font-size: 15px; } .help li { margin: 4px 0; }
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .copy a { color: inherit; }
+  @media (max-width: 560px) { main { padding-left: 6px; padding-right: 6px; } .panel { padding: 12px 8px; } }
+</style>
+</head>
+<body>
+<canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
+<div class="bar"><a href="../daily/" aria-label="Back to the Daily Games">◂ Daily</a><a href="../" aria-label="Harry's jungle">Harry</a></div>
+<main>
+  <h1 class="logo">Gecko <span>Grid</span></h1>
+  <p class="sub" id="sub">A daily themed wordsearch</p>
+
+  <section id="home" class="panel" style="margin-top:18px">
+    <p class="theme" id="theme">…</p>
+    <p class="note" style="text-align:center;margin:0">Today's theme. Both grids hide words from it.</p>
+    <div class="cards">
+      <button class="card" data-k="medium"><span class="ic">🦎</span><span><b>Medium</b><small>12×12 · 12 words · across, down and diagonal</small></span><span class="st" id="st-medium"></span></button>
+      <button class="card" data-k="hard"><span class="ic">🐊</span><span><b>Hard</b><small>18×18 · 22 words · any direction, backwards too</small></span><span class="st" id="st-hard"></span></button>
+    </div>
+    <div class="row"><button class="btn" id="archBtn">📅 Past days</button><button class="btn" id="helpBtn">How to play</button><span class="note" id="sNote"></span></div>
+    <ul class="help" id="help" hidden>
+      <li>Drag across a word to circle it. On a phone you can also tap the first letter, then the last.</li>
+      <li>A new theme every day at midnight (UK time), the same for everyone. Each day's number goes up by one: #1 was Friday 4 December 2026.</li>
+      <li><b>Medium</b> words run across, down or diagonally. <b>Hard</b> words can run any way, backwards included, and the spare letters are borrowed from the words to throw you off.</li>
+      <li>Stuck? <b>💡 Hint</b> flashes the first letter of a word you haven't found. Each hint shows on your result.</li>
+    </ul>
+    <div id="arch" hidden><div class="arch" id="archList"></div></div>
+  </section>
+
+  <section id="game" class="panel" style="margin-top:18px" hidden>
+    <div class="ghead">
+      <button class="btn" id="gBack" style="padding:8px 12px">◂ Both grids</button>
+      <span class="chip" id="gTitle"></span>
+      <span class="chip" id="gClock">0:00</span>
+    </div>
+    <div class="wrapG" id="wrapG"><div class="grid" id="grid"></div><svg id="lines" aria-hidden="true"></svg></div>
+    <ul class="words" id="words"></ul>
+    <div class="row" style="justify-content:center"><span class="chip" id="gCount"></span><button class="btn" id="hintBtn">💡 Hint</button></div>
+    <div class="result" id="result" hidden>
+      <h3 id="rHead">Found them all!</h3>
+      <p id="rWhy" style="margin:0"></p>
+      <pre id="rShare"></pre>
+      <div class="row"><button class="btn go" id="shareBtn">Share</button><a class="btn" href="../daily/" style="text-decoration:none">All daily games</a></div>
+      <p class="note" id="keepNote" hidden>Your result is kept for this visit only. <a href="../cookies" data-consent-open>Allow storage</a> to keep it and see it on the Daily Games checklist.</p>
+    </div>
+  </section>
+</main>
+<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></div>
+
+<script src="../jungle-kit.js"></script>
+<script src="../puzzle-core.js"></script>
+<script src="bank.js"></script>
+<script>
+(() => {
+  'use strict';
+  const K = JungleKit, Z = Puzzles, BANK = window.WS_BANK, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  K.noDoubleTapZoom();
+  $$('.yr').forEach((y) => { y.textContent = new Date().getFullYear(); });
+  const QS = new URLSearchParams(location.search), TODAY = Z.londonDay(), FIRST = '2026-12-04', ESC = K.esc;
+  const numOf = (iso) => Z.dayDiff(FIRST, iso) + 1;
+  const NAMES = { medium: 'Medium', hard: 'Hard' };
+  const CFG = {
+    medium: { n: 12, count: 12, min: 3, max: 10, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]], wts: [5, 4, 3, 2], fs: 'clamp(15px, 4.4vw, 24px)', gw: '520px' },
+    hard: { n: 18, count: 22, min: 4, max: 16, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]], wts: [3, 3, 3, 3, 3, 3, 3, 3], fs: 'clamp(11px, 3.3vw, 21px)', gw: '760px' }
+  };
+  const COLS = ['#7fd36a', '#f6d24a', '#82c8e8', '#f0a0c8', '#f6aa3e', '#b8a0f0', '#5ee0c0', '#ff8a7a'];
+
+  /* ---------- storage (consent-aware, like the other daily games) ---------- */
+  const KEY = 'harry-gecko';
+  let DATA = { res: {} };
+  try { const x = JSON.parse(K.store.get(KEY) || 'null'); if (x && x.res) DATA = x; } catch (e) { /* fresh */ }
+  const save = () => { const keep = {}; Object.keys(DATA.res).sort().slice(-60).forEach((k) => { keep[k] = DATA.res[k]; }); DATA.res = keep; K.store.set(KEY, JSON.stringify(DATA)); };
+  K.Consent.onChange(save);
+  const resOf = (iso, k) => (DATA.res[iso] || {})[k];
+  const setRes = (iso, k, v) => { (DATA.res[iso] = DATA.res[iso] || {})[k] = v; save(); };
+
+  /* ---------- backdrop ---------- */
+  (function paint() {
+    const cv = $('#bg'), PX = Math.max(2, Math.min(5, Math.round(Math.min(innerWidth, innerHeight) / 220)));
+    const W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX);
+    cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
+    const c = cv.getContext('2d', { willReadFrequently: true }), P = new K.Painter(c, 77), T = K.TONES;
+    K.setGrade({ mul: [0.92, 1, 0.92], sat: 1 });
+    P.vgrad(0, 0, W, H, [[0, '#5e9c6a'], [0.5, '#b8d89a'], [1, '#2c5a3a']]);
+    for (let i = 0; i < 26; i++) P.clump(W * (i / 25), H * (0.6 + P.r() * 0.12), 12 + P.r() * 14, T.leafTeal, [0, -1]);
+    [[0.05, 0.12], [0.95, 0.12]].forEach(([x, w]) => P.trunk(W * x, -5, H + 5, W * w * 0.5, W * w * 0.7, T.bark, { moss: true }));
+    for (let i = 0; i < 20; i++) { P.clump(P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [0.5, -1]); P.clump(W - P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [-0.5, -1]); }
+    for (let i = 0; i < 8; i++) P.frond(P.r() * W, H + 4, 26 + P.r() * 20, -Math.PI / 2 + (P.r() - 0.5) * 1.6, T.leafB);
+    K.finalize(c, W, H, { haze: 0.08, hazeColor: '#d6ecd6' });
+    cv.style.filter = 'brightness(.5) saturate(.9)';
+    if (innerWidth > 620) {
+      const host = document.createElement('div'); host.className = 'critters'; document.body.appendChild(host);
+      const g = K.liveSprite('gecko', 22, PX); g.el.style.cssText = 'position:fixed;right:2%;top:30%;'; g.el.addEventListener('click', () => K.Motion.poke(g)); host.appendChild(g.el);
+      K.Motion.start();
+    }
+  })();
+
+  /* ---------- building a day's grid (deterministic: the same for everyone) ---------- */
+  const themeOf = (iso) => BANK[((numOf(iso) - 1) % BANK.length + BANK.length) % BANK.length];
+  const FREQ = 'EEEEEEEEEEEETTTTTTTTTAAAAAAAAOOOOOOOIIIIIIINNNNNNNSSSSSSHHHHHHRRRRRRDDDDLLLLCCCUUUMMMWWFFGGYYPPBBVKJXQZ';
+  function build(iso, kind) {
+    const cf = CFG[kind], th = themeOf(iso), all = th[2].split(' ').filter((w) => /^[A-Z]+$/.test(w));
+    const order = Z.shuffle(all, Z.rng(Z.hash('gecko:' + iso)));
+    const medPick = order.filter((w) => w.length >= CFG.medium.min && w.length <= CFG.medium.max).slice(0, CFG.medium.count);
+    let cands = order.filter((w) => w.length >= cf.min && w.length <= cf.max);
+    if (kind === 'hard') cands = cands.filter((w) => !medPick.includes(w)).concat(cands.filter((w) => medPick.includes(w)));
+    const R = Z.rng(Z.hash('gecko:' + iso + ':' + kind)), N = cf.n;
+    const grid = Array.from({ length: N }, () => Array(N).fill(''));
+    const placed = [];
+    const pickDir = () => { const tot = cf.wts.reduce((a, b) => a + b, 0); let x = R() * tot; for (let i = 0; i < cf.dirs.length; i++) { x -= cf.wts[i]; if (x < 0) return cf.dirs[i]; } return cf.dirs[0]; };
+    const fits = (w, r, c, d) => { for (let i = 0; i < w.length; i++) { const y = r + d[0] * i, x = c + d[1] * i; if (y < 0 || y >= N || x < 0 || x >= N) return -1; const g = grid[y][x]; if (g && g !== w[i]) return -1; } let ov = 0; for (let i = 0; i < w.length; i++) if (grid[r + d[0] * i][c + d[1] * i]) ov++; return ov === w.length ? -1 : ov; };
+    // longest first packs best; then the list is shown alphabetically
+    const pool = cands.slice(0, cf.count + 8);
+    const want = pool.slice(0, cf.count).sort((a, b) => b.length - a.length), spare = pool.slice(cf.count);
+    const tryPlace = (w) => {
+      let best = null;
+      for (let t = 0; t < 260; t++) {
+        const d = pickDir(), r = Math.floor(R() * N), c = Math.floor(R() * N), ov = fits(w, r, c, d);
+        if (ov < 0) continue;
+        const score = ov * (kind === 'hard' ? 2 : 1) + R();
+        if (!best || score > best.score) best = { r, c, d, score };
+        if (t > 60 && best) break;
+      }
+      if (!best) return false;
+      for (let i = 0; i < w.length; i++) grid[best.r + best.d[0] * i][best.c + best.d[1] * i] = w[i];
+      placed.push({ w, r: best.r, c: best.c, d: best.d }); return true;
+    };
+    want.forEach((w) => { if (!tryPlace(w)) { while (spare.length) { const s = spare.shift(); if (tryPlace(s)) break; } } });
+    // the spare letters: plain English mix on Medium; borrowed from the hidden words on Hard (decoys)
+    const pile = kind === 'hard' ? placed.map((p) => p.w).join('') + FREQ.slice(0, 40) : FREQ;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) grid[r][c] = pile[Math.floor(R() * pile.length)];
+    placed.sort((a, b) => a.w.localeCompare(b.w));
+    return { iso, kind, theme: th[0], emoji: th[1], n: N, grid, words: placed };
+  }
+
+  /* ---------- home ---------- */
+  let ISO = TODAY, P = null, G = null;
+  const open = (iso) => Z.dayDiff(FIRST, iso) >= 0 && Z.dayDiff(iso, TODAY) >= 0;
+  if (Z.isISO(QS.get('day')) && open(QS.get('day'))) ISO = QS.get('day');
+  const stText = (k, r, total) => !r ? 'Play' : r.done ? `⏱️ ${Z.clock(r.t)}${r.h ? ' · 💡' + r.h : ''}` : `${(r.f || []).length}/${total} found`;
+  function home(iso) {
+    ISO = iso; stopClock(); G = null;
+    $('#game').hidden = true; $('#home').hidden = false;
+    const th = themeOf(iso);
+    $('#sub').textContent = `#${numOf(iso)} · ${Z.prettyDay(iso, true)}${iso === TODAY ? ' · today' : ''}`;
+    $('#theme').textContent = th[1] + ' ' + th[0];
+    ['medium', 'hard'].forEach((k) => { $('#st-' + k).textContent = stText(k, resOf(iso, k), CFG[k].count); });
+    $('#sNote').innerHTML = K.Consent.allowed() ? '' : 'Progress is kept for this visit only. <a href="../cookies" data-consent-open>Allow storage</a> to keep it.';
+  }
+  $$('.card').forEach((b) => b.addEventListener('click', () => play(b.dataset.k)));
+  $('#helpBtn').addEventListener('click', () => { $('#help').hidden = !$('#help').hidden; });
+  $('#archBtn').addEventListener('click', () => {
+    const box = $('#arch'); box.hidden = !box.hidden; if (box.hidden) return;
+    let html = '';
+    for (let d = TODAY; Z.dayDiff(FIRST, d) >= 0; d = Z.addDays(d, -1)) {
+      const r = DATA.res[d] || {}, dot = (x) => (x && x.done ? '●' : x ? '◐' : '○');
+      html += `<button data-iso="${d}" class="${d === ISO ? 'on' : ''}"><b>#${numOf(d)}</b><small>${ESC(themeOf(d)[0])}</small><span class="dots">${dot(r.medium)} ${dot(r.hard)}</span></button>`;
+    }
+    $('#archList').innerHTML = html;
+    $$('#archList button').forEach((b) => b.addEventListener('click', () => { $('#arch').hidden = true; home(b.dataset.iso); }));
+  });
+
+  /* ---------- playing ---------- */
+  let clockT = 0, last = 0;
+  function stopClock() { cancelAnimationFrame(clockT); clockT = 0; }
+  function tick(now) {
+    if (!G || G.done) return;
+    if (document.visibilityState === 'visible') { G.t += Math.min(1, (now - last) / 1000); }
+    last = now; $('#gClock').textContent = '⏱️ ' + Z.clock(G.t);
+    if (G.t - (G.saved || 0) > 5) { G.saved = G.t; persist(); }
+    clockT = requestAnimationFrame(tick);
+  }
+  const persist = () => { if (G) setRes(ISO, G.kind, { f: G.found.slice(), t: Math.round(G.t), h: G.h, done: G.done ? 1 : 0, th: P.theme }); };
+  function play(kind) {
+    P = build(ISO, kind);
+    const prev = resOf(ISO, kind);
+    G = { kind, found: prev && prev.f ? prev.f.filter((i) => i < P.words.length) : [], t: prev ? prev.t || 0 : 0, h: prev ? prev.h || 0 : 0, done: !!(prev && prev.done), anchor: null, sel: null };
+    $('#home').hidden = true; $('#game').hidden = false; $('#result').hidden = true;
+    $('#gTitle').textContent = `${P.emoji} ${P.theme} · ${NAMES[kind]}`;
+    const cf = CFG[kind], wrap = $('#wrapG');
+    wrap.style.setProperty('--gw', cf.gw); $('#grid').style.setProperty('--n', P.n); $('#grid').style.setProperty('--fs', cf.fs);
+    $('#grid').innerHTML = P.grid.map((row) => row.map((ch) => `<i>${ch}</i>`).join('')).join('');
+    $('#lines').setAttribute('viewBox', `0 0 ${P.n} ${P.n}`);
+    drawWords(); drawLines();
+    if (G.done) showResult(true); else { last = performance.now(); clockT = requestAnimationFrame(tick); }
+    $('#gClock').textContent = '⏱️ ' + Z.clock(G.t);
+    scrollTo({ top: wrap.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+  }
+  $('#gBack').addEventListener('click', () => { persist(); home(ISO); });
+  const cellEl = (r, c) => $('#grid').children[r * P.n + c];
+  function drawWords() {
+    $('#words').innerHTML = P.words.map((p, i) => `<li class="${G.found.includes(i) ? 'f' : ''}">${p.w}</li>`).join('');
+    $('#gCount').textContent = `${G.found.length}/${P.words.length} found`;
+  }
+  const seg = (r1, c1, r2, c2, col, op) => `<line x1="${c1 + 0.5}" y1="${r1 + 0.5}" x2="${c2 + 0.5}" y2="${r2 + 0.5}" stroke="${col}" stroke-opacity="${op}" stroke-width=".78" stroke-linecap="round"/>`;
+  function drawLines() {
+    let s = '';
+    G.found.forEach((i, k) => { const p = P.words[i], L = p.w.length - 1; s += seg(p.r, p.c, p.r + p.d[0] * L, p.c + p.d[1] * L, COLS[i % COLS.length], 0.62); });
+    if (G.sel) s += seg(G.sel[0], G.sel[1], G.sel[2], G.sel[3], '#f08a1c', 0.5);
+    $('#lines').innerHTML = s;
+  }
+  // pointer → cell, and a drag snapped to one of the eight straight lines
+  function cellAt(e) {
+    const b = $('#grid').getBoundingClientRect(), n = P.n;
+    const c = Math.floor((e.clientX - b.left) / b.width * n), r = Math.floor((e.clientY - b.top) / b.height * n);
+    return [Math.max(0, Math.min(n - 1, r)), Math.max(0, Math.min(n - 1, c))];
+  }
+  function snap(r0, c0, r1, c1) {
+    const dr = r1 - r0, dc = c1 - c0, len = Math.max(Math.abs(dr), Math.abs(dc));
+    if (!len) return [r0, c0, r0, c0];
+    let sr = Math.abs(dr) * 2 >= len ? Math.sign(dr) : 0, sc = Math.abs(dc) * 2 >= len ? Math.sign(dc) : 0;
+    let L = len; while (L > 0 && (r0 + sr * L < 0 || r0 + sr * L >= P.n || c0 + sc * L < 0 || c0 + sc * L >= P.n)) L--;
+    return [r0, c0, r0 + sr * L, c0 + sc * L];
+  }
+  const inLine = (a, b) => { const dr = b[0] - a[0], dc = b[1] - a[1]; return (dr || dc) && (dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc)); };
+  function check(sel) {
+    const [r0, c0, r1, c1] = sel, L = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)), sr = Math.sign(r1 - r0), sc = Math.sign(c1 - c0);
+    if (!L) return false;
+    let str = ''; for (let i = 0; i <= L; i++) str += P.grid[r0 + sr * i][c0 + sc * i];
+    const rev = [...str].reverse().join('');
+    const i = P.words.findIndex((p, k) => !G.found.includes(k) && (p.w === str || p.w === rev));
+    if (i < 0) return false;
+    G.found.push(i); drawWords(); drawLines(); persist(); buzz();
+    if (G.found.length === P.words.length) finish();
+    return true;
+  }
+  let drag = null;
+  const wrapEl = $('#wrapG');
+  wrapEl.addEventListener('pointerdown', (e) => {
+    if (!G || G.done) return; e.preventDefault();
+    const at = cellAt(e);
+    if (G.anchor && inLine(G.anchor, at)) { const s = snap(G.anchor[0], G.anchor[1], at[0], at[1]); clearAnchor(); if (!check(s)) miss(); return; }
+    clearAnchor();
+    drag = { start: at, moved: false, id: e.pointerId }; wrapEl.setPointerCapture(e.pointerId);
+    G.sel = [at[0], at[1], at[0], at[1]]; drawLines();
+  });
+  wrapEl.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const at = cellAt(e); if (at[0] !== drag.start[0] || at[1] !== drag.start[1]) drag.moved = true;
+    G.sel = snap(drag.start[0], drag.start[1], at[0], at[1]); drawLines();
+  });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; const sel = G.sel; G.sel = null;
+    if (!d.moved || (sel[0] === sel[2] && sel[1] === sel[3])) { G.anchor = d.start; cellEl(d.start[0], d.start[1]).classList.add('anchor'); drawLines(); return; }
+    if (!check(sel)) { drawLines(); miss(); }
+  };
+  wrapEl.addEventListener('pointerup', endDrag); wrapEl.addEventListener('pointercancel', (e) => { if (drag) { drag = null; G.sel = null; drawLines(); } });
+  function clearAnchor() { if (G && G.anchor) { const el = cellEl(G.anchor[0], G.anchor[1]); if (el) el.classList.remove('anchor'); G.anchor = null; } }
+  function miss() { wrapEl.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 180 }); }
+  function buzz() { try { navigator.vibrate && navigator.vibrate(18); } catch (e) { /* no buzz */ } }
+  $('#hintBtn').addEventListener('click', () => {
+    if (!G || G.done) return;
+    const left = P.words.map((p, i) => i).filter((i) => !G.found.includes(i)); if (!left.length) return;
+    const p = P.words[left[Math.floor(Math.random() * left.length)]], el = cellEl(p.r, p.c);
+    el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint');
+    G.h++; persist(); toast(`💡 A word starts with ${p.w[0]} at the flashing letter`);
+  });
+
+  /* ---------- finishing and sharing ---------- */
+  function finish() { G.done = true; stopClock(); persist(); showResult(false); }
+  const shareText = () => `🦎 Gecko Grid #${numOf(ISO)} · ${NAMES[G.kind]}\n${P.emoji} ${P.theme}\n⏱️ ${Z.clock(G.t)}${G.h ? ' · 💡×' + G.h : ' · no hints'}`;
+  function showResult(already) {
+    $('#result').hidden = false;
+    $('#rHead').textContent = 'Found them all!';
+    $('#rWhy').textContent = `All ${P.words.length} words from ${P.theme} in ${Z.clock(G.t)}${G.h ? ` with ${G.h} hint${G.h === 1 ? '' : 's'}` : ', no hints'}.${G.kind === 'medium' && !(resOf(ISO, 'hard') || {}).done ? ' The big Hard grid is waiting.' : ''}`;
+    $('#rShare').textContent = shareText() + '\nharryh.xyz/gecko';
+    $('#keepNote').hidden = K.Consent.allowed();
+    $('#gClock').textContent = '⏱️ ' + Z.clock(G.t);
+    if (!already) $('#result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function toast(m) { $$('.toast').forEach((t) => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+  $('#shareBtn').addEventListener('click', async () => {
+    const text = shareText(), url = 'https://harryh.xyz/gecko/';
+    if (navigator.share) { try { await navigator.share({ title: 'Gecko Grid', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied, ready to paste'); } catch (e) { prompt('Copy this:', text + '\n' + url); }
+  });
+  addEventListener('pagehide', persist);
+
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-consent-open]')) { e.preventDefault(); K.Consent.banner('../cookies', true); } });
+  if (QS.has('debug')) window.__gecko = { build, get P() { return P; }, get G() { return G; } };
+  home(ISO);
+  const k = QS.get('k'); if (k && CFG[k]) play(k);
+  K.Consent.banner('../cookies');
+})();
+</script>
+</body>
+</html>

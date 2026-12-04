@@ -5,7 +5,7 @@
 <script src="status.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Harry · A pixel-art jungle with free daily games</title>
-<meta name="description" content="Harry's pixel-art jungle, with free daily browser games: Tree-Frog Trivia, Trolley Trials and Jungle Flappy. The jungle follows the time of day and the weather.">
+<meta name="description" content="Harry's pixel-art jungle, with free daily browser games: Tree-Frog Trivia, Sloth Scramble, Vocab Vine and the Gecko Grid wordsearch, plus Trolley Trials and the Jungle Arcade. The jungle follows the time of day and the weather.">
 <link rel="canonical" href="https://harryh.xyz/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Harry's pixel-art jungle home page with animals, a waterfall and wooden signs to the games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://harryh.xyz/share/home.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Harry", "alternateName": "harryh.xyz", "url": "https://harryh.xyz/", "description": "Harry's pixel-art jungle, with free browser games: Tree-Frog Trivia, Trolley Trials, Jungle Flappy and the Jungle Arcade (Vine Swing, Canopy Stack and Tongue Snap). The jungle follows the time of day and the weather.", "inLanguage": "en-GB", "publisher": {"@type": "Organization", "name": "Ducklops"}, "hasPart": [{"@type": "VideoGame", "name": "Tree-Frog Trivia", "url": "https://harryh.xyz/trivia/"}, {"@type": "VideoGame", "name": "Jungle Flappy", "url": "https://harryh.xyz/flappy/"}, {"@type": "VideoGame", "name": "Trolley Trials", "url": "https://harryh.xyz/trolley/"}, {"@type": "CollectionPage", "name": "Jungle Arcade", "url": "https://harryh.xyz/arcade/"}, {"@type": "VideoGame", "name": "Vine Swing", "url": "https://harryh.xyz/swing/"}, {"@type": "VideoGame", "name": "Canopy Stack", "url": "https://harryh.xyz/stack/"}, {"@type": "VideoGame", "name": "Tongue Snap", "url": "https://harryh.xyz/snap/"}, {"@type": "WebApplication", "name": "Shush Snake", "url": "https://harryh.xyz/shush/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Harry", "alternateName": "harryh.xyz", "url": "https://harryh.xyz/", "description": "Harry's pixel-art jungle, with free browser games: Tree-Frog Trivia, Trolley Trials, Jungle Flappy and the Jungle Arcade (Vine Swing, Canopy Stack and Tongue Snap). The jungle follows the time of day and the weather.", "inLanguage": "en-GB", "publisher": {"@type": "Organization", "name": "Ducklops"}, "hasPart": [{"@type": "VideoGame", "name": "Tree-Frog Trivia", "url": "https://harryh.xyz/trivia/"}, {"@type": "VideoGame", "name": "Jungle Flappy", "url": "https://harryh.xyz/flappy/"}, {"@type": "VideoGame", "name": "Trolley Trials", "url": "https://harryh.xyz/trolley/"}, {"@type": "CollectionPage", "name": "Jungle Arcade", "url": "https://harryh.xyz/arcade/"}, {"@type": "VideoGame", "name": "Vine Swing", "url": "https://harryh.xyz/swing/"}, {"@type": "VideoGame", "name": "Canopy Stack", "url": "https://harryh.xyz/stack/"}, {"@type": "VideoGame", "name": "Tongue Snap", "url": "https://harryh.xyz/snap/"}, {"@type": "WebApplication", "name": "Shush Snake", "url": "https://harryh.xyz/shush/"}, {"@type": "CollectionPage", "name": "Daily Games", "url": "https://harryh.xyz/daily/"}, {"@type": "VideoGame", "name": "Sloth Scramble", "url": "https://harryh.xyz/sloth/"}, {"@type": "VideoGame", "name": "Vocab Vine", "url": "https://harryh.xyz/vocab/"}, {"@type": "VideoGame", "name": "Gecko Grid", "url": "https://harryh.xyz/gecko/"}, {"@type": "VideoGame", "name": "Grub Sort", "url": "https://harryh.xyz/grub/"}]}</script>
 <meta name="theme-color" content="#0f1f2e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -283,6 +283,8 @@
 (function () {
   'use strict';
   const K = JungleKit, M = K.Motion, T = K.TONES;
+  // phones and older laptops: fewer drifting extras so the jungle stays smooth
+  const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   K.noDoubleTapZoom();
   const homeTitle = () => (SITE.title || 'Harry') + ' · A pixel-art jungle with free daily games';
   const $ = (s) => document.querySelector(s);
@@ -475,7 +477,7 @@
     // floating dust by day, fireflies at dusk and night (none in rain)
     if (/rain|heavy|storm|snow/.test(k)) return;
     const night = ph === 'night' || ph === 'dusk', R = K.rng(77);
-    for (let i = 0; i < (night ? 46 : 26); i++) { const m = document.createElement('div'); m.className = 'mote' + (night ? ' firefly' : ''); m.style.left = Math.round(X(night ? 2 + R() * 96 : 20 + R() * 60)) * PX + 'px'; m.style.top = Math.round(Y(night ? 30 + R() * 66 : 10 + R() * 80)) * PX + 'px'; m.style.animationDelay = (-R() * 9).toFixed(1) + 's'; m.style.animationDuration = (7 + R() * 6).toFixed(1) + 's'; L.appendChild(m); }
+    for (let i = 0; i < (night ? 46 : 26) * (LOW ? 0.5 : 1); i++) { const m = document.createElement('div'); m.className = 'mote' + (night ? ' firefly' : ''); m.style.left = Math.round(X(night ? 2 + R() * 96 : 20 + R() * 60)) * PX + 'px'; m.style.top = Math.round(Y(night ? 30 + R() * 66 : 10 + R() * 80)) * PX + 'px'; m.style.animationDelay = (-R() * 9).toFixed(1) + 's'; m.style.animationDuration = (7 + R() * 6).toFixed(1) + 's'; L.appendChild(m); }
   }
 
   /* ---------- weather particles (rain / drizzle / snow) + lightning ---------- */
@@ -608,7 +610,7 @@
 
   function birds() {
     const L = layers.far;
-    for (let f = 0; f < 2; f++) for (let b = 0; b < 5; b++) {
+    for (let f = 0; f < (LOW ? 1 : 2); f++) for (let b = 0; b < (LOW ? 3 : 5); b++) {
       const s = K.liveSprite('bird', Math.max(5, Math.round(U(1.2))), PX, { outline: false, shade: 0 });
       s.el.classList.add('mover'); L.appendChild(s.el);
       const speed = 0.03 + f * 0.012, ph = f * 0.45, ox = (b % 3) * 34 + b * 10, oy = (b % 2) * 18 + b * 5;
@@ -621,7 +623,7 @@
   function sizePixelImgs(root) {
     root.querySelectorAll('img.px').forEach((img) => { const set = () => { const box = img.closest('.frame, .soc'), fit = box ? box.clientHeight * 0.78 / img.naturalHeight : PX; img.style.width = img.naturalWidth * Math.min(PX, Math.max(1, fit)) + 'px'; }; if (img.complete && img.naturalWidth) set(); else img.addEventListener('load', set, { once: true }); });
   }
-  const placeOf = (p) => p.place || (['trolley', 'trivia', 'arcade', 'shush', 'sloth', 'vocab'].includes(p.url) ? 'jungle' : 'menu');
+  const placeOf = (p) => p.place || (['trolley', 'daily', 'arcade', 'shush'].includes(p.url) ? 'jungle' : 'menu');
   /** pages set to "In the jungle" hang as wooden signs from these branch spots (viewport %) */
   function jungleSigns(L, by) {
     // on phones the two high branches carry the doubled-up signs, where there's open sky above the title
@@ -653,9 +655,10 @@
       box.querySelectorAll('img.px').forEach((img) => { const set = () => { img.style.width = img.naturalWidth * PX + 'px'; img.style.imageRendering = 'pixelated'; }; img.complete && img.naturalWidth ? set() : img.addEventListener('load', set, { once: true }); });
       dock.appendChild(box); signs.push(box);
     });
-    SIGNS = signs; placeSigns();
+    SIGNS = signs; placeSigns(); pokePlace(240);
     // keep every sign on screen and clear of the others (rope lengthens rather than overlapping)
     const tidy = () => {
+      pokePlace(20);
       // the big foreground fronds cover the screen edges, so keep signs well inside them on phones
       const vw = innerWidth, M = PORTRAIT ? Math.round(vw * 0.17) : 14;
       signs.forEach((el) => { el.style.marginLeft = '0px'; });
@@ -785,16 +788,23 @@
   addEventListener('touchstart', function ask() { removeEventListener('touchstart', ask); if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {}); }, { passive: true });
   const world = document.getElementById('world');
   let lastFrame = performance.now();
+  var placeN = 240;
+  function pokePlace(n = 20) { placeN = Math.max(placeN || 0, n); }
   function frame(now) {
     const amp = M.reduce ? 0 : PORTRAIT ? 0.55 : 1, dt = Math.min(0.1, ((now || performance.now()) - lastFrame) / 1000); lastFrame = now || performance.now();
     if (reading) { tgt.x = 0; tgt.y = 0; }
     const k = 1 - Math.exp(-dt * 2.6);
     cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k;
     if (Math.abs(cur.x) < 0.0004) cur.x = 0; if (Math.abs(cur.y) < 0.0004) cur.y = 0;
-    world.style.transform = `rotateY(${(cur.x * 6 * amp).toFixed(3)}deg) rotateX(${(-cur.y * 4 * amp).toFixed(3)}deg)`;
-    placeSocDock(); placeSigns();
+    // only touch the scene (and re-measure the signs) when something actually moved: re-measuring every frame
+    // forces a layout each time, which is what made the homepage stutter on low-end phones
+    const tf = `rotateY(${(cur.x * 6 * amp).toFixed(3)}deg) rotateX(${(-cur.y * 4 * amp).toFixed(3)}deg)`;
+    if (tf !== lastTf) { world.style.transform = tf; lastTf = tf; pokePlace(2); }
+    if (reading !== lastReading) { lastReading = reading; pokePlace(30); }
+    if (placeN > 0) { placeN--; placeSocDock(); placeSigns(); }
     requestAnimationFrame(frame);
   }
+  let lastTf = '', lastReading = false;
 
   /* ---------- scrolling the menu on very short screens ---------- */
   const lcEl = document.getElementById('L-content');
@@ -817,8 +827,8 @@
     const r = pin.getBoundingClientRect();
     dock.style.transform = `translate(${(r.left + r.width / 2 - dock.offsetWidth / 2).toFixed(2)}px, ${(r.top + r.height / 2 - 0.5).toFixed(2)}px)`;
   }
-  addEventListener('resize', () => requestAnimationFrame(() => { sizeSocSlot(); placeSocDock(); }));
-  if (document.fonts) document.fonts.ready.then(() => { sizeSocSlot(); placeSocDock(); });
+  addEventListener('resize', () => requestAnimationFrame(() => { sizeSocSlot(); placeSocDock(); pokePlace(30); }));
+  if (document.fonts) document.fonts.ready.then(() => { sizeSocSlot(); placeSocDock(); pokePlace(30); });
   document.getElementById('L-content').addEventListener('scroll', placeSocDock, { passive: true });
 
   /* =====================================================================
@@ -1084,7 +1094,7 @@
      ===================================================================== */
   const ROOT = new URL('./', location.href);
   const DRAFT = /[?&]draft\b/.test(location.search);   // console preview: unpublished pages come from this device
-  const APP_PAGES = ['flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'sloth', 'vocab', 'adders'];   // full pages of their own (games etc.) — not shown in the reading view
+  const APP_PAGES = ['flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub'];   // full pages of their own (games etc.) — not shown in the reading view
   let reading = false, readSeq = 0;
   /** {key, fetch, pretty} for an internal page link, otherwise null */
   function pageInfo(u) {

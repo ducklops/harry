@@ -29,6 +29,27 @@
     <image:image><image:loc>https://harryh.xyz/share/vocab.jpg</image:loc></image:image>
   </url>
   <url>
+    <loc>https://harryh.xyz/daily/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://harryh.xyz/share/trivia.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://harryh.xyz/gecko/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://harryh.xyz/share/vocab.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://harryh.xyz/grub/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://harryh.xyz/share/snap.jpg</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://harryh.xyz/adders/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>

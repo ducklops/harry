@@ -24,9 +24,9 @@
       "place": "jungle"
     },
     {
-      "id": "trivia",
-      "title": "Tree-Frog Trivia",
-      "url": "trivia",
+      "id": "daily",
+      "title": "Daily Games",
+      "url": "daily",
       "icon": "animal:frog",
       "place": "jungle"
     },
@@ -35,20 +35,6 @@
       "title": "Arcade",
       "url": "arcade",
       "icon": "animal:parrot",
-      "place": "jungle"
-    },
-    {
-      "id": "sloth",
-      "title": "Sloth Scramble",
-      "url": "sloth",
-      "icon": "animal:sloth",
-      "place": "jungle"
-    },
-    {
-      "id": "vocab",
-      "title": "Vocab Vine",
-      "url": "vocab",
-      "icon": "animal:toucan",
       "place": "jungle"
     },
     {

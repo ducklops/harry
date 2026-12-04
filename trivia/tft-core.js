@@ -38,7 +38,7 @@
   const styleOf = (iso) => ROTA[weekday(iso)];
   const STYLES = {
     chase: { name: 'Canopy Chase', icon: '🐍', short: 'Chase', blurb: 'Name rare answers for a head start, then out-climb the emerald tree boa.' },
-    ladder: { name: 'Vine Ladder', icon: '🪜', short: 'Ladder', blurb: 'Twelve rungs from the forest floor to the emergent layer. Three lifelines. Walk away any time.' },
+    ladder: { name: 'Vine Ladder', icon: '🪜', short: 'Ladder', blurb: 'Twelve rungs from the forest floor to the emergent layer. Three lifelines, and you climb all the way.' },
     wall: { name: 'Tangled Wall', icon: '🌿', short: 'Wall', blurb: 'Untangle sixteen vines into four hidden groups, then name each connection.' },
     summit: { name: 'Summit Sunday', icon: '⛰️', short: 'Summit', blurb: 'A little of everything: a mini wall, a short ladder and a quick chase.' }
   };

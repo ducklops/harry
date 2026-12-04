@@ -23,7 +23,7 @@
 <meta name="twitter:title" content="Jungle Arcade">
 <meta name="twitter:description" content="Jungle Flappy, Vine Swing, Canopy Stack, Tongue Snap and Snakes and 'Adders: five games in the jungle.">
 <meta name="twitter:image" content="https://harryh.xyz/share/arcade.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Jungle Arcade", "url": "https://harryh.xyz/arcade/", "description": "Free pixel-art games: Jungle Flappy, Vine Swing, Canopy Stack, Tongue Snap and Snakes and 'Adders.", "image": "https://harryh.xyz/share/arcade.jpg", "inLanguage": "en-GB", "isPartOf": {"@type": "WebSite", "name": "Harry", "url": "https://harryh.xyz/"}, "hasPart": [{"@type": "VideoGame", "name": "Vine Swing", "url": "https://harryh.xyz/swing/"}, {"@type": "VideoGame", "name": "Canopy Stack", "url": "https://harryh.xyz/stack/"}, {"@type": "VideoGame", "name": "Tongue Snap", "url": "https://harryh.xyz/snap/"}, {"@type": "VideoGame", "name": "Snakes and 'Adders", "url": "https://harryh.xyz/adders/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Jungle Arcade", "url": "https://harryh.xyz/arcade/", "description": "Free pixel-art games: Jungle Flappy, Vine Swing, Canopy Stack, Tongue Snap, Grub Sort and Snakes and 'Adders.", "image": "https://harryh.xyz/share/arcade.jpg", "inLanguage": "en-GB", "isPartOf": {"@type": "WebSite", "name": "Harry", "url": "https://harryh.xyz/"}, "hasPart": [{"@type": "VideoGame", "name": "Vine Swing", "url": "https://harryh.xyz/swing/"}, {"@type": "VideoGame", "name": "Canopy Stack", "url": "https://harryh.xyz/stack/"}, {"@type": "VideoGame", "name": "Tongue Snap", "url": "https://harryh.xyz/snap/"}, {"@type": "VideoGame", "name": "Snakes and 'Adders", "url": "https://harryh.xyz/adders/"}, {"@type": "VideoGame", "name": "Grub Sort", "url": "https://harryh.xyz/grub/"}]}</script>
 <meta name="theme-color" content="#0f1f2e">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
@@ -42,7 +42,7 @@
   h1 { margin: 6px 0 4px; font: 400 clamp(34px, 7vw, 64px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-align: center; text-shadow: 0 .06em 0 #070e16, 0 0 24px rgba(194,234,106,.35); }
   .tag { margin: 8px 0 22px; padding: 6px 12px; text-align: center; font: 400 16px/1.5 Barlow, system-ui, sans-serif; color: var(--ice); background: rgba(7,14,22,.7); max-width: 520px; }
   .row { display: flex; gap: clamp(12px, 2vw, 30px); align-items: flex-end; justify-content: center; width: 100%; }
-  @media (max-width: 1180px) {
+  @media (max-width: 1440px) {
     .row { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 9vw 18px; margin: 0 -12px; width: 100vw; scrollbar-width: none; }
     .row::-webkit-scrollbar { display: none; }
     .swipe { display: block !important; }
@@ -56,6 +56,7 @@
   .cab.stack { --body: #a8602a; --dark: #5e3826; --hi: #e8a868; --glow: 246,170,62; }
   .cab.snap { --body: #2a62c8; --dark: #1a3a7a; --hi: #82d0e8; --glow: 130,208,232; }
   .cab.adders { --body: #7a46a8; --dark: #3a1e5a; --hi: #e0a8f0; --glow: 224,168,240; }
+  .cab.grub { --body: #b8862a; --dark: #5e4012; --hi: #f6d24a; --glow: 246,210,74; }
   .cab:hover, .cab:focus-visible { transform: translateY(-6px); outline: none; }
   .cab:focus-visible .screen { outline: 3px solid var(--lime); outline-offset: 4px; }
   .marquee { width: 100%; padding: 12px 8px 10px; text-align: center; background: linear-gradient(180deg, #fff6c8, #f6d24a); color: #2a1a10; box-shadow: inset 0 0 0 var(--px) var(--ink), inset 0 calc(var(--px) * -3) 0 rgba(0,0,0,.12), 0 0 26px rgba(246,210,74,.55);
@@ -97,7 +98,7 @@
 <div class="bar"><a href="../" aria-label="Back to Harry's jungle">◂ Harry</a></div>
 <main>
   <h1>Jungle Arcade</h1>
-  <p class="tag">Four endless games and one for the whole family. Pick a cabinet.</p>
+  <p class="tag">Five endless games and one for the whole family. Pick a cabinet.</p>
   <div class="row" id="row">
     <a class="cab flappy" href="../flappy/" aria-label="Play Jungle Flappy">
       <div class="marquee">Jungle Flappy</div>
@@ -134,9 +135,16 @@
       <div class="base"><span class="how">2–6 players on one device. Climb the branches, dodge the snakes, set adders on your mates.</span><span class="best">2–6 players · computer seats</span><span class="play">Play</span></div>
       <div class="slot" aria-hidden="true"><i></i><i></i></div>
     </a>
+    <a class="cab grub" href="../grub/" aria-label="Play Grub Sort">
+      <div class="marquee">Grub Sort</div>
+      <div class="head"><div class="screen"><canvas width="112" height="84" data-game="grub"></canvas></div></div>
+      <div class="deck" aria-hidden="true"><span class="stick"></span><span class="btns"><i></i><i></i></span></div>
+      <div class="base"><span class="how">Thirty jungle grubs, four baskets. Some are easy, some are sneaky. Endless rounds.</span><span class="best" data-best="harry-grub" data-unit="/ 30" data-key="top"></span><span class="play">Play</span></div>
+      <div class="slot" aria-hidden="true"><i></i><i></i></div>
+    </a>
   </div>
   <div class="swipe">Swipe for more cabinets ▸</div>
-  <p class="more">More hangs from the branches back in the jungle: <a href="../trolley/">Trolley Trials</a>, <a href="../trivia/">Tree-Frog Trivia</a>, <a href="../sloth/">Sloth Scramble</a>, <a href="../vocab/">Vocab Vine</a> and <a href="../shush/">Shush Snake</a>.</p>
+  <p class="more">More hangs from the branches back in the jungle: the <a href="../daily/">Daily Games</a> (Tree-Frog Trivia, Sloth Scramble, Vocab Vine and Gecko Grid), <a href="../trolley/">Trolley Trials</a> and <a href="../shush/">Shush Snake</a>.</p>
   <div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies">Cookies</a></div>
 </main>
 
@@ -154,7 +162,7 @@
   function bests() {
     document.querySelectorAll('[data-best]').forEach((el) => {
       let d = null; try { d = JSON.parse(K.store.get(el.dataset.best) || 'null'); } catch (e) { d = null; }
-      el.textContent = d && d.best ? `Your best: ${Math.round(d.best).toLocaleString('en-GB')} ${el.dataset.unit}` : 'Not played yet';
+      const v = d && d[el.dataset.key || 'best']; el.textContent = v ? `Your best: ${Math.round(v).toLocaleString('en-GB')} ${el.dataset.unit}` : 'Not played yet';
     });
   }
   bests(); K.Consent.onChange(bests);
@@ -296,6 +304,19 @@
       }
       c.drawImage(cham.canvas, 56 - Math.round(cham.canvas.width / 2) + 2, SH - 22 - Math.round(cham.canvas.height * 0.72) + 4);
     }
+  };
+  PREVIEW.grub = function (c, t) { // grubs wriggle down and drop into four leaf baskets
+    c.fillStyle = '#2a1e0e'; c.fillRect(0, 0, SW, SH);
+    for (let i = 0; i < 40; i++) { c.fillStyle = i % 3 ? '#3a2a14' : '#4a3a1a'; c.fillRect((i * 37) % SW, (i * 23) % 50, 2, 1); }
+    const BX = [6, 33, 60, 87], BC = ['#2c883a', '#a8602a', '#2a62c8', '#7a46a8'];
+    BX.forEach((x, k) => { c.fillStyle = '#0c140e'; c.fillRect(x - 1, 61, 22, 22); c.fillStyle = BC[k]; c.fillRect(x, 62, 20, 20); c.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 64; y < 82; y += 4) c.fillRect(x, y, 20, 1); });
+    for (let j = 0; j < 4; j++) {
+      const per = 2.4, k = ((t + j * 0.6) % per) / per, lane = (j * 3 + Math.floor((t + j * 0.6) / per)) % 4;
+      const sx = 50, sy = 4, ex = BX[lane] + 6, ey = 62, x = sx + (ex - sx) * k, y = sy + (ey - sy) * k * k;
+      for (let s = 0; s < 4; s++) { c.fillStyle = s % 2 ? '#d6bf92' : '#f3e4c2'; c.fillRect(Math.round(x + s * 2), Math.round(y + Math.sin(t * 9 + s + j) * 0.8), 2, 3); }
+      c.fillStyle = '#3a2a14'; c.fillRect(Math.round(x), Math.round(y) + 1, 1, 1);
+    }
+    c.fillStyle = '#f6d24a'; c.fillRect(SW - 12, 4, 8, 8); c.fillStyle = '#140c04'; c.fillRect(SW - 10, 7, 4, 1); c.fillRect(SW - 9, 6, 2, 3);
   };
   PREVIEW.adders = function (c, t) {
     const CS = 12, cols = 9, rows = 7, ox = 2, oy = 0;
