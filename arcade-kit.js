@@ -269,7 +269,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 5000); toast('Image saved');
     }
     async function card() {
-      try { await Promise.all([document.fonts.load('80px "Climate Crisis"'), document.fonts.load('600 40px "Pixelify Sans"')]); } catch (e) { /* fallback fonts */ }
+      try { await Promise.all([document.fonts.load('80px "Lilita One"'), document.fonts.load('600 40px "Pixelify Sans"')]); } catch (e) { /* fallback fonts */ }
       const T = K.TONES, lo = mk(216, 270), Pn = new K.Painter(lo.c, 77), ph = A.phase;
       K.setGrade(gradeFor(ph, 'clear'));
       Pn.vgrad(0, 0, 216, 270, skyStops(ph, 'clear'));
@@ -285,13 +285,13 @@
       x.fillStyle = 'rgba(7,14,22,.84)'; x.fillRect(120, 270, 840, 830);
       x.fillStyle = 'rgba(238,246,216,.3)'; [[120, 270, 840, 12], [120, 1088, 840, 12], [120, 270, 12, 830], [948, 270, 12, 830]].forEach((r) => x.fillRect(...r));
       x.textAlign = 'center';
-      x.font = '400 96px "Climate Crisis", "Arial Black", sans-serif';
+      x.font = '400 96px "Lilita One", "Arial Black", sans-serif';
       cfg.cardTitle.forEach((ln, i) => { x.fillStyle = '#070e16'; x.fillText(ln, 540, 160 + i * 100); x.fillStyle = '#eef6d8'; x.fillText(ln, 540, 152 + i * 100); });
       const skin = A.skin(), sp = new K.Sprite(cfg.cardKind || skin.kind, 30, { pad: 1, grade: 0 }); sp.render(cfg.cardPose || {});
       const sc = Math.max(1, Math.floor(Math.min(250 / sp.canvas.height, 420 / sp.canvas.width)));
       x.drawImage(sp.canvas, 540 - sp.canvas.width * sc / 2, 330, sp.canvas.width * sc, sp.canvas.height * sc);
       x.fillStyle = '#c2ea6a'; x.font = '600 44px "Pixelify Sans", monospace'; x.fillText(cfg.cardLabel.toUpperCase(), 540, 680);
-      x.fillStyle = '#eef6d8'; x.font = `400 ${String(fmt(D.best)).length > 5 ? 160 : 210}px "Climate Crisis", "Arial Black", sans-serif`; x.fillText(fmt(D.best), 540, 900);
+      x.fillStyle = '#eef6d8'; x.font = `400 ${String(fmt(D.best)).length > 5 ? 160 : 210}px "Lilita One", "Arial Black", sans-serif`; x.fillText(fmt(D.best), 540, 900);
       x.fillStyle = 'rgba(238,246,216,.75)'; x.font = '600 34px "Pixelify Sans", monospace';
       x.fillText((cfg.unitLong || cfg.unit).toUpperCase() + ' · ' + skin.name.toUpperCase() + ' · RANK ' + rankOf(), 540, 1000);
       x.fillText(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase(), 540, 1050);

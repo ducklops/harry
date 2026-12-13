@@ -25,6 +25,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/climate-crisis.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root { --u: min(1vw, 1.8vh); --px: 4px; --ice: #eef6d8; --lime: #c2ea6a; --ink: #070e16; --navy: #0f1f2e; }
@@ -107,7 +108,7 @@
   .copy a { pointer-events: auto; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .copy a:hover { color: var(--lime); }
   .copy { position: fixed; z-index: 8; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none; white-space: nowrap;
-    font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.78); text-shadow: 0 1px 0 #070e16, 0 0 6px rgba(7,14,22,.9); }
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.9); text-shadow: 0 1px 0 #070e16; padding: 3px 10px; background: rgba(7,14,22,.6); }
   /* reading view — pages open over a calmed-down jungle */
   #scene { transition: filter .5s steps(4); }
   body.reading #scene { filter: brightness(.48) saturate(.8); }
@@ -123,7 +124,7 @@
     background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
   .reader-close:hover, .reader-close:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
   .reader .sheet { --c: 4px; max-width: 760px; margin: 4vh auto 0; padding: clamp(22px, 4vw, 44px); background: rgba(9,18,28,.9); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18);
-    font: 400 18px/1.7 Barlow, system-ui, sans-serif; color: var(--ice);
+    font: 400 18px/1.7 Atkinson Hyperlegible Next, system-ui, sans-serif; color: var(--ice);
     clip-path: polygon(0 var(--c), var(--c) var(--c), var(--c) 0, calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--c), 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, var(--c) calc(100% - var(--c)), 0 calc(100% - var(--c))); }
   .reader .sheet h1 { margin: 0 0 .5em; font: 600 clamp(24px, 4vw, 34px)/1.2 'Pixelify Sans', ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
   .reader .sheet h2, .reader .sheet h3 { font-family: 'Pixelify Sans', ui-monospace, monospace; letter-spacing: .08em; color: var(--lime); }
@@ -191,7 +192,7 @@
     text-shadow: 0 .045em 0 #0b1622, 0 .09em 0 rgba(11,22,34,.55), 0 0 calc(var(--u)*3) rgba(255,250,215,.45); }
   @media (orientation: portrait) { h1.title { font-size: calc(var(--u) * 10.5); } }
   .ch { display: inline-block; font-variation-settings: "YEAR" var(--yr, 1979); cursor: default; }
-  .tagline { margin: calc(var(--u)*1.4) 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: max(16px, calc(var(--u)*2)); color: rgba(238,246,216,.92); text-shadow: 0 2px 0 rgba(7,14,22,.6); text-align: center; max-width: 60ch; }
+  .tagline { margin: calc(var(--u)*1.4) 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: max(16px, calc(var(--u)*2)); color: #f6f9ea; text-shadow: 0 1px 0 #070e16, 0 0 10px rgba(7,14,22,.95); text-align: center; max-width: 60ch; padding: .05em .7em .15em; background: rgba(7,14,22,.45); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .rule { display: flex; align-items: center; gap: calc(var(--px)*3); margin: calc(var(--u)*2.2) 0 calc(var(--u)*2); }
   .rule i { display: block; width: calc(var(--u)*10); height: var(--px); background: linear-gradient(90deg, transparent, rgba(238,246,216,.75)); }
   .rule i:last-child { transform: scaleX(-1); }
@@ -199,10 +200,10 @@
 
   .menu { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u)*1.6) calc(var(--u)*2.2); max-width: min(96vw, calc(var(--u)*100)); }
   .tile { --c: var(--px); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*.9); text-decoration: none; color: var(--ice); outline: none; width: calc(var(--u)*10); }
-  .tile .frame { position: relative; width: calc(var(--u)*7.6); aspect-ratio: 1; display: grid; place-items: center; background: rgba(7,14,22,.5); box-shadow: inset 0 0 0 var(--px) rgba(238,246,216,.28);
+  .tile .frame { position: relative; width: calc(var(--u)*7.6); aspect-ratio: 1; display: grid; place-items: center; background: rgba(7,14,22,.7); box-shadow: inset 0 0 0 var(--px) rgba(238,246,216,.34);
     clip-path: polygon(0 var(--c), var(--c) var(--c), var(--c) 0, calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--c), 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, var(--c) calc(100% - var(--c)), 0 calc(100% - var(--c))); }
   .tile .ji.up { width: 72%; height: 72%; object-fit: contain; }
-  .tile .name { font-weight: 600; font-size: max(12px, calc(var(--u)*1.3)); letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(7,14,22,.85); white-space: nowrap; }
+  .tile .name { font-weight: 600; font-size: max(12px, calc(var(--u)*1.3)); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(7,14,22,.85); white-space: nowrap; padding: 2px 8px 3px; background: rgba(7,14,22,.62); }
   .tile .name::before { content: '▸'; display: inline-block; width: 0; overflow: hidden; vertical-align: top; color: var(--lime); }
   .tile:hover .frame, .tile:focus-visible .frame { background: rgba(28,96,52,.6); box-shadow: inset 0 0 0 var(--px) var(--lime); transform: translateY(calc(var(--px)*-2)); }
   .tile:hover .name, .tile:focus-visible .name { color: var(--lime); }
@@ -227,7 +228,7 @@
   .wx img { width: 30px; }
   .wx div { display: flex; flex-direction: column; line-height: 1.05; }
   .wx b { font-weight: 600; font-size: 17px; letter-spacing: .06em; color: var(--ice); }
-  .wx span { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.7); white-space: nowrap; }
+  .wx span { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.7); white-space: nowrap; }
   @media (max-width: 420px) { .wx { gap: 9px; padding: 6px 9px 6px 7px; } .wx img { width: 24px; } .wx b { font-size: 15px; } }
   .flash { position: fixed; inset: 0; z-index: 8; pointer-events: none; background: #e8f0f4; opacity: 0; mix-blend-mode: screen; }
   .flash.on { animation: flash .7s steps(1) forwards; }
@@ -243,12 +244,12 @@
 <body class="loading">
 <div id="scene">
   <div id="world">
-    <div class="layer" id="L-sky"   data-z="-1500"></div>
-    <div class="layer" id="L-far"   data-z="-1000"></div>
-    <div class="layer" id="L-back"  data-z="-600"></div>
-    <div class="layer" id="L-mid"   data-z="-260"></div>
-    <div class="layer" id="L-wxback" data-z="-340"></div>
-    <div class="layer" id="L-rays"  data-z="-120"></div>
+    <div class="layer" id="L-sky"   data-z="-1500" aria-hidden="true"></div>
+    <div class="layer" id="L-far"   data-z="-1000" aria-hidden="true"></div>
+    <div class="layer" id="L-back"  data-z="-600" aria-hidden="true"></div>
+    <div class="layer" id="L-mid"   data-z="-260" aria-hidden="true"></div>
+    <div class="layer" id="L-wxback" data-z="-340" aria-hidden="true"></div>
+    <div class="layer" id="L-rays"  data-z="-120" aria-hidden="true"></div>
     <main class="layer" id="L-content" data-z="0">
       <header class="hero">
         <h1 class="title" id="title" aria-label="Harry"></h1>
@@ -258,13 +259,13 @@
       <nav class="menu" id="menu" aria-label="Pages"></nav>
       <div class="soc-slot" id="socSlot" aria-hidden="true"><i class="soc-pin" id="socPin"></i></div>
     </main>
-    <div class="layer" id="L-near"  data-z="170"></div>
-    <div class="layer" id="L-front" data-z="330"></div>
+    <div class="layer" id="L-near"  data-z="170" aria-hidden="true"></div>
+    <div class="layer" id="L-front" data-z="330" aria-hidden="true"></div>
     <div class="layer" id="L-wxfront" data-z="250"></div>
     <div class="layer" id="L-vine"  data-z="440"></div>
   </div>
 </div>
-<div class="sign-dock" id="signDock"></div>
+<nav class="sign-dock" id="signDock" aria-label="Signs"></nav>
 <div class="soc-dock" id="socDock">
   <nav class="socials" id="socials" aria-label="Social media"></nav>
   <div class="soc-label" id="socLabel" aria-hidden="true"></div>
@@ -274,7 +275,7 @@
   <div class="reader-top"><a class="reader-home" id="readerHome" href="./">Harry</a><a class="reader-close" id="readerClose" href="./" aria-label="Back to the jungle">✕</a></div>
   <article class="sheet" id="readerBody"></article>
 </div>
-<div class="copy" id="copy">Copyright © <span id="yr">2026</span> Ducklops · <a href="./cookies">Cookies</a></div>
+<footer class="copy" id="copy">Copyright © <span id="yr">2026</span> Ducklops · <a href="./cookies">Cookies</a></footer>
 <div class="hud"><button id="soundBtn" aria-pressed="false" aria-label="Jungle sounds" title="Jungle sounds"><img id="soundIcon" class="px" alt=""></button></div>
 <noscript><div class="noscript">This jungle needs JavaScript switched on.</div></noscript>
 

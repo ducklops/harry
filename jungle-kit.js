@@ -842,7 +842,7 @@
     ]
   };
   /** page folders that must not be used for new pages */
-  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub', 'puzzle-core', 'daily-desk', 'arcade-kit', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
+  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub', 'puzzle-core', 'daily-desk', 'arcade-kit', 'profiles', 'profile', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
   const pageSlug = (title, taken = []) => { let b = slugify(title); if (RESERVED.includes(b)) b += '-page'; let s = b, n = 1; while (taken.includes(s)) s = `${b}-${++n}`; return s; };
 
   /* =======================================================================
@@ -868,7 +868,7 @@
       if (!force && Consent.get()) return;
       if (!document.getElementById('cbar-css')) {
         const st = document.createElement('style'); st.id = 'cbar-css';
-        st.textContent = `.cbar{position:fixed;z-index:30;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));padding:16px 18px;background:#f4efe1;color:#14181a;box-shadow:0 0 0 3px #14181a,6px 6px 0 3px #14181a;font:15px/1.45 Barlow,system-ui,sans-serif;animation:cbin .4s steps(4)}
+        st.textContent = `.cbar{position:fixed;z-index:30;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));padding:16px 18px;background:#f4efe1;color:#14181a;box-shadow:0 0 0 3px #14181a,6px 6px 0 3px #14181a;font:15px/1.45 Atkinson Hyperlegible Next,system-ui,sans-serif;animation:cbin .4s steps(4)}
 .cbar b{display:block;margin-bottom:4px;font:600 13px 'Pixelify Sans',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
 .cbar p{margin:0 0 12px}.cbar a{color:#1d7a35;font-weight:600}
 .cbar .cb-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
@@ -1021,9 +1021,135 @@ ${body}
     }, { passive: false });
   }
 
+  /* =======================================================================
+     PROFILES — a random two-word name, an icon and your game history.
+     Kept only on this device, and only once the visitor makes a profile
+     (they asked for it, so it doesn't wait for the optional-storage switch).
+     There's no server: the profiles page moves a profile between devices
+     with a link, QR codes or a save code, and merging never double-counts.
+     Results are copied in from each game's own save as soon as it's written,
+     so the profile keeps them after the games tidy away old days.
+     ======================================================================= */
+  const Profile = (() => {
+    const KEY = 'harry-profile';
+    const GAMES = {
+      trivia: 'Tree-Frog Trivia', sloth: 'Sloth Scramble', vocab: 'Vocab Vine', gecko: 'Gecko Grid',
+      flappy: 'Jungle Flappy', swing: 'Vine Swing', stack: 'Canopy Stack', snap: 'Tongue Snap', grub: 'Grub Sort',
+      trolley: 'Trolley Trials', adders: 'Snakes and ’Adders', shush: 'Shush Snake'
+    };
+    const ICON = { trivia: 'frog', sloth: 'sloth', vocab: 'toucan', gecko: 'gecko', flappy: 'macaw', swing: 'monkey', stack: 'capuchin', snap: 'chameleon', grub: 'iguana', trolley: 'lemur', adders: 'snake', shush: 'snake' };
+    const DAILY = ['trivia', 'sloth', 'vocab', 'gecko'];
+    const MODES = { sloth: ['mini', 'large'], vocab: ['climb', 'ladder', 'rare'], gecko: ['medium', 'hard'] };
+    const KEEP = {      // the fields worth keeping from each game's finished result
+      trivia: ['sc', 's', 'at', 'an'],
+      sloth: ['t', 'nz', 'gave', 'boa', 'moss'],
+      climb: ['h', 's', 'at', 'an'], ladder: ['steps', 'par', 'gave', 't'], rare: ['sc', 'at', 'an'],
+      gecko: ['t', 'h']
+    };
+    const BESTS = { flappy: 'harry-flappy', swing: 'harry-swing', stack: 'harry-stack', snap: 'harry-snap', grub: 'harry-grub', trolley: 'harry-trolley' };
+    const WATCH = ['harry-trivia', 'harry-sloth', 'harry-vocab', 'harry-gecko'].concat(Object.values(BESTS));
+    const E0 = Date.UTC(2026, 10, 1);
+    const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+    const dayNum = (iso) => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - E0) / 864e5);
+    const dayIso = (n) => new Date(E0 + n * 864e5).toISOString().slice(0, 10);
+    const ISO = /^\d{4}-\d\d-\d\d$/;
+    const pick = (o, ks) => { const r = {}; ks.forEach((k) => { const v = o[k]; if (v != null && v !== '' && v !== 0 || (v === 0 && /^(sc|nz|h|t|gave|steps|par)$/.test(k))) r[k] = v; }); return r; };
+    const readJSON = (k) => { try { return JSON.parse(store.get(k) || 'null') || {}; } catch (e) { return {}; } };
+
+    function get() {
+      try { const p = JSON.parse(ls.get(KEY) || 'null'); return p && p.id ? clean(p) : null; } catch (e) { return null; }
+    }
+    function save(p) { p.upd = Date.now(); ls.set(KEY, JSON.stringify(p)); return !!ls.get(KEY); }
+    function remove() { ls.del(KEY); }
+    /** makes sure a profile (perhaps from someone else's link) has the right shape and nothing odd in it */
+    function clean(p) {
+      const out = { v: 1, id: String(p.id || '').replace(/[^A-Za-z]/g, '').slice(0, 40), icon: ICON_ANIMALS.includes(p.icon) ? p.icon : 'frog', iconAt: +p.iconAt || 0,
+        made: ISO.test(p.made) ? p.made : today(), d: {}, seen: {}, best: {}, upd: +p.upd || 0 };
+      const num = (x) => (typeof x === 'number' && isFinite(x) ? x : undefined);
+      const val = (o, ks) => { const r = {}; if (!o || typeof o !== 'object') return null; ks.forEach((k) => { const v = o[k]; if (k === 's' || k === 'boa') { if (typeof v === 'string' && /^[a-z]{1,8}$/.test(v)) r[k] = v; else if (num(v) != null) r[k] = v; } else if (num(v) != null) r[k] = v; }); if (ISO.test(o.on)) r.on = o.on; return r; };
+      DAILY.forEach((g) => {
+        const src = (p.d || {})[g] || {}, dst = (out.d[g] = {});
+        Object.keys(src).forEach((iso) => {
+          if (!ISO.test(iso)) return;
+          if (g === 'trivia') { const r = val(src[iso], KEEP.trivia); if (r) dst[iso] = r; return; }
+          const day = {}; MODES[g].forEach((m) => { const r = val(src[iso][m], KEEP[g === 'vocab' ? m : g]); if (r) day[m] = r; });
+          if (Object.keys(day).length) dst[iso] = day;
+        });
+      });
+      Object.keys(GAMES).forEach((g) => {
+        const s = ((p.seen || {})[g] || []).filter((n) => Number.isInteger(n) && n >= 0 && n < 40000);
+        if (s.length) out.seen[g] = [...new Set(s)].sort((a, b) => a - b);
+        const b = num((p.best || {})[g]); if (b != null && b > 0) out.best[g] = b;
+      });
+      return out;
+    }
+
+    /** copies finished results from the games' own saves into the profile */
+    function harvest(p, backfill) {
+      let changed = false;
+      const now = today();
+      const keep = (g, iso, mode, res, ks) => {
+        if (!res || !res.done || !ISO.test(iso)) return;
+        const D = (p.d[g] = p.d[g] || {});
+        if (mode) { const day = (D[iso] = D[iso] || {}); if (day[mode]) return; day[mode] = pick(res, ks); if (now !== iso && !backfill) day[mode].on = now; }
+        else { if (D[iso]) return; D[iso] = pick(res, ks); if (now !== iso && !backfill) D[iso].on = now; }
+        changed = true;
+      };
+      const tr = readJSON('harry-trivia').res || {};
+      Object.keys(tr).forEach((iso) => keep('trivia', iso, '', tr[iso], KEEP.trivia));
+      ['sloth', 'vocab', 'gecko'].forEach((g) => {
+        const R = readJSON('harry-' + g).res || {};
+        Object.keys(R).forEach((iso) => MODES[g].forEach((m) => keep(g, iso, m, (R[iso] || {})[m], KEEP[g === 'vocab' ? m : g])));
+      });
+      Object.keys(BESTS).forEach((g) => {
+        const D = readJSON(BESTS[g]);
+        let b = g === 'trolley' ? Math.max(0, ...Object.values(D.best || {}).filter((x) => typeof x === 'number')) : +D.best || 0;
+        if (b > (p.best[g] || 0)) { p.best[g] = Math.round(b); changed = true; }
+      });
+      return changed;
+    }
+    /** results first copied in on a later day were catch-ups from the archive: they count for scores but not streaks */
+    function markSeen(p, g, iso = today()) {
+      const n = dayNum(iso), s = (p.seen[g] = p.seen[g] || []);
+      if (s.includes(n)) return false; s.push(n); s.sort((a, b) => a - b); return true;
+    }
+    /** folds another copy of the SAME profile into this one: union of days, best of bests, newest icon */
+    function merge(p, q) {
+      q = clean(q); let added = 0;
+      DAILY.forEach((g) => {
+        const A = (p.d[g] = p.d[g] || {}), B = q.d[g] || {};
+        Object.keys(B).forEach((iso) => {
+          if (g === 'trivia') { if (!A[iso]) { A[iso] = B[iso]; added++; } return; }
+          const a = (A[iso] = A[iso] || {}); Object.keys(B[iso]).forEach((m) => { if (!a[m]) { a[m] = B[iso][m]; added++; } });
+        });
+      });
+      Object.keys(q.seen).forEach((g) => { p.seen[g] = [...new Set((p.seen[g] || []).concat(q.seen[g]))].sort((a, b) => a - b); });
+      Object.keys(q.best).forEach((g) => { if (q.best[g] > (p.best[g] || 0)) p.best[g] = q.best[g]; });
+      if (q.iconAt > p.iconAt) { p.icon = q.icon; p.iconAt = q.iconAt; }
+      if (q.made < p.made) p.made = q.made;
+      return added;
+    }
+    function create(id, icon) {
+      const p = clean({ id, icon, iconAt: Date.now(), made: today() });
+      harvest(p, true); const g = gameHere(); if (g) markSeen(p, g);
+      save(p); return p;
+    }
+    const gameHere = () => { const seg = (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase(); return GAMES[seg] ? seg : ''; };
+
+    // keep the profile up to date: on every page that opens, and whenever a game saves
+    let tm = 0;
+    const sync = () => { tm = 0; const p = get(); if (!p) return; const a = harvest(p), g = gameHere(), b = g ? markSeen(p, g) : false; if (a || b) save(p); };
+    const soon = () => { if (!tm) tm = setTimeout(sync, 60); };
+    const set0 = store.set; store.set = (k, v) => { set0(k, v); if (WATCH.includes(k)) soon(); };
+    soon();
+    addEventListener('pagehide', () => { if (tm) { clearTimeout(tm); sync(); } });
+
+    return { KEY, GAMES, ICON, DAILY, MODES, get, save, remove, clean, harvest, merge, create, markSeen, today, dayNum, dayIso };
+  })();
+
   global.JungleKit = {
     A, SPECIES, rng, hash, esc, slugify, safeHref, safeImageSrc, iconHTML, animalIconURL, glyphIconURL, PLATFORMS, ICON_ANIMALS, ANIMAL_LABELS,
     Sprite, liveSprite, Painter, TONES, finalize, setGrade, Motion, DEFAULT_SITE, pageTemplate, decoratePage,
-    Consent, store, Env, SITE_ROOT, RESERVED, pageSlug, fontLink, iconLinks, noDoubleTapZoom
+    Consent, store, Env, SITE_ROOT, RESERVED, pageSlug, fontLink, iconLinks, noDoubleTapZoom, Profile
   };
 })(window);

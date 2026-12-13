@@ -39,10 +39,12 @@
   .bar a { display: grid; place-items: center; height: 44px; padding: 0 12px; color: var(--ice); text-decoration: none; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
   .bar a:hover, .bar a:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
   main { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: max(70px, env(safe-area-inset-top)) 12px 60px; }
-  h1 { margin: 6px 0 4px; font: 400 clamp(34px, 7vw, 64px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-align: center; text-shadow: 0 .06em 0 #070e16, 0 0 24px rgba(194,234,106,.35); }
-  .tag { margin: 8px 0 22px; padding: 6px 12px; text-align: center; font: 400 16px/1.5 Barlow, system-ui, sans-serif; color: var(--ice); background: rgba(7,14,22,.7); max-width: 520px; }
+  h1 { margin: 6px 0 4px; font: 400 clamp(34px, 7vw, 64px)/1 'Lilita One', 'Arial Black', sans-serif; text-align: center; text-shadow: 0 .06em 0 #070e16, 0 0 24px rgba(194,234,106,.35); }
+  .tag { margin: 8px 0 22px; padding: 6px 12px; text-align: center; font: 400 16px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; color: var(--ice); background: rgba(7,14,22,.7); max-width: 520px; }
   .row { display: flex; gap: clamp(12px, 2vw, 30px); align-items: flex-end; justify-content: center; width: 100%; }
-  @media (max-width: 1440px) {
+  /* desktops: two neat rows of three cabinets instead of a sideways scroller you can't swipe with a mouse */
+  @media (min-width: 900px) and (max-width: 1799px) { .row { flex-wrap: wrap; row-gap: 34px; max-width: calc(3 * clamp(200px, 17.5vw, 262px) + 2 * clamp(12px, 2vw, 30px) + 4px); } }
+  @media (max-width: 899px) {
     .row { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 9vw 18px; margin: 0 -12px; width: 100vw; scrollbar-width: none; }
     .row::-webkit-scrollbar { display: none; }
     .swipe { display: block !important; }
@@ -53,14 +55,15 @@
   .cab { --body: #2c883a; --dark: #164c2e; --hi: #82d044; --glow: 130,208,68;
     flex: 0 0 auto; width: clamp(200px, 17.5vw, 262px); scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--ice); transition: transform .15s steps(3); position: relative; }
   .cab.flappy { --body: #c02a36; --dark: #5a0e1a; --hi: #f0803a; --glow: 224,80,62; }
-  .cab.stack { --body: #a8602a; --dark: #5e3826; --hi: #e8a868; --glow: 246,170,62; }
+  .cab.swing { --base: #287d35; }   /* cabinet bases a shade darker where needed so their text passes WCAG AA */
+  .cab.stack { --base: #a15c28; --body: #a8602a; --dark: #5e3826; --hi: #e8a868; --glow: 246,170,62; }
   .cab.snap { --body: #2a62c8; --dark: #1a3a7a; --hi: #82d0e8; --glow: 130,208,232; }
   .cab.adders { --body: #7a46a8; --dark: #3a1e5a; --hi: #e0a8f0; --glow: 224,168,240; }
-  .cab.grub { --body: #b8862a; --dark: #5e4012; --hi: #f6d24a; --glow: 246,210,74; }
+  .cab.grub { --base: #8c6620; --body: #b8862a; --dark: #5e4012; --hi: #f6d24a; --glow: 246,210,74; }
   .cab:hover, .cab:focus-visible { transform: translateY(-6px); outline: none; }
   .cab:focus-visible .screen { outline: 3px solid var(--lime); outline-offset: 4px; }
   .marquee { width: 100%; padding: 12px 8px 10px; text-align: center; background: linear-gradient(180deg, #fff6c8, #f6d24a); color: #2a1a10; box-shadow: inset 0 0 0 var(--px) var(--ink), inset 0 calc(var(--px) * -3) 0 rgba(0,0,0,.12), 0 0 26px rgba(246,210,74,.55);
-    font: 400 clamp(17px, 2vw, 21px)/1 'Climate Crisis', 'Arial Black', sans-serif; letter-spacing: .02em; position: relative; }
+    font: 400 clamp(17px, 2vw, 21px)/1 'Lilita One', 'Arial Black', sans-serif; letter-spacing: .02em; position: relative; }
   .marquee::before, .marquee::after { content: ''; position: absolute; top: -10px; width: 26px; height: 14px; background: radial-gradient(circle at 50% 100%, #3a9c3a 0 6px, transparent 7px), radial-gradient(circle at 20% 80%, #237438 0 5px, transparent 6px); }
   .marquee::before { left: 6px; } .marquee::after { right: 10px; transform: scaleX(-1); }
   .head { width: 100%; padding: 14px 16px 16px; background: var(--body); box-shadow: inset 0 0 0 var(--px) var(--ink), inset var(--px) var(--px) 0 calc(var(--px) * 2) var(--hi), inset calc(var(--px) * -3) 0 0 var(--dark); }
@@ -78,64 +81,64 @@
   .deck .btns { position: absolute; right: 18%; top: 16px; display: flex; gap: 10px; }
   .deck .btns i { width: 18px; height: 18px; border-radius: 50%; background: #f6d24a; box-shadow: inset -2px -2px 0 #b88a12, 0 3px 0 #14181a; }
   .deck .btns i + i { background: #82d0e8; box-shadow: inset -2px -2px 0 #2a62c8, 0 3px 0 #14181a; }
-  .base { width: 100%; padding: 12px 12px 14px; background: var(--body); box-shadow: inset 0 0 0 var(--px) var(--ink), inset calc(var(--px) * -3) 0 0 var(--dark); text-align: center; }
-  .base .how { display: block; min-height: 2.8em; font: 400 14px/1.4 Barlow, system-ui, sans-serif; color: var(--ice); text-shadow: 0 1px 0 rgba(7,14,22,.6); }
+  .base { width: 100%; padding: 12px 12px 14px; background: var(--base, var(--body)); box-shadow: inset 0 0 0 var(--px) var(--ink), inset calc(var(--px) * -3) 0 0 var(--dark); text-align: center; }
+  .base .how { display: block; min-height: 2.8em; font: 400 14px/1.4 Atkinson Hyperlegible Next, system-ui, sans-serif; color: var(--ice); text-shadow: 0 1px 0 rgba(7,14,22,.6); }
   .base .best { display: block; margin-top: 8px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #fff6c8; }
   .base .play { display: inline-block; margin-top: 10px; padding: 10px 18px; color: var(--ink); background: var(--lime); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
   .cab:hover .play { filter: brightness(1.08); }
   .slot { width: 46%; height: 26px; background: #14181a; box-shadow: inset 0 0 0 var(--px) #3a3e40; display: flex; justify-content: center; align-items: center; gap: 10px; }
   .slot i { width: 3px; height: 12px; background: #e0503e; box-shadow: 0 0 6px #e0503e; animation: blink 1.4s steps(2) infinite; }
   @keyframes blink { 50% { opacity: .35; } }
-  .more { margin-top: 26px; padding: 12px 16px; background: rgba(7,14,22,.7); box-shadow: inset 0 0 0 3px rgba(238,246,216,.25); font: 400 15px/1.6 Barlow, system-ui, sans-serif; text-align: center; max-width: 560px; }
+  .more { margin-top: 26px; padding: 12px 16px; background: rgba(7,14,22,.7); box-shadow: inset 0 0 0 3px rgba(238,246,216,.25); font: 400 15px/1.6 Atkinson Hyperlegible Next, system-ui, sans-serif; text-align: center; max-width: 560px; }
   .more a { color: var(--lime); font-weight: 600; }
-  .copy { margin-top: 22px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.8); text-shadow: 0 1px 0 #070e16; }
+  .copy { margin-top: 22px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.8); text-shadow: 0 1px 0 #070e16; }
   .copy a { color: inherit; }
   @media (prefers-reduced-motion: reduce) { .screen, .slot i { animation: none; } .cab { transition: none; } }
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<div class="bar"><a href="../" aria-label="Back to Harry's jungle">◂ Harry</a></div>
+<div class="bar" role="navigation" aria-label="Site"><a href="../" aria-label="Back to Harry's jungle">◂ Harry</a></div>
 <main>
   <h1>Jungle Arcade</h1>
   <p class="tag">Five endless games and one for the whole family. Pick a cabinet.</p>
   <div class="row" id="row">
-    <a class="cab flappy" href="../flappy/" aria-label="Play Jungle Flappy">
+    <a class="cab flappy" href="../flappy/">
       <div class="marquee">Jungle Flappy</div>
       <div class="head"><div class="screen"><canvas width="112" height="84" data-game="flappy"></canvas></div></div>
       <div class="deck" aria-hidden="true"><span class="stick"></span><span class="btns"><i></i><i></i></span></div>
       <div class="base"><span class="how">Tap to flap. Pick a bird and squeeze through the gaps in the trees.</span><span class="best" data-best="harry-flappy" data-unit="pts"></span><span class="play">Play</span></div>
       <div class="slot" aria-hidden="true"><i></i><i></i></div>
     </a>
-    <a class="cab swing" href="../swing/" aria-label="Play Vine Swing">
+    <a class="cab swing" href="../swing/">
       <div class="marquee">Vine Swing</div>
       <div class="head"><div class="screen"><canvas width="112" height="84" data-game="swing"></canvas></div></div>
       <div class="deck" aria-hidden="true"><span class="stick"></span><span class="btns"><i></i><i></i></span></div>
       <div class="base"><span class="how">Hold to grab a vine, let go to fling. Don’t drop in the river.</span><span class="best" data-best="harry-swing" data-unit="m"></span><span class="play">Play</span></div>
       <div class="slot" aria-hidden="true"><i></i><i></i></div>
     </a>
-    <a class="cab stack" href="../stack/" aria-label="Play Canopy Stack">
+    <a class="cab stack" href="../stack/">
       <div class="marquee">Canopy Stack</div>
       <div class="head"><div class="screen"><canvas width="112" height="84" data-game="stack"></canvas></div></div>
       <div class="deck" aria-hidden="true"><span class="stick"></span><span class="btns"><i></i><i></i></span></div>
       <div class="base"><span class="how">Tap to drop each plank. Build your treehouse up to the stars.</span><span class="best" data-best="harry-stack" data-unit="floors"></span><span class="play">Play</span></div>
       <div class="slot" aria-hidden="true"><i></i><i></i></div>
     </a>
-    <a class="cab snap" href="../snap/" aria-label="Play Tongue Snap">
+    <a class="cab snap" href="../snap/">
       <div class="marquee">Tongue Snap</div>
       <div class="head"><div class="screen"><canvas width="112" height="84" data-game="snap"></canvas></div></div>
       <div class="deck" aria-hidden="true"><span class="stick"></span><span class="btns"><i></i><i></i></span></div>
       <div class="base"><span class="how">Tap to flick your tongue at bugs. Keep your belly full. Avoid wasps.</span><span class="best" data-best="harry-snap" data-unit="pts"></span><span class="play">Play</span></div>
       <div class="slot" aria-hidden="true"><i></i><i></i></div>
     </a>
-    <a class="cab adders" href="../adders/" aria-label="Play Snakes and 'Adders">
+    <a class="cab adders" href="../adders/">
       <div class="marquee">Snakes &amp; 'Adders</div>
       <div class="head"><div class="screen"><canvas width="112" height="84" data-game="adders"></canvas></div></div>
       <div class="deck" aria-hidden="true"><span class="stick"></span><span class="btns"><i></i><i></i></span></div>
       <div class="base"><span class="how">2–6 players on one device. Climb the branches, dodge the snakes, set adders on your mates.</span><span class="best">2–6 players · computer seats</span><span class="play">Play</span></div>
       <div class="slot" aria-hidden="true"><i></i><i></i></div>
     </a>
-    <a class="cab grub" href="../grub/" aria-label="Play Grub Sort">
+    <a class="cab grub" href="../grub/">
       <div class="marquee">Grub Sort</div>
       <div class="head"><div class="screen"><canvas width="112" height="84" data-game="grub"></canvas></div></div>
       <div class="deck" aria-hidden="true"><span class="stick"></span><span class="btns"><i></i><i></i></span></div>
@@ -145,7 +148,7 @@
   </div>
   <div class="swipe">Swipe for more cabinets ▸</div>
   <p class="more">More hangs from the branches back in the jungle: the <a href="../daily/">Daily Games</a> (Tree-Frog Trivia, Sloth Scramble, Vocab Vine and Gecko Grid), <a href="../trolley/">Trolley Trials</a> and <a href="../shush/">Shush Snake</a>.</p>
-  <div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies">Cookies</a></div>
+  <footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies">Cookies</a></footer>
 </main>
 
 <script src="../jungle-kit.js"></script>

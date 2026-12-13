@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function () { var m = location.pathname.match(/^\/profiles\/([A-Za-z]{2,40})\/?$/); if (m) location.replace('/profiles/?n=' + m[1] + location.hash); })();</script>
 <script src="/status.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lost in the jungle · Harry</title>
@@ -11,10 +12,12 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/climate-crisis.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/page.css">
 <style>
   .lost { text-align: center; }
+  .top .home { font-family: 'Climate Crisis', 'Arial Black', sans-serif; }   /* the 404 page keeps the home page's lettering */
   .lost .sloth { display: block; margin: 0 auto 6px; height: clamp(70px, 14vmin, 110px); width: auto; image-rendering: pixelated; animation: sway 3s steps(6) infinite alternate; transform-origin: 50% 0; }
   @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
   .lost .num { margin: 0; font: 400 clamp(84px, 22vmin, 170px)/.95 'Climate Crisis', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; }

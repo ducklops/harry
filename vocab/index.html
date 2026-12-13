@@ -34,7 +34,7 @@
   :root { --ice: #eef6d8; --lime: #c2ea6a; --teal: #82bcae; --gold: #f6d24a; --orange: #f08a1c; --red: #e0503e; --ink: #071416; }
   * { box-sizing: border-box; }
   *, *::before, *::after { touch-action: manipulation; }
-  html, body { margin: 0; min-height: 100%; background: #0e2224; color: var(--ice); font: 400 17px/1.5 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: #0e2224; color: var(--ice); font: 400 17px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { overflow-x: hidden; }
   button, input { font: inherit; color: inherit; }
   canvas { image-rendering: pixelated; }
@@ -47,7 +47,7 @@
   .bar a:hover, .bar button:hover, .bar a:focus-visible, .bar button:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
   main { position: relative; z-index: 3; max-width: 760px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 58px) 12px 40px; }
   .panel { background: rgba(9,28,30,.93); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18), 0 6px 0 rgba(0,0,0,.25); padding: 18px; }
-  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 7.5vw, 58px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071416, 0 0 26px rgba(194,234,106,.25); }
+  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 7.5vw, 58px)/1 'Lilita One', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071416, 0 0 26px rgba(194,234,106,.25); }
   h1.logo span { color: var(--lime); }
   .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.75); }
   [hidden] { display: none !important; }
@@ -55,7 +55,7 @@
   .card { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 14px; border: 0; cursor: pointer; text-align: left; background: #143436; box-shadow: inset 0 0 0 3px rgba(238,246,216,.2); }
   .card:hover, .card:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); background: #18403f; }
   .card .ic { font-size: 34px; text-align: center; }
-  .card b { display: block; font: 400 19px/1.1 'Climate Crisis', 'Arial Black', sans-serif; }
+  .card b { display: block; font: 400 19px/1.1 'Lilita One', 'Arial Black', sans-serif; }
   .card small { display: block; margin-top: 4px; color: rgba(238,246,216,.75); font-size: 14px; }
   .card .st { font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--lime); text-align: right; white-space: nowrap; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
@@ -75,7 +75,7 @@
   .game { margin-top: 18px; }
   .ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .chip { padding: 6px 10px; background: rgba(7,20,22,.85); box-shadow: inset 0 0 0 2px rgba(238,246,216,.28); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; }
-  .chip b { font: 400 16px 'Climate Crisis', 'Arial Black', sans-serif; margin-left: 4px; letter-spacing: 0; }
+  .chip b { font: 400 16px 'Lilita One', 'Arial Black', sans-serif; margin-left: 4px; letter-spacing: 0; }
   .split { display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: start; }
   .vine { position: relative; height: 420px; background: linear-gradient(90deg, transparent 31px, #237438 31px, #4cae3a 35px, #2c883a 39px, transparent 39px); }
   .vine .lf { position: absolute; left: 0; width: 70px; height: 18px; display: flex; align-items: center; justify-content: center; }
@@ -83,13 +83,13 @@
   .vine .lf:nth-child(odd) i { transform: translateX(-14px); } .vine .lf:nth-child(even) i { transform: translateX(14px); }
   .vine .lf.got i { background: var(--lime); } .vine .lf.star i { background: var(--gold); }
   .vine .sp { position: absolute; left: 50%; transition: top .7s steps(6); }
-  .q { margin: 0 0 10px; font: 500 21px/1.35 Barlow, system-ui, sans-serif; }
+  .q { margin: 0 0 10px; font: 500 21px/1.35 Atkinson Hyperlegible Next, system-ui, sans-serif; }
   .tiles { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0 12px; }
-  .tiles i { width: 34px; height: 40px; display: grid; place-items: center; font: 600 20px Barlow, sans-serif; font-style: normal; text-transform: uppercase; background: #eef6d8; color: var(--ink); }
+  .tiles i { width: 34px; height: 40px; display: grid; place-items: center; font: 600 20px Atkinson Hyperlegible Next, sans-serif; font-style: normal; text-transform: uppercase; background: #eef6d8; color: var(--ink); }
   .tiles i.e { background: rgba(238,246,216,.18); color: var(--ice); }
   .tiles i.h { background: var(--gold); }
   form.typed { display: flex; gap: 8px; }
-  form.typed input { flex: 1; min-width: 0; padding: 12px; border: 0; background: #eef6d8; color: var(--ink); font: 600 19px Barlow, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+  form.typed input { flex: 1; min-width: 0; padding: 12px; border: 0; background: #eef6d8; color: var(--ink); font: 600 19px Atkinson Hyperlegible Next, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
   form.typed input:focus { outline: 3px solid var(--lime); }
   .msg { margin: 10px 0 0; font-size: 16px; }
   .ok { color: var(--lime); } .no { color: #ff8a7a; } .gold { color: var(--gold); }
@@ -99,20 +99,20 @@
   .opt.right { background: #2c6a2e; box-shadow: inset 0 0 0 3px var(--lime); }
   .opt.wrong { background: #6a2a24; box-shadow: inset 0 0 0 3px #ff8a7a; }
   .opt:disabled { cursor: default; }
-  .rare { font: 400 clamp(26px, 6vw, 38px)/1.1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--gold); margin: 4px 0 14px; word-break: break-word; }
+  .rare { font: 400 clamp(26px, 6vw, 38px)/1.1 'Lilita One', 'Arial Black', sans-serif; color: var(--gold); margin: 4px 0 14px; word-break: break-word; }
   .ladder { display: flex; flex-direction: column-reverse; gap: 6px; margin: 6px 0 12px; }
   .rung { display: flex; gap: 4px; align-items: center; }
-  .rung i { width: 40px; height: 42px; display: grid; place-items: center; font: 600 21px Barlow, sans-serif; font-style: normal; text-transform: uppercase; background: #eef6d8; color: var(--ink); }
+  .rung i { width: 40px; height: 42px; display: grid; place-items: center; font: 600 21px Atkinson Hyperlegible Next, sans-serif; font-style: normal; text-transform: uppercase; background: #eef6d8; color: var(--ink); }
   .rung i.d { background: var(--lime); }
   .rung.goal i { background: var(--gold); }
   .rung.start i { background: #c6e4ec; }
   .rung small { margin-left: 8px; font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: rgba(238,246,216,.7); }
   .rung.gap i { background: transparent; box-shadow: inset 0 0 0 2px rgba(238,246,216,.3); color: var(--ice); }
   .result { margin-top: 16px; padding: 14px; background: rgba(0,0,0,.22); }
-  .result h3 { margin: 0 0 6px; font: 400 22px/1.1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--lime); }
+  .result h3 { margin: 0 0 6px; font: 400 22px/1.1 'Lilita One', 'Arial Black', sans-serif; color: var(--lime); }
   .result pre { margin: 10px 0 0; white-space: pre-wrap; font: 500 15px/1.5 'Pixelify Sans', monospace; }
   .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
-  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 12px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
   .copy a { color: inherit; }
   .qcbar { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; padding: 6px; text-align: center; background: var(--gold); color: var(--ink); font: 600 13px 'Pixelify Sans', monospace; }
   @media (max-width: 560px) { .split { grid-template-columns: 46px 1fr; gap: 8px; } .vine { height: 340px; transform: scale(.8); transform-origin: top left; width: 70px; } .tiles i { width: 28px; height: 34px; font-size: 17px; } .rung i { width: 34px; height: 38px; } }
@@ -121,7 +121,7 @@
 </head>
 <body>
 <canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
-<div class="bar"><a href="../daily/" aria-label="Back to the Daily Games">◂ Daily</a><span></span></div>
+<div class="bar" role="navigation" aria-label="Site"><a href="../daily/" aria-label="Back to the Daily Games">◂ Daily</a><span></span></div>
 <main>
   <h1 class="logo">Vocab <span>Vine</span></h1>
   <p class="sub" id="sub">Three daily word games</p>
@@ -138,7 +138,7 @@
 
   <section id="game" class="panel game" hidden></section>
 </main>
-<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></div>
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></footer>
 <div class="qcbar" id="qcbar" hidden>QC play-test: this is the console's draft, and nothing is saved</div>
 
 <script src="../jungle-kit.js"></script>
@@ -260,6 +260,20 @@
   }
   function play(g) { ({ climb: playClimb, ladder: playLadder, rare: playRare })[g](); }
 
+  /* a stopwatch that only runs while the page is on screen, so a profile can show how quickly you answer */
+  function Watch() {
+    let acc = 0, t0 = null, on = false;
+    const halt = () => { if (t0 != null) { acc += performance.now() - t0; t0 = null; } };
+    const vis = () => { if (document.hidden) halt(); else if (on && t0 == null) t0 = performance.now(); };
+    document.addEventListener('visibilitychange', vis);
+    return {
+      start() { acc = 0; on = true; t0 = document.hidden ? null : performance.now(); },
+      stop() { halt(); on = false; return acc / 1000; },
+      off() { on = false; halt(); document.removeEventListener('visibilitychange', vis); }
+    };
+  }
+  const avg1 = (a) => (a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 10) / 10 : undefined);
+
   /* =========================================================
      THE CLIMB — 12 leaves of definitions
      ========================================================= */
@@ -270,6 +284,7 @@
     const vine = $('#vine'), monkey = K.liveSprite('capuchin', 16, 2); monkey.el.style.transform = 'translateX(-50%)'; vine.appendChild(monkey.el);
     const leaves = $$('.lf', vine);
     let i = 0, h = 0, stars = 0, marks = '';
+    const W8 = Watch(), TS = [];
     const place = () => { monkey.el.style.top = `calc(${(1 - h / 13) * 100}% - 6px)`; leaves.forEach((l, k) => { l.classList.toggle('got', k < h); }); $('#hH').textContent = h; };
     if (prev && prev.done) { h = prev.h; stars = prev.s; place(); $('#cBox').innerHTML = ''; resultBox($('#cBox'), 'climb', h === 12 ? 'Top of the vine!' : `You reached leaf ${h}`, `You've played this one. ${stars} first-try star${stars === 1 ? '' : 's'}.`); return; }
     place();
@@ -281,7 +296,9 @@
         <form class="typed" autocomplete="off"><input id="ans" maxlength="20" autocapitalize="characters" spellcheck="false" aria-label="Your answer" placeholder="${W[0]}…"><button class="btn go">Go</button></form>
         <div class="row"><button class="btn" id="hint">Show a letter</button><button class="btn" id="skip">Pass</button></div><div id="cMsg"></div>`;
       const inp = $('#ans'); setTimeout(() => inp.focus({ preventScroll: true }), 50);
+      W8.start();
       const done = (ok, star) => {
+        const secs = W8.stop(); if (ok) TS.push(secs);
         $$('#cBox button, #cBox input').forEach((x) => { x.disabled = true; });
         if (ok) { h = Math.min(12, h + 1); if (star) stars++; marks += star ? '🟩' : '🟨'; leaves[h - 1] && leaves[h - 1].classList.toggle('star', star); }
         else { h = Math.max(0, h - 1); marks += '🟥'; }
@@ -302,7 +319,7 @@
       $('#skip').addEventListener('click', () => done(false));
     };
     const finish = () => {
-      const r = { done: 1, h, s: stars, m: marks }; LAST.climb = r; setRes(ISO, 'climb', r);
+      W8.off(); const r = { done: 1, h, s: stars, m: marks }; if (TS.length) { r.at = avg1(TS); r.an = TS.length; } LAST.climb = r; setRes(ISO, 'climb', r);
       $('#cBox').innerHTML = '';
       resultBox($('#cBox'), 'climb', h === 12 ? 'Top of the vine! 🐒' : `You reached leaf ${h} of 12`, `${stars} first-try star${stars === 1 ? '' : 's'}. ${h >= 10 ? 'Superb vocabulary.' : h >= 7 ? 'A strong climb.' : 'The top leaves are tough. Try again tomorrow.'}`);
     };
@@ -332,6 +349,7 @@
       <div class="row"><span class="chip">Steps <b id="lCount">0</b></span><button class="btn" id="lUndo">Undo</button><button class="btn" id="lGive">Show a route</button></div><div id="lMsg"></div>`;
     if (prev && prev.done) { steps = prev.path || [from, to]; gave = !!prev.gave; draw(); finish(true); return; }
     draw();
+    const W8 = Watch(); W8.start();
     const inp = $('#lIn'); setTimeout(() => inp.focus({ preventScroll: true }), 50);
     $('#lForm').addEventListener('submit', (e) => {
       e.preventDefault(); const w = Z.letters(inp.value), last = steps[steps.length - 1]; if (!w) return;
@@ -348,7 +366,7 @@
     function finish(already) {
       $('#lForm').hidden = true; $('#lUndo').disabled = $('#lGive').disabled = true;
       const n = steps.length - 1, r = { done: 1, steps: n, par, gave: gave ? 1 : 0, path: steps };
-      if (!already) { LAST.ladder = r; setRes(ISO, 'ladder', r); }
+      if (!already) { const secs = W8.stop(); W8.off(); if (!gave) r.t = Math.round(secs); LAST.ladder = r; setRes(ISO, 'ladder', r); }
       const route = [from].concat(L.path.map((x) => x.toUpperCase()), [to]).join(' → ');
       const title = gave ? 'Here\'s a route' : n < par ? `Under par! ${n} steps 🦅` : n === par ? `Par! ${n} steps ⛳` : `Made it in ${n}`;
       resultBox($('#lMsg'), 'ladder', title, gave ? `One way up in ${par}: ${route}.` : n <= par ? `Lovely climbing. Our route: ${route}.` : `Par was ${par}. One way: ${route}.`);
@@ -363,11 +381,14 @@
     const body = frame('rare', `<span id="rS">0</span>/10`);
     if (prev && prev.done) { resultBox(body, 'rare', `${prev.sc} out of 10`, 'You\'ve played this one.'); $('#rS').textContent = prev.sc; return; }
     let i = 0, sc = 0, marks = '';
+    const W8 = Watch(), TS = [];
     const ask = () => {
       if (i >= items.length) return finish();
+      W8.start();
       const it = items[i], opts = Z.shuffle([it.m].concat(it.x), Z.rng(Z.hash(ISO + it.w)));
       body.innerHTML = `<p class="note" style="margin:0">Word ${i + 1} of 10</p><p class="rare">${ESC(it.w)}</p><div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}"><b>${'ABCD'[k]}</b> · ${ESC(o)}</button>`).join('')}</div><div id="rMsg"></div>`;
       const pick = (k) => {
+        TS.push(W8.stop());
         const ok = opts[k] === it.m; $$('.opt', body).forEach((b, j) => { b.disabled = true; if (opts[j] === it.m) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
         if (ok) sc++; marks += ok ? '🟩' : '🟥'; $('#rS').textContent = sc;
         $('#rMsg').innerHTML = `<p class="msg">${ok ? '<b class="ok">Spot on.</b>' : '<b class="no">Not that one.</b>'} <b>${ESC(it.w)}</b>: ${ESC(it.m)}.</p><div class="row"><button class="btn go" id="rNext">${i + 1 < items.length ? 'Next word ▸' : 'See your score ▸'}</button></div>`;
@@ -378,7 +399,7 @@
       document.onkeydown = (e) => { const k = 'abcd'.indexOf(e.key.toLowerCase()); if (k >= 0 && !$$('.opt', body)[k].disabled) pick(k); };
     };
     const finish = () => {
-      const r = { done: 1, sc, m: marks }; LAST.rare = r; setRes(ISO, 'rare', r); body.innerHTML = '';
+      W8.off(); const r = { done: 1, sc, m: marks }; if (TS.length) { r.at = avg1(TS); r.an = TS.length; } LAST.rare = r; setRes(ISO, 'rare', r); body.innerHTML = '';
       resultBox(body, 'rare', `${sc} out of 10`, sc >= 9 ? 'A true wordsmith.' : sc >= 6 ? 'Nicely rooted.' : 'These are rare for a reason. New words tomorrow.');
     };
     ask();

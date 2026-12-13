@@ -5,7 +5,7 @@
 #game { touch-action: none; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; color: var(--ice); font-family: 'Pixelify Sans', ui-monospace, monospace; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; image-rendering: crisp-edges; }
-.score { position: fixed; z-index: 3; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font: 400 clamp(38px, 8vmin, 68px)/1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; pointer-events: none; white-space: nowrap; }
+.score { position: fixed; z-index: 3; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font: 400 clamp(38px, 8vmin, 68px)/1 'Lilita One', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; pointer-events: none; white-space: nowrap; }
 .score small { font-size: .42em; margin-left: .2em; }
 .hud { position: fixed; z-index: 3; top: calc(max(18px, env(safe-area-inset-top)) + clamp(44px, 9vmin, 76px)); left: 50%; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; pointer-events: none; white-space: nowrap; }
 .hud > span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 2px rgba(238,246,216,.25); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
@@ -24,12 +24,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; col
   clip-path: polygon(0 var(--c), var(--c) var(--c), var(--c) 0, calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--c), 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, var(--c) calc(100% - var(--c)), 0 calc(100% - var(--c)));
   animation: pop .35s steps(4); }
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-h1 { margin: 0; font: 400 clamp(32px, 8vw, 52px)/1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; }
-h2 { margin: 0 0 6px; font: 400 clamp(24px, 6vw, 34px)/1 'Climate Crisis', 'Arial Black', sans-serif; }
-.sub { margin: 10px 0 16px; font: 400 16px/1.5 Barlow, system-ui, sans-serif; color: rgba(238,246,216,.82); }
+h1 { margin: 0; font: 400 clamp(32px, 8vw, 52px)/1 'Lilita One', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; }
+h2 { margin: 0 0 6px; font: 400 clamp(24px, 6vw, 34px)/1 'Lilita One', 'Arial Black', sans-serif; }
+.sub { margin: 10px 0 16px; font: 400 16px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; color: rgba(238,246,216,.82); }
 .sub b { color: var(--ice); font-weight: 600; }
 .eyebrow { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--lime); }
-.big { font: 400 clamp(60px, 15vw, 104px)/1 'Climate Crisis', 'Arial Black', sans-serif; margin: 6px 0 0; text-shadow: 0 .06em 0 #070e16; }
+.big { font: 400 clamp(60px, 15vw, 104px)/1 'Lilita One', 'Arial Black', sans-serif; margin: 6px 0 0; text-shadow: 0 .06em 0 #070e16; }
 .big small { font-size: .36em; margin-left: .2em; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
 .btn { padding: 12px 16px; border: 0; cursor: pointer; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--ice); background: rgba(15,31,46,.95); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
@@ -39,12 +39,12 @@ h2 { margin: 0 0 6px; font: 400 clamp(24px, 6vw, 34px)/1 'Climate Crisis', 'Aria
 .btn[disabled] { opacity: .45; cursor: default; }
 .btn img { width: 14px; height: 14px; vertical-align: -2px; image-rendering: pixelated; margin-right: 4px; }
 .stats { display: flex; justify-content: center; gap: 26px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.8); }
-.stats b { display: block; font: 400 26px/1.1 'Climate Crisis', sans-serif; color: var(--ice); letter-spacing: 0; }
+.stats b { display: block; font: 400 26px/1.1 'Lilita One', sans-serif; color: var(--ice); letter-spacing: 0; }
 .stats img { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -2px; }
 .newbest { display: inline-block; margin-top: 6px; padding: 4px 10px; color: var(--ink); background: var(--gold); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .55; } }
-.cause { margin: 4px 0 0; font: 400 15px/1.4 Barlow, system-ui, sans-serif; color: rgba(238,246,216,.75); }
-.note { margin: 14px 0 0; font: 400 14px/1.5 Barlow, system-ui, sans-serif; color: rgba(238,246,216,.7); }
+.cause { margin: 4px 0 0; font: 400 15px/1.4 Atkinson Hyperlegible Next, system-ui, sans-serif; color: rgba(238,246,216,.75); }
+.note { margin: 14px 0 0; font: 400 14px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; color: rgba(238,246,216,.7); }
 .note a { color: var(--lime); }
 .rank { display: inline-flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 2px 0 12px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: rgba(238,246,216,.85); }
 .rank b { color: var(--lime); font-weight: 600; }
@@ -56,7 +56,7 @@ h2 { margin: 0 0 6px; font: 400 clamp(24px, 6vw, 34px)/1 'Climate Crisis', 'Aria
 .mi.done .box { background: var(--lime); box-shadow: inset 0 0 0 2px var(--ink); }
 .mi.fresh { animation: fresh .6s steps(3) 3; }
 @keyframes fresh { 50% { box-shadow: inset 0 0 0 2px var(--gold); } }
-.mi .t { font: 500 14px/1.3 Barlow, system-ui, sans-serif; color: var(--ice); }
+.mi .t { font: 500 14px/1.3 Atkinson Hyperlegible Next, system-ui, sans-serif; color: var(--ice); }
 .mi .pg { display: block; height: 4px; margin-top: 5px; background: rgba(238,246,216,.14); }
 .mi .pg i { display: block; height: 100%; background: var(--lime); }
 .mi .rw { font-size: 12px; letter-spacing: .08em; color: var(--gold); white-space: nowrap; }
@@ -72,7 +72,7 @@ h2 { margin: 0 0 6px; font: 400 clamp(24px, 6vw, 34px)/1 'Climate Crisis', 'Aria
 .it .pic img { height: 50px; width: auto; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
 .it .pic img.locked { filter: brightness(0) opacity(.55); }
 .it b { font-size: 14px; letter-spacing: .06em; }
-.it p { margin: 0; font: 400 13px/1.35 Barlow, system-ui, sans-serif; color: rgba(238,246,216,.7); flex: 1; }
+.it p { margin: 0; font: 400 13px/1.35 Atkinson Hyperlegible Next, system-ui, sans-serif; color: rgba(238,246,216,.7); flex: 1; }
 .it .pips { display: flex; gap: 3px; }
 .it .pips i { width: 10px; height: 6px; background: rgba(238,246,216,.18); }
 .it .pips i.on { background: var(--lime); }
@@ -82,7 +82,7 @@ h2 { margin: 0 0 6px; font: 400 clamp(24px, 6vw, 34px)/1 'Climate Crisis', 'Aria
 .toast { position: fixed; z-index: 40; left: 50%; bottom: 70px; transform: translateX(-50%); max-width: calc(100vw - 24px); padding: 10px 16px; background: var(--lime); color: var(--ink); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--ink); text-align: center; }
 .toast.gold { background: var(--gold); }
 .toast img { width: 14px; height: 14px; image-rendering: pixelated; vertical-align: -2px; }
-.copy { position: fixed; z-index: 5; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); white-space: nowrap; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); text-shadow: 0 1px 0 #070e16; }
+.copy { position: fixed; z-index: 5; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); white-space: nowrap; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); text-shadow: 0 1px 0 #070e16; }
 .copy a { color: inherit; }
 body.playing .copy, body.nocopy .copy { display: none; }
 /* floating words over the game (real text, so they stay sharp and readable) */

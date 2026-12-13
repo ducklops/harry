@@ -2,13 +2,13 @@
 :root { --ice: #eef6d8; --lime: #c2ea6a; --ink: #070e16; --c: 4px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-body { background: #0f1f2e; color: var(--ice); font: 400 18px/1.7 Barlow, system-ui, -apple-system, 'Segoe UI', sans-serif; overflow-x: hidden; }
+body { background: #0f1f2e; color: var(--ice); font: 400 18px/1.7 Atkinson Hyperlegible Next, system-ui, -apple-system, 'Segoe UI', sans-serif; overflow-x: hidden; }
 canvas, img.px { image-rendering: pixelated; }
 .backdrop { position: fixed; left: 0; top: 0; z-index: 0; filter: brightness(.55) saturate(.85); }
 .critters { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 .critters .sp { pointer-events: auto; cursor: pointer; }
 .top { position: relative; z-index: 2; display: flex; justify-content: center; padding: 5vh 16px 0; }
-.home { font: 400 clamp(38px, 7.5vmin, 76px)/1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--ice); text-decoration: none;
+.home { font: 400 clamp(38px, 7.5vmin, 76px)/1 'Lilita One', 'Arial Black', sans-serif; color: var(--ice); text-decoration: none;
   text-shadow: 0 .05em 0 #0b1622, 0 0 24px rgba(255,250,215,.35); }
 .home:hover { color: var(--lime); }
 .sheet { position: relative; z-index: 2; max-width: 760px; margin: 4vh auto 14vh; padding: clamp(22px, 4vw, 44px);
@@ -22,7 +22,7 @@ canvas, img.px { image-rendering: pixelated; }
 .sheet th, .sheet td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(238,246,216,.18); vertical-align: top; }
 .sheet blockquote { margin: 1em 0; padding-left: 1em; border-left: 4px solid var(--lime); font: italic 500 22px/1.4 'Cormorant Garamond', Georgia, serif; }
 code { background: rgba(194,234,106,.12); color: var(--lime); padding: 1px 6px; font-size: .9em; }
-.copy { position: relative; z-index: 2; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+.copy { position: relative; z-index: 2; text-align: center; padding: 0 16px 24px; font: 12px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
 .copy a { color: inherit; }
 /* blocks made by the console's page editor */
 .sheet::after { content: ''; display: block; clear: both; }

@@ -33,7 +33,7 @@
   :root { --ice: #eef6d8; --lime: #c2ea6a; --gold: #f6d24a; --red: #e0503e; --ink: #070e16; --navy: #0f1f2e; }
   * { box-sizing: border-box; }
   *, *::before, *::after { touch-action: manipulation; }
-  html, body { margin: 0; min-height: 100%; background: #0f1f2e; color: var(--ice); font: 400 17px/1.5 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  html, body { margin: 0; min-height: 100%; background: #0f1f2e; color: var(--ice); font: 400 17px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
   body { overflow-x: hidden; }
   input { -webkit-user-select: text; user-select: text; }
   button, input, select { font: inherit; color: inherit; }
@@ -46,7 +46,7 @@
   .bar a:hover, .bar button:hover, .bar a:focus-visible, .bar button:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
   .bar .r { display: flex; gap: 8px; }
   main { position: relative; z-index: 3; max-width: 1120px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 58px) 12px 40px; }
-  h1 { margin: 0; text-align: center; font: 400 clamp(30px, 7vw, 56px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 var(--ink), 0 0 24px rgba(194,234,106,.25); }
+  h1 { margin: 0; text-align: center; font: 400 clamp(30px, 7vw, 56px)/1 'Lilita One', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 var(--ink), 0 0 24px rgba(194,234,106,.25); }
   h1 span { color: var(--lime); }
   .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.75); }
   .panel { background: rgba(7,16,24,.92); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18), 0 6px 0 rgba(0,0,0,.25); padding: 18px; }
@@ -62,7 +62,7 @@
   #setup { max-width: 760px; margin: 18px auto 0; }
   #setup h2 { margin: 0 0 10px; font: 600 15px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
   .count { display: flex; gap: 6px; margin-bottom: 14px; }
-  .count button { width: 48px; height: 44px; border: 0; cursor: pointer; background: #183446; box-shadow: inset 0 0 0 3px rgba(238,246,216,.25); font: 400 18px 'Climate Crisis', sans-serif; }
+  .count button { width: 48px; height: 44px; border: 0; cursor: pointer; background: #183446; box-shadow: inset 0 0 0 3px rgba(238,246,216,.25); font: 400 18px 'Lilita One', sans-serif; }
   .count button[aria-pressed="true"] { background: var(--lime); color: var(--ink); }
   .seats { display: grid; gap: 8px; }
   .seat { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 8px; background: #102a3a; box-shadow: inset 0 0 0 2px rgba(238,246,216,.15); }
@@ -87,7 +87,7 @@
   .boardWrap { position: relative; width: 100%; max-width: 760px; margin: 0 auto; box-shadow: 0 0 0 4px #1e120c, 0 0 0 8px #5e3826, 0 10px 0 8px rgba(0,0,0,.35); }
   #board { display: block; width: 100%; height: auto; }
   .nums { position: absolute; inset: 0; display: grid; pointer-events: none; }
-  .nums span { position: relative; font: 700 clamp(9px, 1.5vw, 13px)/1 Barlow, system-ui, sans-serif; color: rgba(14,32,20,.85); padding: 3px 0 0 4px; }
+  .nums span { position: relative; font: 700 clamp(9px, 1.5vw, 13px)/1 Atkinson Hyperlegible Next, system-ui, sans-serif; color: rgba(14,32,20,.85); padding: 3px 0 0 4px; }
   .nums span.end { color: var(--ink); }
   .nums span.end::after { content: '🏁'; position: absolute; right: 3px; bottom: 2px; font-size: clamp(12px, 2.4vw, 20px); }
   .tokens { position: absolute; inset: 0; pointer-events: none; }
@@ -104,7 +104,7 @@
   .pl.cur { background: #1c4256; box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 2px var(--gold); }
   .pl img { width: 30px; image-rendering: pixelated; }
   .pl b { font-weight: 600; } .pl small { display: block; font-size: 12px; color: rgba(238,246,216,.65); }
-  .pl .sq { font: 400 18px 'Climate Crisis', sans-serif; }
+  .pl .sq { font: 400 18px 'Lilita One', sans-serif; }
   .diceBox { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
   .die { width: 84px; height: 84px; background: #f4efe1; border-radius: 12px; box-shadow: inset 0 -6px 0 #cfc6ae, 0 4px 0 #1e120c; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 10px; }
   .die i { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); place-self: center; opacity: 0; }
@@ -115,17 +115,17 @@
   #roll { width: 100%; padding: 16px; font-size: 16px; }
   .choice { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(4,10,16,.6); }
   .choice .panel { max-width: 440px; width: 100%; }
-  .choice h3 { margin: 0 0 6px; font: 400 22px/1.1 'Climate Crisis', sans-serif; color: var(--lime); }
+  .choice h3 { margin: 0 0 6px; font: 400 22px/1.1 'Lilita One', sans-serif; color: var(--lime); }
   .choice .opts2 { display: grid; gap: 8px; margin-top: 12px; }
   .choice .opts2 button { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; text-align: left; padding: 10px; border: 0; cursor: pointer; background: #183446; box-shadow: inset 0 0 0 2px rgba(238,246,216,.2); }
   .choice .opts2 button:hover, .choice .opts2 button:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); }
   .choice img { width: 30px; image-rendering: pixelated; }
   .win { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px; background: rgba(4,10,16,.7); }
   .win .panel { max-width: 460px; width: 100%; text-align: center; }
-  .win h2 { margin: 0; font: 400 clamp(26px, 6vw, 38px)/1.1 'Climate Crisis', sans-serif; color: var(--gold); }
+  .win h2 { margin: 0; font: 400 clamp(26px, 6vw, 38px)/1.1 'Lilita One', sans-serif; color: var(--gold); }
   .win ol { text-align: left; margin: 14px auto 0; max-width: 300px; }
   .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
-  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 12px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
   .copy a { color: inherit; }
   .rules { margin-top: 16px; font-size: 15px; } .rules li { margin: 4px 0; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { grid-template-columns: 1fr; } .diceBox { grid-template-columns: auto 1fr; } }
@@ -134,7 +134,7 @@
 </head>
 <body>
 <canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
-<div class="bar"><a href="../arcade/" aria-label="Back to the arcade">◂ Arcade</a><div class="r"><button id="mute" aria-label="Sound on">🔊</button></div></div>
+<div class="bar" role="navigation" aria-label="Site"><a href="../arcade/" aria-label="Back to the arcade">◂ Arcade</a><div class="r"><button id="mute" aria-label="Sound on">🔊</button></div></div>
 <main>
   <h1>Snakes and <span>'Adders</span></h1>
   <p class="sub">2–6 players · one device</p>
@@ -175,7 +175,7 @@
     </div>
   </section>
 </main>
-<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></div>
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></footer>
 
 <script src="../jungle-kit.js"></script>
 <script>

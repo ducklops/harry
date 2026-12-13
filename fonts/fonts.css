@@ -1,8 +1,12 @@
 /* Self-hosted fonts (all SIL Open Font Licence) — no requests to Google */
+/* Climate Crisis is only used for the big “Harry” on the home page; every other title is Lilita One */
 @font-face { font-family: 'Climate Crisis'; src: url(climate-crisis.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Pixelify Sans'; src: url(pixelify-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: 'Cormorant Garamond'; src: url(cormorant-garamond-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
-@font-face { font-family: 'Barlow'; src: url(barlow-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Barlow'; src: url(barlow-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: 'Barlow'; src: url(barlow-500.woff2) format('woff2'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'Barlow'; src: url(barlow-600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Lilita One'; src: url(lilita-one.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+/* Body text: Atkinson Hyperlegible Next (Braille Institute), chosen because I, l and 1 all look different */
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url(atkinson-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url(atkinson-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url(atkinson-500.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url(atkinson-600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url(atkinson-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }

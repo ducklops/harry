@@ -37,7 +37,7 @@
   #game { touch-action: none; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; color: var(--ice); font-family: 'Pixelify Sans', ui-monospace, monospace; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; image-rendering: crisp-edges; }
-  .score { position: fixed; z-index: 3; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font: 400 clamp(42px, 9vmin, 76px)/1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; pointer-events: none; }
+  .score { position: fixed; z-index: 3; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font: 400 clamp(42px, 9vmin, 76px)/1 'Lilita One', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; pointer-events: none; }
   .bar { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: flex; justify-content: space-between; pointer-events: none; }
   .bar a, .bar button { pointer-events: auto; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border: 0; cursor: pointer; text-decoration: none; color: var(--ice);
     font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; background: rgba(7,14,22,.6); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
@@ -48,40 +48,40 @@
     clip-path: polygon(0 var(--c), var(--c) var(--c), var(--c) 0, calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--c), 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, var(--c) calc(100% - var(--c)), 0 calc(100% - var(--c)));
     animation: pop .35s steps(4); }
   @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  h1 { margin: 0; font: 400 clamp(34px, 8vw, 54px)/1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; }
-  .sub { margin: 10px 0 18px; font: 400 16px/1.5 Barlow, system-ui, sans-serif; color: rgba(238,246,216,.8); }
+  h1 { margin: 0; font: 400 clamp(34px, 8vw, 54px)/1 'Lilita One', 'Arial Black', sans-serif; color: var(--ice); text-shadow: 0 .06em 0 #070e16; }
+  .sub { margin: 10px 0 18px; font: 400 16px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; color: rgba(238,246,216,.8); }
   .eyebrow { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--lime); }
   .birds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (max-width: 480px) { .birds { grid-template-columns: repeat(2, 1fr); } }
   .bird { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 12px; border: 0; cursor: pointer; color: var(--ice); background: rgba(15,31,46,.95); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .06em; }
   .bird img { height: 64px; width: auto; image-rendering: pixelated; }
-  .bird small { font-weight: 400; color: rgba(238,246,216,.6); letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+  .bird small { font-weight: 400; color: rgba(238,246,216,.6); letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
   .bird:hover, .bird:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
-  .big { font: 400 clamp(64px, 16vw, 110px)/1 'Climate Crisis', 'Arial Black', sans-serif; margin: 6px 0; text-shadow: 0 .06em 0 #070e16; }
+  .big { font: 400 clamp(64px, 16vw, 110px)/1 'Lilita One', 'Arial Black', sans-serif; margin: 6px 0; text-shadow: 0 .06em 0 #070e16; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
   .btn { padding: 12px 16px; border: 0; cursor: pointer; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--ice); background: rgba(15,31,46,.95); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
   .btn.go { color: var(--ink); background: var(--lime); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
   .btn:hover, .btn:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); outline: none; }
   .btn.go:hover, .btn.go:focus-visible { filter: brightness(1.08); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
   .stats { display: flex; justify-content: center; gap: 26px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.8); }
-  .stats b { display: block; font: 400 30px/1.1 'Climate Crisis', sans-serif; color: var(--ice); letter-spacing: 0; }
+  .stats b { display: block; font: 400 30px/1.1 'Lilita One', sans-serif; color: var(--ice); letter-spacing: 0; }
   .newbest { display: inline-block; margin-top: 4px; padding: 4px 10px; color: var(--ink); background: #f6d24a; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; animation: blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity: .55; } }
-  .note { margin: 14px 0 0; font: 400 14px/1.5 Barlow, system-ui, sans-serif; color: rgba(238,246,216,.7); }
+  .note { margin: 14px 0 0; font: 400 14px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; color: rgba(238,246,216,.7); }
   .note a { color: var(--lime); }
   .hint { position: fixed; z-index: 3; left: 50%; bottom: 22%; transform: translateX(-50%); padding: 10px 16px; background: rgba(7,14,22,.75); box-shadow: inset 0 0 0 3px rgba(238,246,216,.3); font-size: 14px; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; pointer-events: none; animation: blink 1.2s steps(2) infinite; }
   .hint[hidden] { display: none; }
   .toast { position: fixed; z-index: 40; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 10px 16px; background: var(--lime); color: var(--ink); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--ink); }
-  .copy { position: fixed; z-index: 5; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); white-space: nowrap; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); text-shadow: 0 1px 0 #070e16; }
+  .copy { position: fixed; z-index: 5; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); white-space: nowrap; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); text-shadow: 0 1px 0 #070e16; }
   .copy a { color: inherit; }
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Jungle Flappy game" role="img"></canvas>
 <div class="score" id="score" hidden>0</div>
-<div class="bar">
+<div class="bar" role="navigation" aria-label="Site">
   <a href="../arcade/" aria-label="Back to the jungle arcade">◂ Arcade</a>
-  <button id="mute" aria-pressed="false" aria-label="Sound">Sound on</button>
+  <button id="mute" aria-pressed="false">Sound on</button>
 </div>
 <div class="hint" id="hint" hidden>Tap · click · space to flap</div>
 
@@ -113,7 +113,7 @@
   </div>
 </section>
 
-<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies">Cookies</a></div>
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies">Cookies</a></footer>
 
 <script src="../jungle-kit.js"></script>
 <script>
@@ -426,7 +426,7 @@
   });
   /** a 1080×1350 high-score card, painted in the same pixel style */
   async function card() {
-    try { await Promise.all([document.fonts.load('80px "Climate Crisis"'), document.fonts.load('600 40px "Pixelify Sans"')]); } catch (e) { /* fallback fonts */ }
+    try { await Promise.all([document.fonts.load('80px "Lilita One"'), document.fonts.load('600 40px "Pixelify Sans"')]); } catch (e) { /* fallback fonts */ }
     const lo = mk(216, 270), P = new K.Painter(lo.c, 77), ph = ENV.phase;
     P.vgrad(0, 0, 216, 270, skyStops());
     if (ph !== 'night') P.rgrad(150, 20, 160, [[0, 'rgba(255,251,230,.9)'], [1, 'rgba(255,251,230,0)']]);
@@ -440,13 +440,13 @@
     x.fillStyle = 'rgba(7,14,22,.84)'; x.fillRect(120, 270, 840, 830);
     x.fillStyle = 'rgba(238,246,216,.3)'; [[120, 270, 840, 12], [120, 1088, 840, 12], [120, 270, 12, 830], [948, 270, 12, 830]].forEach((r) => x.fillRect(...r));
     x.textAlign = 'center'; x.fillStyle = '#eef6d8';
-    x.font = '400 104px "Climate Crisis", "Arial Black", sans-serif';
+    x.font = '400 104px "Lilita One", "Arial Black", sans-serif';
     x.fillStyle = '#070e16'; x.fillText('JUNGLE', 540, 160); x.fillText('FLAPPY', 540, 262);
     x.fillStyle = '#eef6d8'; x.fillText('JUNGLE', 540, 152); x.fillText('FLAPPY', 540, 254);
     const kind = birdKind || 'toucan', sp = new K.Sprite(kind, 30, { pad: 1, grade: 0 }); sp.render({});
     const sc = Math.floor(260 / sp.canvas.height) || 6; x.drawImage(sp.canvas, 540 - sp.canvas.width * sc / 2, 330, sp.canvas.width * sc, sp.canvas.height * sc);
     x.fillStyle = '#c2ea6a'; x.font = '600 44px "Pixelify Sans", monospace'; x.fillText('HIGH SCORE', 540, 680);
-    x.fillStyle = '#eef6d8'; x.font = '400 230px "Climate Crisis", "Arial Black", sans-serif'; x.fillText(String(DATA.best), 540, 910);
+    x.fillStyle = '#eef6d8'; x.font = '400 230px "Lilita One", "Arial Black", sans-serif'; x.fillText(String(DATA.best), 540, 910);
     x.fillStyle = 'rgba(238,246,216,.75)'; x.font = '600 34px "Pixelify Sans", monospace'; x.fillText(BIRDS[kind].name.toUpperCase() + ' · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase(), 540, 1010);
     x.fillStyle = '#070e16'; x.fillRect(250, 1180, 580, 92); x.fillStyle = '#c2ea6a'; x.font = '600 44px "Pixelify Sans", monospace'; x.fillText(SHARE_TEXT_URL, 540, 1240);
     return new Promise((res) => c.cv.toBlob(res, 'image/png'));

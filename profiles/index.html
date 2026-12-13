@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../status.js"></script>
+<script>if (!/\/$|\.html$/.test(location.pathname) && !/^\/profiles\/[A-Za-z]+\/?$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jungle profiles · Harry's jungle</title>
+<meta name="description" content="Keep your Daily Games history with a random jungle name. No sign-up, no password, no email: your profile stays on your own device.">
+<meta name="robots" content="noindex, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harry">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="A jungle profile on harryh.xyz">
+<meta property="og:description" content="Streaks, best scores and favourite games from Harry's Daily Games.">
+<meta property="og:image" content="https://harryh.xyz/share/trivia.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e2018">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  :root { --ice: #eef6d8; --lime: #c2ea6a; --gold: #f6d24a; --ink: #071410; --panel: rgba(9,28,20,.94); --card: #12301f; --line: rgba(238,246,216,.18); --soft: rgba(238,246,216,.78); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #0e2018; color: var(--ice); font: 400 17px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  button, input, textarea { font: inherit; color: inherit; }
+  canvas.backdrop { position: fixed; inset: 0; z-index: 0; image-rendering: pixelated; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; z-index: 40; left: 8px; top: -60px; padding: 10px 14px; background: var(--lime); color: var(--ink); font-weight: 600; }
+  .skip:focus { top: 8px; }
+  .bar { position: fixed; z-index: 20; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; justify-content: space-between; pointer-events: none; }
+  .bar a { pointer-events: auto; display: grid; place-items: center; height: 44px; padding: 0 12px; text-decoration: none; color: var(--ice); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; background: rgba(7,20,16,.8); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
+  .bar a:hover, .bar a:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
+  main { position: relative; z-index: 3; max-width: 760px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 64px) 12px 40px; }
+  h1.logo { margin: 0; text-align: center; font: 400 clamp(30px, 7.5vw, 56px)/1.05 'Lilita One', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071410, 0 0 26px rgba(194,234,106,.25); overflow-wrap: anywhere; }
+  h1.logo span { color: var(--lime); }
+  .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+  h2 { margin: 0 0 10px; font: 400 19px/1.2 'Lilita One', 'Arial Black', sans-serif; letter-spacing: .01em; }
+  h3 { margin: 0; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+  .panel { margin-top: 16px; background: var(--panel); box-shadow: inset 0 0 0 3px var(--line), 0 6px 0 rgba(0,0,0,.25); padding: 18px; }
+  .lead { margin: 0 0 6px; font-size: 18px; }
+  .note { margin: 8px 0 0; font-size: 15px; color: var(--soft); } .note a, .panel p a { color: var(--lime); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 0; cursor: pointer; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ice); background: var(--card); box-shadow: inset 0 0 0 3px rgba(238,246,216,.3); text-decoration: none; }
+  .btn:hover, .btn:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); }
+  .btn.go { background: var(--lime); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
+  .btn.go:hover, .btn.go:focus-visible { filter: brightness(1.08); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink), 0 0 0 3px var(--ice); }
+  .btn.danger { color: #ffb4a2; } .btn.danger:hover, .btn.danger:focus-visible { color: #ffcbbd; box-shadow: inset 0 0 0 3px #ff8a6e; }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  /* the name card */
+  .namecard { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--card); box-shadow: inset 0 0 0 3px rgba(238,246,216,.14); }
+  .namecard img { width: 64px; height: auto; image-rendering: pixelated; flex: none; }
+  .namecard .nm { font: 400 clamp(22px, 5.4vw, 34px)/1.1 'Lilita One', 'Arial Black', sans-serif; overflow-wrap: anywhere; }
+  .namecard .nm span { color: var(--lime); }
+  fieldset { border: 0; margin: 16px 0 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 8px; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+  .icons label { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 2px 6px; cursor: pointer; background: var(--card); box-shadow: inset 0 0 0 3px rgba(238,246,216,.12); font-size: 12px; line-height: 1.2; text-align: center; color: var(--soft); }
+  .icons input { position: absolute; opacity: 0; pointer-events: none; }
+  .icons img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
+  .icons label:hover { box-shadow: inset 0 0 0 3px rgba(194,234,106,.55); }
+  .icons input:checked + img + span { color: var(--ink); }
+  .icons label:has(input:checked) { background: var(--lime); box-shadow: inset 0 0 0 3px var(--ink); }
+  .icons input:focus-visible + img { outline: 3px solid var(--gold); outline-offset: 4px; }
+  textarea { width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; background: #0b1a12; border: 0; box-shadow: inset 0 0 0 3px rgba(238,246,216,.3); font: 500 14px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; }
+  textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); }
+
+  /* banners for sync messages */
+  .banner { margin-top: 16px; padding: 14px 16px; background: #1d3f12; box-shadow: inset 0 0 0 3px var(--lime); }
+  .banner.warn { background: #3d2f0b; box-shadow: inset 0 0 0 3px var(--gold); }
+  .banner p { margin: 0; } .banner .row { margin-top: 10px; }
+
+  /* headline tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tile { padding: 12px 10px; background: var(--card); box-shadow: inset 0 0 0 3px rgba(238,246,216,.12); text-align: center; }
+  .tile b { display: block; font: 400 clamp(22px, 5vw, 30px)/1.1 'Lilita One', 'Arial Black', sans-serif; color: var(--gold); }
+  .tile span { display: block; margin-top: 4px; font: 600 12px/1.3 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+  @media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+  /* calendar */
+  .cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; width: 100%; }
+  .cal i { display: block; aspect-ratio: 1; background: #0b1a12; box-shadow: inset 0 0 0 1px rgba(238,246,216,.08); }
+  .cal i.l1 { background: #3f6b2a; } .cal i.l2 { background: #6f9e36; } .cal i.l3 { background: #9ccb4c; } .cal i.l4 { background: var(--lime); }
+  .cal i.today { outline: 2px solid var(--gold); outline-offset: -1px; }
+  .cal i.future { background: transparent; box-shadow: none; }
+  .key { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 8px; font-size: 13px; color: var(--soft); }
+  .key i { width: 12px; height: 12px; }
+
+  /* favourite games */
+  .fav { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fav li { display: grid; grid-template-columns: 30px minmax(0, 9em) 1fr auto; gap: 10px; align-items: center; font-size: 15px; }
+  .fav img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+  .fav .b { height: 12px; background: #0b1a12; box-shadow: inset 0 0 0 2px rgba(238,246,216,.15); position: relative; }
+  .fav .b i { position: absolute; inset: 2px auto 2px 2px; background: repeating-linear-gradient(90deg, var(--lime) 0 10px, #8ccf4a 10px 14px); }
+  .fav em { font-style: normal; color: var(--soft); font-size: 14px; white-space: nowrap; }
+  @media (max-width: 520px) { .fav li { grid-template-columns: 26px 1fr auto; } .fav .b { grid-column: 2 / 4; grid-row: 2; } }
+
+  /* game cards */
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .gcard { padding: 14px; background: var(--card); box-shadow: inset 0 0 0 3px rgba(238,246,216,.12); }
+  .gcard header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .gcard header img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
+  .gcard header a { color: inherit; text-decoration: none; font: 400 16px/1.15 'Lilita One', 'Arial Black', sans-serif; }
+  .gcard header a:hover, .gcard header a:focus-visible { color: var(--lime); text-decoration: underline; outline: none; }
+  .gcard header small { margin-left: auto; font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .08em; color: var(--soft); white-space: nowrap; }
+  dl.st { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 15px; }
+  dl.st dt { color: var(--soft); } dl.st dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  dl.st .grp { grid-column: 1 / -1; margin-top: 8px; font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
+  dl.st .grp:first-child { margin-top: 0; }
+  .empty { margin: 0; font-size: 15px; color: var(--soft); }
+
+  /* streak table and arcade shelf */
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 8px 6px; text-align: right; border-bottom: 2px solid rgba(238,246,216,.08); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+  th img, td img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; vertical-align: -5px; margin-right: 8px; }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .shelf a { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--card); box-shadow: inset 0 0 0 3px rgba(238,246,216,.12); color: inherit; text-decoration: none; }
+  .shelf a:hover, .shelf a:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); }
+  .shelf img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+  .shelf b { display: block; color: var(--gold); font-size: 18px; } .shelf span { font-size: 14px; color: var(--soft); line-height: 1.2; }
+
+  /* the QR dialog */
+  dialog { width: min(560px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 18px; border: 0; color: var(--ice); background: #0e2418; box-shadow: inset 0 0 0 3px var(--lime), 6px 6px 0 #000; }
+  dialog::backdrop { background: rgba(3,10,7,.75); }
+  .seg { display: flex; gap: 0; margin-top: 10px; box-shadow: inset 0 0 0 3px rgba(238,246,216,.3); }
+  .seg label { flex: 1; padding: 10px; text-align: center; cursor: pointer; font-size: 15px; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg label:has(input:checked) { background: var(--lime); color: var(--ink); font-weight: 600; }
+  .seg label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .qr { position: relative; margin: 14px auto 0; width: min(100%, 480px); padding: 12px; background: #fff; }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .qr .mid { position: absolute; left: 50%; top: 50%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; background: #fff; border-radius: 6px; }
+  .qr .mid img { width: 82%; height: auto; image-rendering: pixelated; }
+  .qrnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .qrnav b { font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .1em; }
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: calc(100vw - 24px); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 12px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .copy a { color: inherit; }
+  @media (prefers-reduced-motion: no-preference) { .namecard img { animation: bob 2.4s steps(4) infinite alternate; } @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-4px); } } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
+<nav class="bar" aria-label="Site"><a href="/">◂ Harry</a><a href="/daily/">Daily Games</a></nav>
+<main id="main">
+  <noscript><p class="panel">Profiles need JavaScript turned on.</p></noscript>
+
+  <!-- ============ no profile yet ============ -->
+  <div id="make" hidden>
+    <h1 class="logo">Your jungle <span>profile</span></h1>
+    <p class="sub">No sign-up · no password · no email</p>
+    <section class="panel" aria-labelledby="mkH">
+      <h2 id="mkH">Pick a jungle name</h2>
+      <p class="lead">A profile keeps your Daily Games history: streaks, average scores, best times and favourite games.</p>
+      <div class="namecard" aria-live="polite"><img id="mkImg" alt=""><div class="nm" id="mkName"></div></div>
+      <div class="row"><button class="btn" id="reroll" type="button">🎲 Another name</button></div>
+      <fieldset>
+        <legend>Choose your icon</legend>
+        <div class="icons" id="mkIcons"></div>
+      </fieldset>
+      <div class="row"><button class="btn go" id="makeBtn" type="button">Make my profile</button></div>
+      <p class="note">Your profile stays on this device and nowhere else. Nothing is sent to us, so there's nothing to sign into. To use it on another phone or computer, you'll copy it across with a link or QR code.</p>
+    </section>
+    <section class="panel" aria-labelledby="rsH">
+      <h2 id="rsH">Already got a profile?</h2>
+      <p class="note" style="margin-top:0">Open your profile link on this device, scan its QR codes, or paste the link or save code here.</p>
+      <label class="sr" for="rsBox1">Profile link or save code</label>
+      <textarea id="rsBox1" placeholder="Paste your profile link or save code" spellcheck="false"></textarea>
+      <div class="row"><button class="btn go" id="rsBtn1" type="button">Bring it here</button></div>
+      <p class="note" id="rsMsg1" role="status"></p>
+    </section>
+  </div>
+
+  <!-- ============ a profile ============ -->
+  <div id="view" hidden>
+    <div class="namecard" style="background:transparent;box-shadow:none;justify-content:center;padding:0"><img id="vImg" alt=""><h1 class="logo" id="vName"></h1></div>
+    <p class="sub" id="vSub"></p>
+    <div id="banner" role="status"></div>
+
+    <section class="panel" aria-labelledby="sumH">
+      <h2 id="sumH" class="sr">Summary</h2>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="calH">
+      <h2 id="calH">Last 18 weeks</h2>
+      <div class="cal" id="cal" role="img"></div>
+      <div class="key" aria-hidden="true">Fewer <i class="l0" style="background:#0b1a12"></i><i style="background:#3f6b2a"></i><i style="background:#6f9e36"></i><i style="background:#9ccb4c"></i><i style="background:var(--lime)"></i> More daily games</div>
+    </section>
+
+    <section class="panel" aria-labelledby="favH">
+      <h2 id="favH">Favourite games</h2>
+      <ol class="fav" id="fav"></ol>
+    </section>
+
+    <section class="panel" aria-labelledby="dgH">
+      <h2 id="dgH">Daily Games</h2>
+      <div class="games" id="games"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="skH">
+      <h2 id="skH">Streaks</h2>
+      <table id="streaks"><caption class="sr">Days in a row you finished each daily game on its own day</caption></table>
+      <p class="note">A streak counts days you played that day's puzzle. Catching up on old days from the archive adds to your scores but not your streak.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="arH" id="arcadeP">
+      <h2 id="arH">Arcade high scores</h2>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mvH" id="mine">
+      <h2 id="mvH">Move or share your profile</h2>
+      <p class="note" style="margin-top:0">There's no account, so devices don't sync by themselves. Copy your profile across whenever you like. If the other device already has this profile, the copies merge and nothing is counted twice.</p>
+      <div class="row">
+        <button class="btn go" id="linkBtn" type="button">🔗 Copy profile link</button>
+        <button class="btn" id="qrBtn" type="button">📱 Show QR codes</button>
+        <button class="btn" id="codeBtn" type="button">📋 Copy save code</button>
+      </div>
+      <p class="note">Anyone you send the link to can see these stats, and nothing else, because there isn't anything else. Opening it on your own device brings everything over.</p>
+      <details style="margin-top:14px">
+        <summary class="btn" style="list-style:none;display:inline-flex">⤵ Bring in from another device</summary>
+        <div style="margin-top:10px">
+          <label class="sr" for="rsBox2">Profile link or save code</label>
+          <textarea id="rsBox2" placeholder="Paste the profile link or save code from your other device" spellcheck="false"></textarea>
+          <div class="row"><button class="btn go" id="rsBtn2" type="button">Merge it in</button></div>
+          <p class="note" id="rsMsg2" role="status"></p>
+        </div>
+      </details>
+      <details style="margin-top:10px">
+        <summary class="btn" style="list-style:none;display:inline-flex">🐾 Change icon</summary>
+        <fieldset><legend class="sr">Choose your icon</legend><div class="icons" id="chIcons"></div></fieldset>
+      </details>
+      <div class="row" style="margin-top:20px"><button class="btn danger" id="delBtn" type="button">Delete profile from this device</button></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="qrDlg" aria-labelledby="qrH">
+  <h2 id="qrH">Scan with your other device</h2>
+  <p class="note" style="margin-top:0">Point the phone's camera at each code and tap the link it shows. Each one opens this page and saves its piece; when the last piece is in, your profile appears.</p>
+  <div class="seg" role="radiogroup" aria-label="What to send">
+    <label><input type="radio" name="qrWhat" value="all" checked> Everything</label>
+    <label><input type="radio" name="qrWhat" value="recent"> Last 2 weeks</label>
+  </div>
+  <p class="note" id="qrWhy"></p>
+  <div class="qr" id="qrBox" role="img" aria-label="QR code"></div>
+  <div class="qrnav"><button class="btn" id="qrPrev" type="button">◂ Back</button><b id="qrPos" aria-live="polite"></b><button class="btn go" id="qrNext" type="button">Next ▸</button></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="qrClose" type="button">Done</button></div>
+</dialog>
+
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="/cookies/" data-consent-open>Cookies</a></footer>
+
+<script src="/jungle-kit.js"></script>
+<script src="qr.js" defer></script>
+<script>
+(() => {
+  'use strict';
+  const K = JungleKit, PF = K.Profile, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], ESC = K.esc;
+  $$('.yr').forEach((y) => { y.textContent = new Date().getFullYear(); });
+  const SITE = 'https://harryh.xyz', TODAY = PF.today(), XFER = 'harry-profile-xfer';
+  const ICONS = K.ICON_ANIMALS.filter((k) => k !== 'leaf');
+  const SHORT = { snake: 'Boa', julia: 'Julia butterfly', morpho: 'Morpho butterfly' }, aniName = (k) => SHORT[k] || k[0].toUpperCase() + k.slice(1);
+  const STYLE = { chase: 'Canopy Chase', ladder: 'Vine Ladder', wall: 'Tangled Wall', summit: 'Summit Sunday' };
+  const PATHS = { trivia: '/trivia/', sloth: '/sloth/', vocab: '/vocab/', gecko: '/gecko/', flappy: '/flappy/', swing: '/swing/', stack: '/stack/', snap: '/snap/', grub: '/grub/', trolley: '/trolley/', adders: '/adders/', shush: '/shush/' };
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* off */ } }, del(k) { try { localStorage.removeItem(k); } catch (e) { /* off */ } } };
+
+  /* ---------- the backdrop (same jungle as the Daily Games page) ---------- */
+  (function paint() {
+    const cv = $('#bg'), PX = Math.max(2, Math.min(5, Math.round(Math.min(innerWidth, innerHeight) / 220)));
+    const W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX);
+    cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
+    const c = cv.getContext('2d', { willReadFrequently: true }), P = new K.Painter(c, 23), T = K.TONES;
+    K.setGrade({ mul: [0.92, 1, 0.95], sat: 1 });
+    P.vgrad(0, 0, W, H, [[0, '#6aa88a'], [0.5, '#c2dcae'], [1, '#2c5a3a']]);
+    for (let i = 0; i < 26; i++) P.clump(W * (i / 25), H * (0.6 + P.r() * 0.1), 12 + P.r() * 14, T.leafTeal, [0, -1]);
+    [[0.05, 0.12], [0.95, 0.12]].forEach(([x, w]) => P.trunk(W * x, -5, H + 5, W * w * 0.5, W * w * 0.7, T.barkCool, { moss: true }));
+    for (let i = 0; i < 20; i++) { P.clump(P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [0.5, -1]); P.clump(W - P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [-0.5, -1]); }
+    K.finalize(c, W, H, { haze: 0.08, hazeColor: '#d6ecd6' });
+    cv.style.filter = 'brightness(.5) saturate(.9)';
+  })();
+
+  function toast(m) { $$('.toast').forEach((t) => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+  const icon = (k, px = 26) => K.animalIconURL(k, px);
+  const fmt = (n) => Math.round(n).toLocaleString('en-GB');
+  const clock = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  const secs = (s) => (s < 10 ? s.toFixed(1) : Math.round(s)) + ' s';
+  const spaced = (id) => id.replace(/([a-z])([A-Z])/g, '$1 $2');
+  const nameHTML = (id) => { const [a, ...b] = spaced(id).split(' '); return `${ESC(a)}<span>${ESC(b.join(''))}</span>`; };
+  const pretty = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  async function copyText(t, ok) { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { prompt('Copy this:', t); } }
+
+  /* =====================================================================
+     RANDOM NAMES — two words, never typed by anyone
+     ===================================================================== */
+  const W1 = ('Commando Turbo Sneaky Mighty Cosmic Captain Disco Ninja Rocket Thunder Velvet Wobbly Jolly Grumpy Sleepy Zippy Bouncy Crafty Dapper Electric Fuzzy Giddy Jazzy Lucky Mellow Nimble Plucky Quirky Rusty Snappy Sunny Tiny Brave Clever Daring Fancy Gentle Happy Hasty Lunar Misty Noble Rapid Royal Secret Silent Sparkly Speedy Stealthy Swift Tropical Wild Witty Zesty Mossy Muddy Leafy Sticky Spotty Stripy Golden Crimson Emerald Copper Silver Midnight Banana Coconut Mango Pickle Biscuit Pancake Waffle Noodle Pirate Wizard Ranger Jungle Canopy Doctor Professor Major Admiral Agent Baron Duke Sergeant Mystic Turbo Hyper Mega Super Laser Rogue Cheeky Bubbly Frosty Breezy Stormy Gusty Twinkly Crunchy Spicy Toasty Sneezy Wiggly Dizzy').split(' ');
+  const W2 = ('Chicken Badger Otter Toucan Sloth Gecko Llama Panda Tapir Capybara Lemur Ocelot Jaguar Macaw Iguana Tortoise Penguin Walrus Hedgehog Wombat Koala Meerkat Narwhal Platypus Puffin Raccoon Squirrel Weasel Ferret Beaver Moose Bison Yak Goat Alpaca Hippo Rhino Zebra Giraffe Gorilla Baboon Mongoose Armadillo Anteater Pangolin Okapi Kiwi Emu Flamingo Pelican Heron Owl Falcon Parrot Magpie Robin Wren Sparrow Pigeon Duck Goose Swan Frog Toad Newt Salamander Chameleon Crocodile Turtle Shark Dolphin Octopus Squid Crab Lobster Starfish Beetle Firefly Cricket Mantis Moth Butterfly Snail Bee Hornet Monkey Gibbon Orangutan Tiger Panther Leopard Cheetah Lion Fox Wolf Bear Mole Vole Shrew Bat Kingfisher Hummingbird Cockatoo Lizard Python Viper Cobra').split(' ');
+  const rand = (n) => (crypto.getRandomValues(new Uint32Array(1))[0] % n);
+  function newName() { let a, b; do { a = W1[rand(W1.length)]; b = W2[rand(W2.length)]; } while ((a + b).length > 22 || a[0] === b[0] && rand(2)); return a + b; }
+
+  /* =====================================================================
+     PACKING A PROFILE INTO A LINK — columns of numbers, deflated, base64url
+     ===================================================================== */
+  const TRACKS = [['trivia', ''], ['sloth', 'mini'], ['sloth', 'large'], ['vocab', 'climb'], ['vocab', 'ladder'], ['vocab', 'rare'], ['gecko', 'medium'], ['gecko', 'hard']];
+  function pack(p, since) {
+    const o = { v: 1, i: p.id, c: p.icon, ct: p.iconAt, m: p.made, t: {}, s: {}, b: p.best }, s0 = since ? PF.dayNum(since) : -1;
+    TRACKS.forEach(([g, m]) => {
+      const D = p.d[g] || {}, rows = Object.keys(D).sort().filter((iso) => PF.dayNum(iso) >= s0 && (m ? D[iso][m] : D[iso]));
+      if (!rows.length) return;
+      const tr = { d: [], f: {} }; let prev = 0;
+      rows.forEach((iso, k) => {
+        const n = PF.dayNum(iso), r = m ? D[iso][m] : D[iso]; tr.d.push(n - prev); prev = n;
+        Object.keys(r).forEach((f) => { const a = (tr.f[f] = tr.f[f] || []); while (a.length < k) a.push(null); a.push(f === 'on' ? PF.dayNum(r.on) - n : r[f]); });
+      });
+      Object.values(tr.f).forEach((a) => { while (a.length < rows.length) a.push(null); });
+      o.t[g + (m ? '.' + m : '')] = tr;
+    });
+    Object.keys(p.seen).forEach((g) => { let prev = 0; const s = p.seen[g].filter((n) => n >= s0).map((n) => { const d = n - prev; prev = n; return d; }); if (s.length) o.s[g] = s; });
+    return o;
+  }
+  function unpack(o) {
+    if (!o || o.v !== 1 || typeof o.i !== 'string') throw new Error('not a profile');
+    const p = { id: o.i, icon: o.c, iconAt: o.ct, made: o.m, d: {}, seen: {}, best: o.b || {} };
+    Object.keys(o.t || {}).forEach((key) => {
+      const [g, m] = key.split('.'), tr = o.t[key], D = (p.d[g] = p.d[g] || {}); let n = 0;
+      (tr.d || []).forEach((dd, k) => {
+        n += dd; const iso = PF.dayIso(n), r = {};
+        Object.keys(tr.f || {}).forEach((f) => { const v = tr.f[f][k]; if (v == null) return; r[f] = f === 'on' ? PF.dayIso(n + v) : v; });
+        if (m) (D[iso] = D[iso] || {})[m] = r; else D[iso] = r;
+      });
+    });
+    Object.keys(o.s || {}).forEach((g) => { let n = 0; p.seen[g] = o.s[g].map((d) => (n += d)); });
+    return PF.clean(p);
+  }
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64 = (s) => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
+  const pipe = async (u8, stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
+  async function encode(p, since) {
+    const raw = new TextEncoder().encode(JSON.stringify(pack(p, since)));
+    if (typeof CompressionStream === 'function') { try { return '1' + b64(await pipe(raw, new CompressionStream('deflate-raw'))); } catch (e) { /* fall through */ } }
+    return '0' + b64(raw);
+  }
+  async function decode(code) {
+    code = String(code || '').trim();
+    const k = code[0], body = code.slice(1);
+    if (!/^[A-Za-z0-9_-]+$/.test(body)) throw new Error('bad code');
+    let u8 = unb64(body);
+    if (k === '1') { if (typeof DecompressionStream !== 'function') throw new Error('old browser'); u8 = await pipe(u8, new DecompressionStream('deflate-raw')); }
+    else if (k !== '0') throw new Error('bad code');
+    if (u8.length > 2e6) throw new Error('too big');
+    return unpack(JSON.parse(new TextDecoder().decode(u8)));
+  }
+  /** pulls a code out of whatever was pasted: a whole link, a save code, or just the code */
+  function codeFrom(text) {
+    text = String(text || '').trim();
+    const m = text.match(/#p=([01][A-Za-z0-9_-]+)/) || text.match(/HARRY-PROFILE:([01][A-Za-z0-9_-]+)/i) || text.match(/^([01][A-Za-z0-9_-]{16,})$/);
+    return m ? m[1] : '';
+  }
+  const linkFor = (id, code) => `${SITE}/profiles/${id}#p=${code}`;
+
+  /* =====================================================================
+     STATS
+     ===================================================================== */
+  const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  const wmean = (pairs) => { let s = 0, n = 0; pairs.forEach(([v, w]) => { if (v != null && w) { s += v * w; n += w; } }); return n ? s / n : null; };
+  function runs(set) {          // set of day numbers → { longest, current }
+    const ds = [...set].sort((a, b) => a - b); let best = 0, cur = 0, prev = -9;
+    ds.forEach((d) => { cur = d === prev + 1 ? cur + 1 : 1; best = Math.max(best, cur); prev = d; });
+    const t = PF.dayNum(TODAY); let now = 0, d = set.has(t) ? t : t - 1;
+    while (set.has(d)) { now++; d--; }
+    return { longest: best, current: now };
+  }
+  function results(p, g) {      // flat list of { iso, mode, r, own } for one daily game
+    const out = [], D = p.d[g] || {};
+    Object.keys(D).sort().forEach((iso) => {
+      if (g === 'trivia') out.push({ iso, mode: '', r: D[iso], own: !D[iso].on || D[iso].on === iso });
+      else Object.keys(D[iso]).forEach((m) => out.push({ iso, mode: m, r: D[iso][m], own: !D[iso][m].on || D[iso][m].on === iso }));
+    });
+    return out;
+  }
+  function stats(p) {
+    const S = { games: {}, all: new Set(), act: {}, total: 0 };
+    PF.DAILY.forEach((g) => {
+      const R = results(p, g), own = new Set();
+      R.forEach((x) => {
+        const n = PF.dayNum(x.iso); if (x.own) { own.add(n); S.all.add(n); }
+        const on = PF.dayNum(x.r.on || x.iso); S.act[on] = S.act[on] || new Set(); S.act[on].add(g);
+      });
+      S.total += R.length;
+      S.games[g] = { R, days: new Set(R.map((x) => x.iso)).size, streak: runs(own) };
+    });
+    S.streak = runs(S.all);
+    S.daysPlayed = Object.keys(S.act).length;
+    // favourites: days each game was opened, plus days a daily result exists
+    S.fav = Object.keys(PF.GAMES).map((g) => {
+      const days = new Set(p.seen[g] || []); (S.games[g] ? S.games[g].R : []).forEach((x) => days.add(PF.dayNum(x.r.on || x.iso)));
+      return { g, n: days.size };
+    }).filter((x) => x.n).sort((a, b) => b.n - a.n);
+    return S;
+  }
+  const by = (R, mode) => R.filter((x) => x.mode === mode).map((x) => x.r);
+
+  /* =====================================================================
+     DRAWING THE PAGE
+     ===================================================================== */
+  let ME = PF.get(), SHOWN = null, VIEWING = false;
+
+  function iconPicker(box, chosen, onPick, name) {
+    box.innerHTML = ICONS.map((k) => `<label><input type="radio" name="${name}" value="${k}" ${k === chosen ? 'checked' : ''}><img src="${icon(k, 34)}" alt=""><span>${ESC(aniName(k))}</span></label>`).join('');
+    box.onchange = (e) => { if (e.target.name === name) onPick(e.target.value); };
+  }
+
+  function showMake() {
+    VIEWING = false; $('#view').hidden = true; $('#make').hidden = false; document.title = 'Make a jungle profile · Harry\'s jungle';
+    let name = newName(), ic = ICONS[rand(ICONS.length)];
+    const draw = () => { $('#mkName').innerHTML = nameHTML(name); $('#mkImg').src = icon(ic, 64); };
+    draw();
+    iconPicker($('#mkIcons'), ic, (k) => { ic = k; draw(); }, 'mkIcon');
+    $('#reroll').onclick = () => { name = newName(); draw(); };
+    $('#makeBtn').onclick = () => {
+      const p = PF.create(name, ic);
+      if (!PF.get()) { toast('Your browser isn\'t letting this site save anything. Check private browsing.'); return; }
+      ME = p; setPath(p.id); showProfile(p, false);
+      banner(`<p>🎉 Welcome to the jungle, <b>${ESC(spaced(p.id))}</b>! ${statsLine(p)}</p>`);
+      scrollTo(0, 0);
+    };
+  }
+  const statsLine = (p) => { const n = stats(p).total; return n ? `We found ${n} finished daily game${n === 1 ? '' : 's'} already on this device and added them.` : 'Play a daily game and it\'ll appear here.'; };
+  function banner(html, warn) { $('#banner').innerHTML = html ? `<div class="banner ${warn ? 'warn' : ''}">${html}</div>` : ''; }
+  function setPath(id) { try { history.replaceState(null, '', '/profiles/' + (id || '')); } catch (e) { /* fine */ } }
+
+  function showProfile(p, viewing) {
+    SHOWN = p; VIEWING = viewing;
+    $('#make').hidden = true; $('#view').hidden = false; $('#mine').hidden = viewing;
+    document.title = `${spaced(p.id)} · Jungle profile · Harry`;
+    $('#vName').innerHTML = nameHTML(p.id); $('#vImg').src = icon(p.icon, 64);
+    $('#vSub').textContent = `In the jungle since ${pretty(p.made)}`;
+    const S = stats(p);
+
+    $('#tiles').innerHTML = [
+      [S.streak.current, `Day streak${S.streak.current ? ' 🔥' : ''}`], [S.streak.longest, 'Longest streak'], [S.daysPlayed, 'Days played'], [S.total, 'Daily games done']
+    ].map(([n, l]) => `<div class="tile"><b>${fmt(n)}</b><span>${l}</span></div>`).join('');
+
+    // calendar: 18 weeks, Monday first, ending this week
+    const t = PF.dayNum(TODAY), dow = (new Date(TODAY + 'T12:00:00Z').getUTCDay() + 6) % 7, start = t - dow - 17 * 7;
+    let cells = '', active = 0;
+    for (let d = start; d < start + 18 * 7; d++) {
+      const n = S.act[d] ? S.act[d].size : 0, lvl = Math.min(4, n);
+      if (n && d <= t) active++;
+      cells += `<i class="${d > t ? 'future' : 'l' + lvl}${d === t ? ' today' : ''}" title="${d <= t ? `${pretty(PF.dayIso(d))}: ${n} daily game${n === 1 ? '' : 's'}` : ''}"></i>`;
+    }
+    $('#cal').innerHTML = cells;
+    $('#cal').setAttribute('aria-label', `Calendar of the last 18 weeks: daily games played on ${active} day${active === 1 ? '' : 's'}.`);
+
+    const F = S.fav.slice(0, 6), top = F.length ? F[0].n : 1;
+    $('#fav').innerHTML = F.length ? F.map((x) => `<li><img src="${icon(PF.ICON[x.g], 30)}" alt=""><span>${ESC(PF.GAMES[x.g])}</span><span class="b" aria-hidden="true"><i style="width:calc(${(x.n / top) * 100}% - 4px)"></i></span><em>${x.n} day${x.n === 1 ? '' : 's'}</em></li>`).join('')
+      : '<li class="empty">No games yet. Your most-played games will show here.</li>';
+
+    $('#games').innerHTML = PF.DAILY.map((g) => gameCard(g, S.games[g])).join('');
+
+    $('#streaks').innerHTML = `<caption class="sr">Days in a row you finished each daily game on its own day</caption><thead><tr><th scope="col">Game</th><th scope="col">Current</th><th scope="col">Longest</th></tr></thead><tbody>` +
+      PF.DAILY.map((g) => `<tr><th scope="row" style="font-weight:400"><img src="${icon(PF.ICON[g], 22)}" alt="">${ESC(PF.GAMES[g])}</th><td>${S.games[g].streak.current}${S.games[g].streak.current > 1 ? ' 🔥' : ''}</td><td>${S.games[g].streak.longest}</td></tr>`).join('') +
+      `<tr><th scope="row"><b>Any daily game</b></th><td><b>${S.streak.current}</b></td><td><b>${S.streak.longest}</b></td></tr></tbody>`;
+
+    const B = Object.keys(p.best).filter((g) => p.best[g] > 0);
+    $('#arcadeP').hidden = !B.length;
+    $('#shelf').innerHTML = B.map((g) => `<a href="${PATHS[g]}"><img src="${icon(PF.ICON[g], 30)}" alt=""><div><b>${fmt(p.best[g])}</b><span>${ESC(PF.GAMES[g])}</span></div></a>`).join('');
+
+    if (!viewing) iconPicker($('#chIcons'), p.icon, (k) => { const q = PF.get() || p; q.icon = k; q.iconAt = Date.now(); PF.save(q); ME = q; $('#vImg').src = icon(k, 64); toast('Icon changed'); }, 'chIcon');
+  }
+
+  function gameCard(g, G) {
+    const R = G.R, head = `<header><img src="${icon(PF.ICON[g], 34)}" alt=""><a href="${PATHS[g]}">${ESC(PF.GAMES[g])}</a><small>${G.days} day${G.days === 1 ? '' : 's'}</small></header>`;
+    if (!R.length) return `<article class="gcard">${head}<p class="empty">Not played yet. <a href="${PATHS[g]}" style="color:var(--lime)">Have a go</a>.</p></article>`;
+    const rows = [], grp = (t) => rows.push(`<dt class="grp">${ESC(t)}</dt>`), row = (k, v) => { if (v != null && v !== '') rows.push(`<dt>${ESC(k)}</dt><dd>${v}</dd>`); };
+    if (g === 'trivia') {
+      const rs = R.map((x) => x.r), sc = rs.map((r) => r.sc).filter((x) => typeof x === 'number');
+      row('Average score', sc.length ? fmt(mean(sc)) + ' pts' : '');
+      const best = R.reduce((a, x) => (!a || (x.r.sc || 0) > (a.r.sc || 0) ? x : a), null);
+      row('Best score', best ? `${fmt(best.r.sc)} pts` : '');
+      const at = wmean(rs.map((r) => [r.at, r.an])); row('Time per answer', at != null ? secs(at) : '<span style="opacity:.6">from your next climb</span>');
+      const st = {}; rs.forEach((r) => { if (STYLE[r.s]) (st[r.s] = st[r.s] || []).push(r.sc); });
+      if (Object.keys(st).length > 1) { grp('Average by style'); Object.keys(STYLE).forEach((k) => { if (st[k]) row(STYLE[k], fmt(mean(st[k]))); }); }
+    } else if (g === 'sloth') {
+      [['mini', 'Mini'], ['large', 'Large']].forEach(([m, label]) => {
+        const rs = by(R, m); if (!rs.length) return; const ok = rs.filter((r) => !r.gave && r.t);
+        grp(`${label} · ${rs.length} solved`);
+        row('Average time', ok.length ? clock(mean(ok.map((r) => r.t))) : '');
+        row('Best time', ok.length ? clock(Math.min(...ok.map((r) => r.t))) : '');
+        row('Naps per puzzle 💤', mean(rs.map((r) => r.nz || 0)).toFixed(1));
+        const boa = rs.filter((r) => r.boa === 'won').length; if (boa) row('Beat the Boa wins 🐍', boa);
+      });
+    } else if (g === 'vocab') {
+      const c = by(R, 'climb'), l = by(R, 'ladder'), r = by(R, 'rare');
+      if (c.length) { grp(`The Climb · ${c.length} played`); row('Average height', mean(c.map((x) => x.h || 0)).toFixed(1) + ' / 12'); row('Top of the vine', c.filter((x) => x.h === 12).length + ' times'); const at = wmean(c.map((x) => [x.at, x.an])); if (at != null) row('Time per word', secs(at)); }
+      if (l.length) { const done = l.filter((x) => !x.gave); grp(`Leaf Ladder · ${l.length} played`); if (done.length) row('Average vs par', (mean(done.map((x) => x.steps - x.par)) >= 0 ? '+' : '') + mean(done.map((x) => x.steps - x.par)).toFixed(1)); row('Par or better ⛳', l.filter((x) => !x.gave && x.steps <= x.par).length); const tt = done.filter((x) => x.t); if (tt.length) row('Average time', clock(mean(tt.map((x) => x.t)))); }
+      if (r.length) { grp(`Rare Roots · ${r.length} played`); row('Average score', mean(r.map((x) => x.sc || 0)).toFixed(1) + ' / 10'); const at = wmean(r.map((x) => [x.at, x.an])); if (at != null) row('Time per word', secs(at)); }
+    } else if (g === 'gecko') {
+      [['medium', 'Medium'], ['hard', 'Hard']].forEach(([m, label]) => {
+        const rs = by(R, m).filter((x) => x.t); if (!rs.length) return;
+        grp(`${label} · ${rs.length} found`);
+        row('Average time', clock(mean(rs.map((x) => x.t)))); row('Best time', clock(Math.min(...rs.map((x) => x.t))));
+        const h = mean(rs.map((x) => x.h || 0)); if (h) row('Hints per grid 💡', h.toFixed(1));
+      });
+    }
+    return `<article class="gcard">${head}<dl class="st">${rows.join('')}</dl></article>`;
+  }
+
+  /* =====================================================================
+     MOVING A PROFILE — links, QR codes, save codes
+     ===================================================================== */
+  async function takeIn(q, how) {   // q = a decoded profile
+    ME = PF.get();
+    if (!ME) { showProfile(q, true); banner(`<p>This is <b>${ESC(spaced(q.id))}</b>'s profile${how ? ' from ' + how : ''}. Is it yours?</p><div class="row"><button class="btn go" id="adopt" type="button">Yes, keep it on this device</button><a class="btn" href="/profiles/">No, make my own</a></div>`);
+      $('#adopt').onclick = () => { if (!PF.save(q)) { toast('Your browser isn\'t letting this site save anything.'); return; } PF.harvest(q) && PF.save(q); ME = q; showProfile(q, false); banner(`<p>✅ <b>${ESC(spaced(q.id))}</b> is now on this device. Any daily games you've already played here were added too.</p>`); };
+      return; }
+    if (ME.id === q.id) {
+      const n = PF.merge(ME, q); PF.save(ME); setPath(ME.id); showProfile(ME, false);
+      banner(n ? `<p>🔄 Synced: ${n} result${n === 1 ? '' : 's'} added from your other device.</p>` : '<p>🔄 Synced. This device already had everything.</p>');
+      return;
+    }
+    showProfile(q, true);
+    banner(`<p>You're looking at <b>${ESC(spaced(q.id))}</b>'s profile. On this device you're <b>${ESC(spaced(ME.id))}</b>.</p><div class="row"><a class="btn go" href="/profiles/">Back to my profile</a><button class="btn" id="swap" type="button">Swap to this profile…</button></div>`, true);
+    $('#swap').onclick = (e) => {
+      const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Remove ${spaced(ME.id)} and swap? Tap again`; return; }
+      PF.save(q); ME = q; showProfile(q, false); banner(`<p>✅ You're now <b>${ESC(spaced(q.id))}</b> on this device.</p>`);
+    };
+  }
+
+  async function fromHash() {
+    const h = location.hash.slice(1); if (!h) return false;
+    const params = new URLSearchParams(h);
+    if (params.get('p')) {
+      try { const q = await decode(params.get('p')); setPath(q.id); await takeIn(q, 'a link'); }
+      catch (e) { console.warn(e); showHome(); banner('<p>That profile link looks broken or cut short. Try copying it again.</p>', true); }
+      return true;
+    }
+    const qp = params.get('q');
+    if (qp) {
+      const m = qp.match(/^([a-z0-9]{4,8})\.(\d{1,2})\.(\d{1,2})\.([A-Za-z0-9_-]+)$/);
+      if (!m) { showHome(); banner('<p>That QR code didn\'t read properly. Try scanning it again.</p>', true); return true; }
+      const [, x, k, n, part] = m;
+      let st = null; try { st = JSON.parse(ls.get(XFER) || 'null'); } catch (e) { /* new */ }
+      if (!st || st.x !== x || Date.now() - st.at > 864e5) st = { x, n: +n, parts: {}, at: Date.now() };
+      st.parts[k] = part; ls.set(XFER, JSON.stringify(st));
+      const have = Object.keys(st.parts).length;
+      if (have < st.n) {
+        showHome();
+        const missing = [...Array(st.n).keys()].map((i) => i + 1).filter((i) => !st.parts[i]);
+        banner(`<p>📱 Got code ${k} of ${st.n}. Now scan code ${missing[0]}.</p><p class="note" style="margin-top:6px">${have} of ${st.n} pieces in. You can close this tab once the camera opens the next one.</p>`);
+        setPath(''); return true;
+      }
+      ls.del(XFER);
+      const code = [...Array(st.n).keys()].map((i) => st.parts[i + 1]).join('');
+      try { const q = await decode(code); setPath(q.id); await takeIn(q, 'your QR codes'); }
+      catch (e) { console.warn(e); showHome(); banner('<p>Those QR codes didn\'t fit together. Open the QR codes on your other device again and scan them all.</p>', true); }
+      return true;
+    }
+    return false;
+  }
+
+  function showHome() { ME = PF.get(); if (ME) { setPath(ME.id); showProfile(ME, false); } else { setPath(''); showMake(); } }
+
+  async function restore(box, msg) {
+    const code = codeFrom($(box).value);
+    if (!code) { $(msg).textContent = 'That doesn\'t look like a profile link or save code.'; return; }
+    try { const q = await decode(code); $(msg).textContent = ''; $(box).value = ''; setPath(q.id); await takeIn(q, 'your other device'); scrollTo(0, 0); }
+    catch (e) { $(msg).textContent = 'That code looks broken or cut short. Try copying it again.'; }
+  }
+  $('#rsBtn1').onclick = () => restore('#rsBox1', '#rsMsg1');
+  $('#rsBtn2').onclick = () => restore('#rsBox2', '#rsMsg2');
+
+  $('#linkBtn').onclick = async () => { const p = PF.get(); if (!p) return; copyText(linkFor(p.id, await encode(p)), 'Profile link copied'); };
+  $('#codeBtn').onclick = async () => { const p = PF.get(); if (!p) return; copyText(`HARRY-PROFILE:${await encode(p)}`, 'Save code copied'); };
+  $('#delBtn').onclick = (e) => {
+    const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure? This can\'t be undone. Tap again'; return; }
+    PF.remove(); ME = null; banner(''); showMake(); toast('Profile deleted from this device'); scrollTo(0, 0);
+  };
+
+  /* ---------- QR codes ---------- */
+  // level M error correction (15%) easily covers the animal in the middle; codes are kept to about 110 squares across so phones read them off a screen
+  const QR_CHUNK = 750;
+  let QRS = [], QI = 0, QANI = [];
+  async function buildQR() {
+    const p = PF.get(); if (!p || typeof qrcode !== 'function') { $('#qrBox').innerHTML = '<p style="color:#000;margin:0">Loading…</p>'; return; }
+    const recent = $('input[name="qrWhat"]:checked').value === 'recent';
+    const code = await encode(p, recent ? PF.dayIso(PF.dayNum(TODAY) - 14) : '');
+    const n = Math.max(1, Math.ceil(code.length / QR_CHUNK)), x = [...crypto.getRandomValues(new Uint8Array(4))].map((b) => (b % 36).toString(36)).join('');
+    const size = Math.ceil(code.length / n);
+    QRS = [...Array(n).keys()].map((i) => `${SITE}/profiles/${p.id}#q=${x}.${i + 1}.${n}.${code.slice(i * size, (i + 1) * size)}`);
+    QI = 0; QANI = ICONS.slice().sort(() => Math.random() - 0.5);
+    $('#qrWhy').textContent = recent ? 'Use this when the other device already has your profile: it only sends the last two weeks, then merges.' : (n > 1 ? `Your whole history, split across ${n} codes. Scan them in any order.` : 'Your whole history in one code.');
+    drawQR();
+  }
+  function drawQR() {
+    const q = qrcode(0, 'M'); q.addData(QRS[QI], 'Byte'); q.make();
+    const ani = QANI[QI % QANI.length], label = aniName(ani);
+    $('#qrBox').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + `<span class="mid"><img src="${icon(ani, 40)}" alt=""></span>`;
+    $('#qrBox').setAttribute('aria-label', `QR code ${QI + 1} of ${QRS.length}, the ${label} one`);
+    $('#qrPos').textContent = QRS.length > 1 ? `Code ${QI + 1} of ${QRS.length} · ${label}` : '';
+    $('#qrPrev').hidden = $('#qrNext').hidden = QRS.length < 2;
+    $('#qrPrev').disabled = QI === 0; $('#qrNext').disabled = QI === QRS.length - 1;
+  }
+  $('#qrBtn').onclick = () => { $('#qrDlg').showModal(); buildQR(); };
+  $$('input[name="qrWhat"]').forEach((r) => r.addEventListener('change', buildQR));
+  $('#qrPrev').onclick = () => { if (QI > 0) { QI--; drawQR(); } };
+  $('#qrNext').onclick = () => { if (QI < QRS.length - 1) { QI++; drawQR(); } };
+  $('#qrClose').onclick = () => $('#qrDlg').close();
+  $('#qrDlg').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-consent-open]')) { e.preventDefault(); K.Consent.banner('/cookies/', true); } });
+
+  /* ---------- start ---------- */
+  (async () => {
+    const asked = new URLSearchParams(location.search).get('n') || (location.pathname.match(/^\/profiles\/([A-Za-z]+)\/?$/) || [])[1] || '';
+    if (await fromHash()) return;
+    ME = PF.get();
+    if (asked && (!ME || ME.id.toLowerCase() !== asked.toLowerCase())) {
+      // someone opened a profile address without the stats on the end
+      if (ME) showProfile(ME, false); else showMake();
+      setPath(ME ? ME.id : '');
+      banner(`<p><b>${ESC(spaced(asked.replace(/[^A-Za-z]/g, '').slice(0, 40)))}</b>'s stats live on their own device. Ask them for their profile link (it has a long code on the end) to see them.</p>`, true);
+      return;
+    }
+    showHome();
+  })();
+  addEventListener('pageshow', (e) => { if (e.persisted && !VIEWING) showHome(); });
+  K.Consent.banner('/cookies/');
+})();
+</script>
+</body>
+</html>

@@ -29,7 +29,7 @@
 <style>
   :root { --ice: #eef6d8; --lime: #c2ea6a; --gold: #f6d24a; --ink: #071410; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: #0e2018; color: var(--ice); font: 400 17px/1.5 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: #0e2018; color: var(--ice); font: 400 17px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
   button { font: inherit; color: inherit; }
   canvas.backdrop { position: fixed; inset: 0; z-index: 0; image-rendering: pixelated; }
   [hidden] { display: none !important; }
@@ -37,7 +37,7 @@
   .bar a { display: grid; place-items: center; height: 44px; padding: 0 12px; text-decoration: none; color: var(--ice); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; background: rgba(7,20,16,.72); box-shadow: inset 0 0 0 3px rgba(238,246,216,.35); }
   .bar a:hover, .bar a:focus-visible { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
   main { position: relative; z-index: 3; max-width: 720px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 60px) 12px 40px; }
-  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 8vw, 60px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071410, 0 0 26px rgba(194,234,106,.25); }
+  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 8vw, 60px)/1 'Lilita One', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #071410, 0 0 26px rgba(194,234,106,.25); }
   h1.logo span { color: var(--lime); }
   .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(238,246,216,.8); }
   .panel { margin-top: 18px; background: rgba(9,28,20,.93); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18), 0 6px 0 rgba(0,0,0,.25); padding: 16px; }
@@ -48,11 +48,11 @@
   .game { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; padding: 12px; margin-top: 10px; background: #12301f; box-shadow: inset 0 0 0 3px rgba(238,246,216,.14); text-decoration: none; color: inherit; }
   .game:hover, .game:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); background: #173b26; }
   .game img { grid-row: span 2; width: 48px; height: auto; image-rendering: pixelated; align-self: center; }
-  .game .nm { font: 400 18px/1.15 'Climate Crisis', 'Arial Black', sans-serif; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .game .nm { font: 400 18px/1.15 'Lilita One', 'Arial Black', sans-serif; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .game .nm small { font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .1em; text-transform: uppercase; color: rgba(238,246,216,.6); }
   .ticks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
   .ticks li { display: flex; align-items: center; gap: 6px; font-size: 15px; }
-  .ticks li i { flex: none; width: 18px; height: 18px; box-shadow: inset 0 0 0 2px rgba(238,246,216,.45); display: grid; place-items: center; font: 700 13px/1 Barlow, sans-serif; font-style: normal; }
+  .ticks li i { flex: none; width: 18px; height: 18px; box-shadow: inset 0 0 0 2px rgba(238,246,216,.45); display: grid; place-items: center; font: 700 13px/1 Atkinson Hyperlegible Next, sans-serif; font-style: normal; }
   .ticks li.done i { background: var(--lime); color: var(--ink); box-shadow: none; }
   .ticks li.part i { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
   .ticks li span { color: rgba(238,246,216,.85); } .ticks li.done span { color: var(--ice); } .ticks li em { font-style: normal; color: var(--gold); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .04em; }
@@ -66,16 +66,23 @@
   .card { margin-top: 14px; text-align: center; }
   .card img { width: min(100%, 420px); box-shadow: 0 0 0 3px #0c140e, 0 8px 0 rgba(0,0,0,.35); }
   .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
-  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
+  .me { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 14px; text-decoration: none; color: var(--ice); background: rgba(9,28,20,.93); box-shadow: inset 0 0 0 3px rgba(238,246,216,.18); }
+  .me:hover, .me:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); }
+  .me img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; flex: none; }
+  .me b { display: block; font: 400 16px/1.2 'Lilita One', 'Arial Black', sans-serif; overflow-wrap: anywhere; }
+  .me span { display: block; font-size: 14px; color: rgba(238,246,216,.8); }
+  .me em { margin-left: auto; font: 600 12px 'Pixelify Sans', monospace; font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); white-space: nowrap; }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 12px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); }
   .copy a { color: inherit; }
 </style>
 </head>
 <body>
 <canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
-<div class="bar"><a href="../" aria-label="Back to Harry's jungle">◂ Harry</a></div>
+<div class="bar" role="navigation" aria-label="Site"><a href="../" aria-label="Back to Harry's jungle">◂ Harry</a></div>
 <main>
   <h1 class="logo">Daily <span>Games</span></h1>
   <p class="sub" id="sub">New every day at midnight</p>
+  <a class="me" id="me" href="../profiles/"><img id="meImg" alt=""><div><b id="meName">Make a jungle profile</b><span id="meLine">Keep your streaks and best scores. No sign-up.</span></div><em>Profile ▸</em></a>
 
   <section class="panel" aria-label="Today's checklist">
     <div class="prog"><div class="track"><div class="fill" id="fill" style="width:0"></div></div><b id="progTxt">0 of 8 done</b></div>
@@ -96,7 +103,7 @@
     </div>
   </section>
 </main>
-<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></div>
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></footer>
 
 <script src="../jungle-kit.js"></script>
 <script src="../puzzle-core.js"></script>
@@ -158,7 +165,15 @@
       return `<a class="game" href="${href}"><img src="${K.animalIconURL(g.icon, 26)}" alt=""><span class="nm">${ESC(g.name)}<small>${g.id === 'trivia' ? '' : ESC(g.meta)}</small></span>
         <ul class="ticks">${g.items.map((i) => `<li class="${i.st}"><i>${i.st === 'done' ? '✓' : i.st === 'part' ? '…' : ''}</i><span>${ESC(i.label)}</span>${i.score ? `<em>${ESC(i.score)}</em>` : ''}</li>`).join('')}</ul></a>`;
     }).join('');
-    $('#keepNote').hidden = K.Consent.allowed();
+    const me = K.Profile.get();
+    $('#keepNote').hidden = K.Consent.allowed() || !!me;
+    $('#meImg').src = K.animalIconURL(me ? me.icon : 'frog', 36);
+    if (me) {
+      $('#meName').textContent = me.id.replace(/([a-z])([A-Z])/g, '$1 $2');
+      const own = new Set(); K.Profile.DAILY.forEach((g) => { const D = me.d[g] || {}; Object.keys(D).forEach((iso) => { const r = D[iso], rs = g === 'trivia' ? [r] : Object.values(r); if (rs.some((x) => !x.on || x.on === iso)) own.add(K.Profile.dayNum(iso)); }); });
+      let n = 0, d = K.Profile.dayNum(TODAY); if (!own.has(d)) d--; while (own.has(d)) { n++; d--; }
+      $('#meLine').textContent = n > 1 ? `🔥 ${n}-day streak · see your stats` : 'See your streaks, averages and best scores';
+    }
     const any = done > 0;
     $('#copyBtn').disabled = !any; $('#cardBtn').disabled = !any;
     $('#shareNote').textContent = any ? 'Copies the games you\'ve finished today in one tidy block.' : 'Finish a game today and your scores will be ready to copy here.';
@@ -188,7 +203,7 @@
   /* ---------- the 1:1 score card ---------- */
   const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   async function drawCard() {
-    try { await Promise.all(["400 60px 'Climate Crisis'", "600 30px 'Pixelify Sans'", "600 40px Barlow", "500 40px Barlow"].map((f) => document.fonts.load(f))); } catch (e) { /* system fonts */ }
+    try { await Promise.all(["400 60px 'Lilita One'", "600 30px 'Pixelify Sans'", "600 40px Atkinson Hyperlegible Next", "500 40px Atkinson Hyperlegible Next"].map((f) => document.fonts.load(f))); } catch (e) { /* system fonts */ }
     const S = 1080, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
     const c = cv.getContext('2d');
     // a little pixel jungle behind it, painted small and scaled up crisp
@@ -207,7 +222,7 @@
     c.fillStyle = 'rgba(7,20,16,.9)'; c.fillRect(bx, by, bw, bh);
     c.strokeStyle = 'rgba(238,246,216,.3)'; c.lineWidth = 6; c.strokeRect(bx + 3, by + 3, bw - 6, bh - 6);
     c.textBaseline = 'alphabetic'; c.textAlign = 'center';
-    c.fillStyle = '#eef6d8'; c.font = "400 72px 'Climate Crisis', 'Arial Black', sans-serif";
+    c.fillStyle = '#eef6d8'; c.font = "400 72px 'Lilita One', 'Arial Black', sans-serif";
     const t1 = 'DAILY ', t2 = 'GAMES', w1 = c.measureText(t1).width, w2 = c.measureText(t2).width, tx = S / 2 - (w1 + w2) / 2;
     c.textAlign = 'left'; c.fillText(t1, tx, by + 118); c.fillStyle = '#c2ea6a'; c.fillText(t2, tx + w1, by + 118);
     c.textAlign = 'center'; c.fillStyle = 'rgba(238,246,216,.8)'; c.font = "600 30px 'Pixelify Sans', monospace";
@@ -218,7 +233,7 @@
       const { g, items } = F[k], y = top + k * rowH, mid = y + rowH / 2;
       const img = await loadImg(K.animalIconURL(g.icon, 26));
       if (img) { const s = Math.min(rowH - 34, 96) / img.width; c.imageSmoothingEnabled = false; c.drawImage(img, bx + 50, mid - img.height * s / 2, img.width * s, img.height * s); }
-      c.textAlign = 'left'; c.fillStyle = '#eef6d8'; c.font = "400 36px 'Climate Crisis', 'Arial Black', sans-serif";
+      c.textAlign = 'left'; c.fillStyle = '#eef6d8'; c.font = "400 36px 'Lilita One', 'Arial Black', sans-serif";
       c.fillText(g.name, bx + 170, mid - 8);
       c.fillStyle = '#f6d24a'; c.font = "600 34px 'Pixelify Sans', monospace";
       const sc = g.id === 'trivia' ? `${g.meta} · ${items[0].score}` : items.map((i) => `${i.label} ${i.score}`).join('  ·  ');
@@ -233,7 +248,7 @@
     const sw = 760, sh = 84, sx = (S - sw) / 2, sy = by + bh - 104;
     c.fillStyle = '#071410'; c.fillRect(sx + 8, sy + 8, sw, sh);
     c.fillStyle = '#c2ea6a'; c.fillRect(sx, sy, sw, sh);
-    c.fillStyle = '#071410'; c.font = "600 42px Barlow, system-ui, sans-serif";
+    c.fillStyle = '#071410'; c.font = "600 42px Atkinson Hyperlegible Next, system-ui, sans-serif";
     c.fillText('Join me at ' + LINK, S / 2, sy + 56);
     return cv;
   }
@@ -262,7 +277,7 @@
   K.Consent.onChange(render);
   addEventListener('pageshow', render);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') render(); });
-  render();
+  render(); setTimeout(render, 200);   // again once a profile has picked up today's results
   K.Consent.banner('../cookies');
 })();
 </script>

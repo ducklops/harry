@@ -30,7 +30,7 @@
   :root { --ice: #f4efdc; --lime: #c2ea6a; --gold: #f6d24a; --red: #ff8a7a; --ink: #140c04; --grub: #f3e4c2; --grubD: #d6bf92; }
   * { box-sizing: border-box; }
   *, *::before, *::after { touch-action: manipulation; }
-  html, body { margin: 0; min-height: 100%; background: #1e1408; color: var(--ice); font: 400 17px/1.5 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: #1e1408; color: var(--ice); font: 400 17px/1.5 Atkinson Hyperlegible Next, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
   button { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
   canvas.backdrop { position: fixed; inset: 0; z-index: 0; image-rendering: pixelated; }
@@ -38,7 +38,7 @@
   .bar a, .bar button { pointer-events: auto; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; border: 0; cursor: pointer; text-decoration: none; color: var(--ice); font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .12em; text-transform: uppercase; background: rgba(20,12,4,.72); box-shadow: inset 0 0 0 3px rgba(244,239,220,.35); }
   .bar a:hover, .bar a:focus-visible, .bar button:hover { box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); outline: none; }
   main { position: relative; z-index: 3; max-width: 980px; margin: 0 auto; padding: calc(max(10px, env(safe-area-inset-top)) + 58px) 10px 40px; }
-  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 7.5vw, 58px)/1 'Climate Crisis', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #140c04, 0 0 26px rgba(246,210,74,.25); }
+  h1.logo { margin: 0; text-align: center; font: 400 clamp(32px, 7.5vw, 58px)/1 'Lilita One', 'Arial Black', sans-serif; text-shadow: 0 .06em 0 #140c04, 0 0 26px rgba(246,210,74,.25); }
   h1.logo span { color: var(--gold); }
   .sub { margin: 8px 0 0; text-align: center; font: 600 13px 'Pixelify Sans', monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(244,239,220,.8); }
   .panel { margin-top: 16px; background: rgba(26,18,8,.93); box-shadow: inset 0 0 0 3px rgba(244,239,220,.18), 0 6px 0 rgba(0,0,0,.25); padding: 14px; }
@@ -48,14 +48,14 @@
   /* the pile of grubs */
   .pile { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; min-height: 48px; padding: 10px; background: rgba(0,0,0,.2); box-shadow: inset 0 0 0 2px rgba(244,239,220,.1); }
   .pile.empty::after { content: 'All sorted. Check when you\'re happy, or tap any grub to move it.'; font-size: 15px; color: rgba(244,239,220,.7); }
-  .g { position: relative; padding: 7px 14px 7px 18px; border: 0; cursor: pointer; border-radius: 999px; font: 600 15px/1.2 Barlow, system-ui, sans-serif; color: #3a2a14;
+  .g { position: relative; padding: 7px 14px 7px 18px; border: 0; cursor: pointer; border-radius: 999px; font: 600 15px/1.2 Atkinson Hyperlegible Next, system-ui, sans-serif; color: #3a2a14;
     background: repeating-linear-gradient(90deg, var(--grub) 0 12px, var(--grubD) 12px 14px); box-shadow: 0 3px 0 #8a6a3a; transition: transform .1s steps(2); }
   .g::before { content: ''; position: absolute; left: 6px; top: 50%; width: 5px; height: 5px; margin-top: -4px; background: #3a2a14; border-radius: 50%; }
   .g:hover { transform: translateY(-2px); }
   .g.sel { background: repeating-linear-gradient(90deg, var(--gold) 0 12px, #e0b83a 12px 14px); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--gold); transform: translateY(-3px) rotate(-2deg); }
   .g.ok { background: repeating-linear-gradient(90deg, #b8e890 0 12px, #98d070 12px 14px); box-shadow: 0 3px 0 #4a8a2a; }
   .g.no { background: repeating-linear-gradient(90deg, #ffb0a4 0 12px, #f09084 12px 14px); box-shadow: 0 3px 0 #a04a3a; }
-  .g small { display: block; font: 600 11px 'Pixelify Sans', monospace; letter-spacing: .06em; color: #5a1a10; }
+  .g small { display: block; font: 600 12px 'Pixelify Sans', monospace; letter-spacing: .06em; color: #5a1a10; }
   .done .g { cursor: default; } .done .g:hover { transform: none; }
   /* baskets */
   .bins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
@@ -63,9 +63,9 @@
   .bin { display: flex; flex-direction: column; min-height: 150px; padding: 0 0 10px; border: 0; user-select: none; cursor: pointer; text-align: left; color: inherit; background: #2c5a2a; box-shadow: inset 0 0 0 3px #1a3a1a, 0 5px 0 rgba(0,0,0,.35);
     background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.08) 0 6px, transparent 6px 12px); }
   .bin:hover, .bin:focus-visible, .bin.ready { outline: none; box-shadow: inset 0 0 0 3px var(--gold), 0 5px 0 rgba(0,0,0,.35); }
-  .bin .bh { display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: rgba(0,0,0,.3); font: 400 15px/1.15 'Climate Crisis', 'Arial Black', sans-serif; }
+  .bin .bh { display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: rgba(0,0,0,.3); font: 400 15px/1.15 'Lilita One', 'Arial Black', sans-serif; }
   .bin .bh i { font-style: normal; font-size: 22px; }
-  .bin .bh kbd { margin-left: auto; font: 600 11px 'Pixelify Sans', monospace; opacity: .6; }
+  .bin .bh kbd { margin-left: auto; font: 600 12px 'Pixelify Sans', monospace; opacity: .6; }
   .bin .in { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; align-content: flex-start; }
   .bin .in .g { font-size: 14px; padding: 5px 10px 5px 16px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 14px; }
@@ -73,21 +73,22 @@
   .btn:hover, .btn:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--lime); color: var(--lime); }
   .btn.go { background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 3px 3px 0 var(--ink); }
   .btn:disabled { opacity: .45; cursor: default; }
-  .result h3 { margin: 0; text-align: center; font: 400 clamp(22px, 5vw, 30px)/1.1 'Climate Crisis', 'Arial Black', sans-serif; color: var(--gold); }
+  .result h3 { margin: 0; text-align: center; font: 400 clamp(22px, 5vw, 30px)/1.1 'Lilita One', 'Arial Black', sans-serif; color: var(--gold); }
   .result p { text-align: center; margin: 6px 0 0; }
   .why { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
   .why li { padding: 8px 10px; background: rgba(0,0,0,.22); font-size: 15px; }
   .why li b { color: var(--gold); } .why li.no b { color: var(--red); }
   .note { font-size: 14px; color: rgba(244,239,220,.72); text-align: center; } .note a { color: var(--lime); }
-  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 11px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(244,239,220,.75); }
+  .copy { position: relative; z-index: 3; text-align: center; padding: 0 16px 24px; font: 12px 'Pixelify Sans', monospace; letter-spacing: .18em; text-transform: uppercase; color: rgba(244,239,220,.75); }
   .copy a { color: inherit; }
   .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 14px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--gold); font: 600 14px 'Pixelify Sans', monospace; letter-spacing: .06em; }
   @media (prefers-reduced-motion: reduce) { .g { transition: none; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
 <canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
-<div class="bar"><a href="../arcade/" aria-label="Back to the Jungle Arcade">◂ Arcade</a><a href="../" aria-label="Harry's jungle">Harry</a></div>
+<div class="bar" role="navigation" aria-label="Site"><a href="../arcade/" aria-label="Back to the Jungle Arcade">◂ Arcade</a><a href="../" aria-label="Harry's jungle">Harry</a></div>
 <main>
   <h1 class="logo">Grub <span>Sort</span></h1>
   <p class="sub" id="sub">Thirty jungle grubs · four baskets</p>
@@ -108,7 +109,7 @@
     <p class="note" id="keepNote" hidden>Your best is kept for this visit only. <a href="../cookies" data-consent-open>Allow storage</a> to keep it.</p>
   </section>
 </main>
-<div class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></div>
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></footer>
 
 <script src="../jungle-kit.js"></script>
 <script>
@@ -213,7 +214,7 @@
     const chip = (x) => `<button class="g${SEL === x.i ? ' sel' : ''}${R.checked ? (x.at === x.cat ? ' ok' : ' no') : ''}" data-i="${x.i}">${ESC(x.w)}${R.checked && x.at !== x.cat ? `<small>→ ${ESC(R.cats.find((c) => c.id === x.cat).n)}</small>` : ''}</button>`;
     $('#pile').innerHTML = R.words.filter((x) => !x.at).map(chip).join('');
     $('#pile').classList.toggle('empty', !left);
-    $('#bins').innerHTML = R.cats.map((c, k) => `<div class="bin${SEL != null ? ' ready' : ''}" data-c="${c.id}" role="button" tabindex="0" aria-label="Basket: ${ESC(c.n)}"><span class="bh"><i>${c.e}</i>${ESC(c.n)}<kbd>${k + 1}</kbd></span><span class="in">${R.words.filter((x) => x.at === c.id).map(chip).join('')}</span></div>`).join('');
+    $('#bins').innerHTML = R.cats.map((c, k) => `<div class="bin${SEL != null ? ' ready' : ''}" data-c="${c.id}" role="button" tabindex="0"><span class="bh"><i aria-hidden="true">${c.e}</i><span class="sr">Basket: </span>${ESC(c.n)}<kbd>${k + 1}</kbd></span><span class="in">${R.words.filter((x) => x.at === c.id).map(chip).join('')}</span></div>`).join('');
     $('#checkBtn').disabled = R.checked || left > 0;
     $('#checkBtn').textContent = left ? `Sort ${left} more` : 'Check my baskets';
   }
