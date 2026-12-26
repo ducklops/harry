@@ -73,6 +73,8 @@
   .sign-dock { position: fixed; inset: 0; z-index: 5; pointer-events: none; transition: opacity .6s steps(4); }
   .loading .sign-dock { opacity: 0; }
   body.reading .sign-dock { visibility: hidden; }
+  /* ?scene=1: just the jungle, as the background of the Focus page */
+  body.scene-only :is(#L-content, .sign-dock, .soc-dock, .hud, .copy, .jpin) { display: none !important; }
   .jpin { position: absolute; width: 1px; height: 1px; pointer-events: none; }
   .jsign { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; text-decoration: none; will-change: transform; }
   .jsign .plank { pointer-events: auto; }
@@ -286,6 +288,8 @@
   const K = JungleKit, M = K.Motion, T = K.TONES;
   // phones and older laptops: fewer drifting extras so the jungle stays smooth
   const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  const SCENE = new URLSearchParams(location.search).has('scene');   // the Focus page uses the jungle on its own as a background
+  if (SCENE) document.body.classList.add('scene-only');
   K.noDoubleTapZoom();
   const homeTitle = () => (SITE.title || 'Harry') + ' · A pixel-art jungle with free daily games';
   const $ = (s) => document.querySelector(s);
@@ -624,7 +628,7 @@
   function sizePixelImgs(root) {
     root.querySelectorAll('img.px').forEach((img) => { const set = () => { const box = img.closest('.frame, .soc'), fit = box ? box.clientHeight * 0.78 / img.naturalHeight : PX; img.style.width = img.naturalWidth * Math.min(PX, Math.max(1, fit)) + 'px'; }; if (img.complete && img.naturalWidth) set(); else img.addEventListener('load', set, { once: true }); });
   }
-  const placeOf = (p) => p.place || (['trolley', 'daily', 'arcade', 'shush'].includes(p.url) ? 'jungle' : 'menu');
+  const placeOf = (p) => p.place || (['trolley', 'daily', 'arcade', 'focus', 'shush'].includes(p.url) ? 'jungle' : 'menu');
   /** pages set to "In the jungle" hang as wooden signs from these branch spots (viewport %) */
   function jungleSigns(L, by) {
     // on phones the two high branches carry the doubled-up signs, where there's open sky above the title
@@ -917,7 +921,7 @@
   }
   $('#soundBtn').addEventListener('click', () => setSound(!soundOn));
   // remembered preference: browsers block autoplay, so resume on the visitor's first tap/click/key
-  const wantSound = K.store.get(SND_KEY) === '1';
+  const wantSound = !SCENE && K.store.get(SND_KEY) === '1';
   if (wantSound) {
     const evs = ['pointerdown', 'keydown', 'touchstart'];
     const kick = (e) => { evs.forEach((ev) => removeEventListener(ev, kick, true)); if (e.target.closest && e.target.closest('#soundBtn')) return; if (!soundOn) setSound(true); };
@@ -1095,7 +1099,7 @@
      ===================================================================== */
   const ROOT = new URL('./', location.href);
   const DRAFT = /[?&]draft\b/.test(location.search);   // console preview: unpublished pages come from this device
-  const APP_PAGES = ['flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub'];   // full pages of their own (games etc.) — not shown in the reading view
+  const APP_PAGES = ['flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'focus', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub'];   // full pages of their own (games etc.) — not shown in the reading view
   let reading = false, readSeq = 0;
   /** {key, fetch, pretty} for an internal page link, otherwise null */
   function pageInfo(u) {
@@ -1225,7 +1229,7 @@
     SITE = Object.assign({}, K.DEFAULT_SITE, site || {});
     const go = () => {
       ENV.phase = computePhase(); K.setGrade(gradeFor());
-      measure(); renderContent(); document.body.classList.remove('loading'); updateHUD(); routeOnLoad(); K.Consent.banner(ROOT.href + 'cookies');
+      measure(); renderContent(); document.body.classList.remove('loading'); updateHUD(); if (!SCENE) { routeOnLoad(); K.Consent.banner(ROOT.href + 'cookies'); }
       setTimeout(() => { build(); M.start(); requestAnimationFrame(frame); fetchWeather(); }, 30);   // paint the jungle behind the menu
     };
     (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]) : Promise.resolve()).then(go);

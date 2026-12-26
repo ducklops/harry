@@ -147,7 +147,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <canvas class="backdrop" id="bg" aria-hidden="true"></canvas>
-<nav class="bar" aria-label="Site"><a href="/">◂ Harry</a><a href="/daily/">Daily Games</a></nav>
+<nav class="bar" aria-label="Site"><a href="/">◂ Harry</a><span style="display:flex;gap:8px"><a href="/focus/">Focus</a><a href="/daily/">Daily Games</a></span></nav>
 <main id="main">
   <noscript><p class="panel">Profiles need JavaScript turned on.</p></noscript>
 
@@ -157,7 +157,7 @@
     <p class="sub">No sign-up · no password · no email</p>
     <section class="panel" aria-labelledby="mkH">
       <h2 id="mkH">Pick a jungle name</h2>
-      <p class="lead">A profile keeps your Daily Games history: streaks, average scores, best times and favourite games.</p>
+      <p class="lead">A profile keeps your Daily Games history (streaks, average scores, best times, favourite games) and your study time from Focus.</p>
       <div class="namecard" aria-live="polite"><img id="mkImg" alt=""><div class="nm" id="mkName"></div></div>
       <div class="row"><button class="btn" id="reroll" type="button">🎲 Another name</button></div>
       <fieldset>
@@ -192,6 +192,11 @@
       <h2 id="calH">Last 18 weeks</h2>
       <div class="cal" id="cal" role="img"></div>
       <div class="key" aria-hidden="true">Fewer <i class="l0" style="background:#0b1a12"></i><i style="background:#3f6b2a"></i><i style="background:#6f9e36"></i><i style="background:#9ccb4c"></i><i style="background:var(--lime)"></i> More daily games</div>
+    </section>
+
+    <section class="panel" aria-labelledby="stH">
+      <h2 id="stH">Study time</h2>
+      <div id="study"></div>
     </section>
 
     <section class="panel" aria-labelledby="favH">
@@ -322,11 +327,16 @@
       o.t[g + (m ? '.' + m : '')] = tr;
     });
     Object.keys(p.seen).forEach((g) => { let prev = 0; const s = p.seen[g].filter((n) => n >= s0).map((n) => { const d = n - prev; prev = n; return d; }); if (s.length) o.s[g] = s; });
+    // study time: one column set per device
+    Object.keys(p.study).sort().filter((iso) => PF.dayNum(iso) >= s0).forEach((iso) => Object.keys(p.study[iso]).forEach((dev) => {
+      const F = (o.f = o.f || {}), c = F[dev] = F[dev] || { d: [], p: [], t: [], w: [], n: [], r: [] }, n = PF.dayNum(iso);
+      c.d.push(n - c.d.reduce((a, b) => a + b, 0)); ['p', 't', 'w', 'n', 'r'].forEach((k) => c[k].push(p.study[iso][dev][k]));
+    }));
     return o;
   }
   function unpack(o) {
     if (!o || o.v !== 1 || typeof o.i !== 'string') throw new Error('not a profile');
-    const p = { id: o.i, icon: o.c, iconAt: o.ct, made: o.m, d: {}, seen: {}, best: o.b || {} };
+    const p = { id: o.i, icon: o.c, iconAt: o.ct, made: o.m, d: {}, seen: {}, best: o.b || {}, study: {} };
     Object.keys(o.t || {}).forEach((key) => {
       const [g, m] = key.split('.'), tr = o.t[key], D = (p.d[g] = p.d[g] || {}); let n = 0;
       (tr.d || []).forEach((dd, k) => {
@@ -336,6 +346,7 @@
       });
     });
     Object.keys(o.s || {}).forEach((g) => { let n = 0; p.seen[g] = o.s[g].map((d) => (n += d)); });
+    Object.keys(o.f || {}).forEach((dev) => { const c = o.f[dev]; let n = 0; (c.d || []).forEach((dd, k) => { n += dd; const iso = PF.dayIso(n); (p.study[iso] = p.study[iso] || {})[dev] = { p: c.p[k], t: c.t[k], w: c.w[k], n: c.n[k], r: c.r[k] }; }); });
     return PF.clean(p);
   }
   const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -458,6 +469,8 @@
     $('#cal').innerHTML = cells;
     $('#cal').setAttribute('aria-label', `Calendar of the last 18 weeks: daily games played on ${active} day${active === 1 ? '' : 's'}.`);
 
+    drawStudy(p, viewing);
+
     const F = S.fav.slice(0, 6), top = F.length ? F[0].n : 1;
     $('#fav').innerHTML = F.length ? F.map((x) => `<li><img src="${icon(PF.ICON[x.g], 30)}" alt=""><span>${ESC(PF.GAMES[x.g])}</span><span class="b" aria-hidden="true"><i style="width:calc(${(x.n / top) * 100}% - 4px)"></i></span><em>${x.n} day${x.n === 1 ? '' : 's'}</em></li>`).join('')
       : '<li class="empty">No games yet. Your most-played games will show here.</li>';
@@ -473,6 +486,21 @@
     $('#shelf').innerHTML = B.map((g) => `<a href="${PATHS[g]}"><img src="${icon(PF.ICON[g], 30)}" alt=""><div><b>${fmt(p.best[g])}</b><span>${ESC(PF.GAMES[g])}</span></div></a>`).join('');
 
     if (!viewing) iconPicker($('#chIcons'), p.icon, (k) => { const q = PF.get() || p; q.icon = k; q.iconAt = Date.now(); PF.save(q); ME = q; $('#vImg').src = icon(k, 64); toast('Icon changed'); }, 'chIcon');
+  }
+
+  /* ---------- study time, from the Focus page ---------- */
+  const hm = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 + ' min' : ''}`; };
+  function drawStudy(p, viewing) {
+    const D = PF.studyDays(p), isos = Object.keys(D), box = $('#study');
+    if (!isos.length) { box.innerHTML = viewing ? '<p class="empty">No study time yet.</p>' : '<p class="empty">No study time yet. <a href="/focus/" style="color:var(--lime)">Start a pomodoro on Focus</a> and it\'ll add up here.</p>'; return; }
+    const t = PF.dayNum(TODAY), dow = (new Date(TODAY + 'T12:00:00Z').getUTCDay() + 6) % 7, nums = {}; isos.forEach((iso) => { nums[PF.dayNum(iso)] = D[iso]; });
+    const sum = (k, from = -1) => isos.reduce((a, iso) => a + (PF.dayNum(iso) >= from ? D[iso][k] : 0), 0), R = runs(new Set(isos.filter((iso) => D[iso].s >= 60).map(PF.dayNum))), best = isos.reduce((a, b) => (D[b].s > D[a].s ? b : a));
+    let cells = ''; for (let d = t - dow - 17 * 7, k = 0; k < 18 * 7; k++, d++) { const m = nums[d] ? nums[d].s / 60 : 0, l = !m ? 0 : m < 25 ? 1 : m < 60 ? 2 : m < 120 ? 3 : 4; cells += `<i class="${d > t ? 'future' : 'l' + l}${d === t ? ' today' : ''}" title="${d <= t ? `${pretty(PF.dayIso(d))}: ${m ? hm(m * 60) : 'nothing'} studied` : ''}"></i>`; }
+    box.innerHTML = `<div class="tiles">${[[hm(sum('s')), 'All time'], [hm(sum('s', t - dow)), 'This week'], [R.current, `Study streak${R.current ? ' 🔥' : ''}`], [R.longest, 'Longest streak']].map(([n, l]) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="cal" style="margin-top:14px" role="img" aria-label="Study time over the last 18 weeks">${cells}</div>
+      <div class="key" aria-hidden="true">Less <i style="background:#0b1a12"></i><i style="background:#3f6b2a"></i><i style="background:#6f9e36"></i><i style="background:#9ccb4c"></i><i style="background:var(--lime)"></i> 2 hours or more</div>
+      <dl class="st" style="margin-top:14px">${[['Today', hm(nums[t] ? nums[t].s : 0)], ['Pomodoros', hm(sum('p'))], ['Timers', hm(sum('t'))], ['Stopwatch', hm(sum('w'))], ['Sessions finished', fmt(sum('n'))], ['Average on study days', hm(sum('s') / isos.length)], ['Best day', `${hm(D[best].s)}, ${pretty(best)}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      ${viewing ? '' : '<div class="row"><a class="btn go" href="/focus/">Study now</a></div>'}`;
   }
 
   function gameCard(g, G) {

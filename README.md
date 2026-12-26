@@ -13,6 +13,7 @@ A layered, pixel-art 3D jungle home page for GitHub Pages, with a console for ed
 | `arcade/` | The Jungle Arcade, at harryh.xyz/arcade: six CRT cabinets standing in the jungle (Jungle Flappy, Vine Swing, Canopy Stack, Tongue Snap, Grub Sort and Snakes and 'Adders), each playing a tiny preview of its game. It hangs as one **Arcade** sign in the jungle |
 | `swing/`, `stack/`, `snap/` | The arcade's three endless games: Vine Swing, Canopy Stack and Tongue Snap |
 | `arcade-kit.js`, `arcade-kit.css` | The shared frame for the three arcade games: menu, missions, ranks, shop, result screen, sounds and share card |
+| `focus/` | Focus, the study page, at harryh.xyz/focus: pomodoro, race and hunt timers, stopwatch, branch clock, Shush Snake in a tab, and Focus together (see below). `looks.js` is the timer scenes, `backdrops.js` the backgrounds, `sound.js` the soundscape and alarms, `app.js` the page itself |
 | `shush/` | Shush Snake, the jungle noise meter, at harryh.xyz/shush. Too loud and a snake eats the animals one by one; quiet for long enough and they come back. The microphone level is worked out on the device and never sent or stored (see below) |
 | `sloth/` | Sloth Scramble, the daily crosswords (a 5×5 mini and a 13×13 large), at harryh.xyz/sloth. `sloth/data/` holds the built days (encoded) |
 | `vocab/` | Vocab Vine, three daily word games (the Climb, Leaf Ladder, Rare Roots), at harryh.xyz/vocab. `vocab/data/` holds the built days (encoded) and the ladder word list |
@@ -39,7 +40,7 @@ A layered, pixel-art 3D jungle home page for GitHub Pages, with a console for ed
 | `icons/` | Icons you upload through the console end up here |
 | `robots.txt` | Tells search engines what to read: everything except the console and the old `pages` folder, and where the sitemap is |
 | `sitemap.xml` | The list of pages for search engines: home, the games and the arcade. Add a line if you make a new game |
-| `share/` | The 1200×630 preview pictures shown when a game is shared or turns up in search (`home.jpg`, `trivia.jpg`, `sloth.jpg`, `vocab.jpg`, `adders.jpg`, `flappy.jpg`, `trolley.jpg`, `arcade.jpg`, `swing.jpg`, `stack.jpg`, `snap.jpg`) |
+| `share/` | The 1200×630 preview pictures shown when a game is shared or turns up in search (`home.jpg`, `trivia.jpg`, `sloth.jpg`, `vocab.jpg`, `adders.jpg`, `flappy.jpg`, `trolley.jpg`, `arcade.jpg`, `focus.jpg`, `swing.jpg`, `stack.jpg`, `snap.jpg`) |
 
 ## The Jungle Arcade
 
@@ -63,13 +64,27 @@ To tweak a game, the characters, prices, upgrade costs and mission targets are n
 
 ## Shush Snake (noise meter)
 
-harryh.xyz/shush is a classroom-style noise meter. It hangs as a **Shush Snake** sign in the jungle.
+harryh.xyz/shush is a classroom-style noise meter. It's a tab inside **Focus** (which hangs in the jungle in its place) and also has its own page. Inside Focus it runs in a frame at `shush/?embed=1`, so its privacy lock still applies.
 
 - **How it plays.** Up to 12 animals stand in a clearing (some hang from the branch). When the noise stays above the **Too loud** line, eyes appear in the bushes, the animals start shaking, and then an emerald tree boa slithers in, rears up and eats one (CHOMP, bits everywhere, a bulge travelling down its body). It keeps coming while it's loud. When it's been quiet for the set time, the last animal eaten comes back: either the snake coughs it up covered in slime (HURK!) or it sneaks back in by itself.
 - **Settings** (in the page, not saved): the Too loud line (or drag it on the meter, or **Set it from the room** to measure 5 seconds and put the line 10 dB above), how long the noise must last before the snake strikes, how long the quiet must last to win one back (10 s to 5 min), and how many animals (4 to 12). **Bring everyone back** resets. **Full screen** for a projector. **Try it without a mic** is a demo where holding a button or Space counts as loud.
 - **Privacy.** The mic starts only when **Allow microphone** is pressed, and there's a picker for which mic to use. The page only measures loudness (one number, about 60 times a second) and discards the audio straight away; nothing is recorded. Echo cancelling, noise suppression and auto gain are switched off so the level is honest. The page has a Content Security Policy with `connect-src 'none'`, so it can't send data anywhere even by mistake, and it stores nothing (no cookies or local storage). The mic switches off when you press **Mic on**, switch tabs or leave. Browsers decide whether they remember the permission: choosing **Allow this time** / **Allow once** makes them ask on every visit, and the page shows a note if the browser is set to always allow.
 - **dB readings are approximate.** Browsers can't give a calibrated sound level, so the number is a rough guide; set the line by ear or with **Set it from the room**.
 - The animals, sizes and order are in `ROSTER` near the top of the script in `shush/index.html`; the snake's speed and timing are in `updateSnake()`.
+
+## Focus (study timers)
+
+harryh.xyz/focus hangs as a **Focus** sign in the jungle. No sign-up and no server.
+
+- **Pomodoro.** Four ready-made ones (Classic, Quick hop, Slow and steady, On the hunt) or **Make your own**: name, icon, lengths, rounds and looks, plus the background and sounds you have on. **Save and download** gives a small `.json` file; **Import a file** (or dropping it on the page) brings it back on any device. Clicking a saved pomodoro that's already selected edits it.
+- **Looks.** Branch clock, sloth race, frog race, bird race, jaguar stalk, snake creep, rain pool and big numbers, for focus, breaks and timers. Races take 2 to 6 racers with your own names and a random winner. Hunts end with a **Chomp** or a **Gentle** escape.
+- **Timer, stopwatch, clock.** Any length up to 99 hours, saved timers, laps, 12 or 24-hour.
+- **Background and sounds.** The live home jungle (the home page at `/?scene=1`), the canopy, the forest floor or a plain colour, with time of day and weather. The soundscape matches the background, or set each part by hand.
+- **Study time.** Each tool has a **Count as study time** switch (on for pomodoros, off for the others), and every session can be added or taken out at the end. The totals, streak and calendar show on the jungle profile and travel with it between devices. Each device keeps its own daily count, so merging never counts anything twice.
+- **Focus together.** Pick a start time and share the link. It carries the start time in GMT, the lengths and the look, and every device works out where the group is, so late joiners land in the right place. Pausing warns that you'll lose sync; **Rejoin the group** catches you up. If a device's clock is more than 2.5 seconds out, the page corrects for it using the website's own time.
+- **Full screen** (F) fills the display with the scene, for a projector. Space starts and pauses.
+
+To change the ready-made pomodoros, edit `BUILT` near the top of `focus/app.js`. The animals and their names are near the top of `focus/looks.js`.
 
 ## Tree-Frog Trivia
 
@@ -197,7 +212,7 @@ To get a key: GitHub → **Settings → Developer settings → Personal access t
 - **Sound.** Switch it on with the music-note button. If a visitor has accepted cookies, the site remembers it, and sound resumes on their next click.
 - **Cookies.** Visitors choose **Accept** or **Essential only**. Nothing optional is stored on their device unless they accept. Add a contact email to `cookies/index.html` if you'd like one on the policy.
 - **Editing a page.** In the console, press **✎ Edit page** next to any page. Type straight onto the page, add headings, text, pictures, galleries, quotes, buttons, embeds (YouTube, Vimeo, Spotify, SoundCloud, TikTok, Google Maps) and dividers from the **Add** bar, drag blocks by ⠿ to move them, and drop pictures from your computer anywhere on the page. Big photos are shrunk automatically and saved in `media/`. Only the inside of the page's content box changes; anything the editor doesn't recognise is kept as an HTML block, exactly as written.
-- **Where links show.** In the console, each page can show in the main menu or hang as a wooden sign on a branch in the jungle (up to 5). Trolley Trials, Tree-Frog Trivia, the Arcade and Shush Snake hang in the jungle by default; Jungle Flappy lives in the Arcade.
+- **Where links show.** In the console, each page can show in the main menu or hang as a wooden sign on a branch in the jungle (up to 5). Trolley Trials, Tree-Frog Trivia, the Arcade and Focus hang in the jungle by default; Jungle Flappy lives in the Arcade.
 - **Jungle Flappy.** High scores stay on the visitor's device. **Share** sends "My Jungle Flappy high score is…" with a link to harryh.xyz/flappy, and **Save image** downloads a score card.
 - **Trolley Trials.** A new store every day (London time): the aisles, items, prices, budget and hazards come from the date, so everyone gets the same one. **Copy receipt** shares a text receipt; **Challenge a friend** shares a link with your route packed inside it, and their game races your ghost trolley on that day's store. Preview another day with `?day=2026-12-25`.
 - **Latest Letterboxd review.** Every three hours a GitHub Action (`.github/workflows/letterboxd.yml`) reads letterboxd.com/harryhayw/rss, saves the newest review to `letterboxd.json` and copies its poster into `letterboxd/`, so visitors never load anything from Letterboxd. It shows on the Gallery page as a card with the poster, stars and the start of the review (**Read the rest** opens the whole thing; reviews marked as spoilers stay hidden until tapped). To show it on another page, add an **HTML** block in the page editor containing `<div data-letterboxd></div>`. To refresh it straight away: repository → **Actions → Latest Letterboxd review → Run workflow**.

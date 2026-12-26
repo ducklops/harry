@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../status.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus · Jungle pomodoro, timers and stopwatch</title>
+<meta name="description" content="A free jungle pomodoro timer you can make your own: sloth, frog and bird races, a creeping jaguar, a stopwatch, a branch clock, a classroom noise meter, and study sessions to share with friends. No sign-up.">
+<meta name="keywords" content="pomodoro timer, study timer, classroom timer, online stopwatch, race timer, study with friends, focus timer, free">
+<link rel="canonical" href="https://harryh.xyz/focus/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harry">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://harryh.xyz/focus/">
+<meta property="og:title" content="Focus: a jungle study timer">
+<meta property="og:description" content="Pomodoros, animal race timers, a stopwatch and a branch clock. Study alone or in sync with friends.">
+<meta property="og:image" content="https://harryh.xyz/share/focus.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel-art branch clock in the jungle canopy with the word Focus">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Focus: a jungle study timer">
+<meta name="twitter:description" content="Pomodoros, animal race timers, a stopwatch and a branch clock. Study alone or in sync with friends.">
+<meta name="twitter:image" content="https://harryh.xyz/share/focus.jpg">
+<meta name="theme-color" content="#0f1f2e">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Focus","url":"https://harryh.xyz/focus/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"description":"A jungle pomodoro timer, countdown timers, stopwatch, clock and classroom noise meter."}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="focus.css">
+</head>
+<body data-tab="pomo">
+<a class="skip" href="#main">Skip to the timer</a>
+<div id="bg" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="key" href="../" aria-label="Back to Harry's jungle">◂ Harry</a>
+  <div class="tabs" role="tablist" aria-label="Focus tools">
+    <button role="tab" id="t-pomo" data-tab="pomo" aria-controls="main">Pomodoro</button>
+    <button role="tab" id="t-timer" data-tab="timer" aria-controls="main">Timer</button>
+    <button role="tab" id="t-sw" data-tab="sw" aria-controls="main">Stopwatch</button>
+    <button role="tab" id="t-clock" data-tab="clock" aria-controls="main">Clock</button>
+    <button role="tab" id="t-shush" data-tab="shush" aria-controls="main">Shush Snake</button>
+  </div>
+  <div class="tools">
+    <button class="key" id="sceneBtn" title="Background"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16 8.5v.1"/></svg><span>Scene</span></button>
+    <button class="key" id="soundBtn" title="Sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M4 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M15 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg><span>Sound</span></button>
+    <button class="key" id="setBtn" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10M17 7h4M13 4v6M3 17h4M11 17h10M7 14v6"/></svg><span>Settings</span></button>
+    <button class="key" id="fullBtn" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full screen</span></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <h1 class="sr">Focus: jungle pomodoro, timers and stopwatch</h1>
+  <noscript><p class="card">Focus needs JavaScript switched on.</p></noscript>
+  <button id="elsewhere" class="elsewhere" hidden></button>
+
+  <div id="tool">
+    <div class="chips" id="chips"></div>
+    <div id="groupBar" class="groupbar" hidden></div>
+    <section class="frame" id="frame" aria-label="Timer">
+      <div class="stage" id="stage"></div>
+      <div class="face" id="face">
+        <div class="phase" id="phase"></div>
+        <div class="digits" id="digits" role="timer" aria-live="off"></div>
+        <div class="under" id="under"></div>
+      </div>
+      <button class="look" id="lookBtn">Change look</button>
+    </section>
+    <div class="controls" id="controls"></div>
+    <p class="hint" id="hint"></p>
+    <div class="below" id="below"></div>
+  </div>
+
+  <section id="shushPane" class="shush" aria-label="Shush Snake" hidden>
+    <div class="strip" id="strip"></div>
+    <div class="shushframe" id="shushframe"></div>
+    <p class="note">The microphone level is worked out on this device and never recorded or sent. The jungle sounds pause here so the snake only hears your room, and the mic turns off when you leave this tab. <a href="../shush/">Open Shush Snake on its own page</a></p>
+  </section>
+</main>
+<footer class="copy">Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies" data-consent-open>Cookies</a></footer>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<dialog id="dlg" aria-labelledby="dlgH"><form method="dialog" class="dlgtop"><h2 id="dlgH"></h2><button class="x" value="close" aria-label="Close">✕</button></form><div id="dlgB"></div></dialog>
+<input type="file" id="file" accept=".json,application/json" multiple hidden>
+
+<script src="../jungle-kit.js"></script>
+<script src="looks.js"></script>
+<script src="backdrops.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

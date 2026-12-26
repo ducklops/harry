@@ -115,6 +115,9 @@
   .copy { position: fixed; z-index: 3; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); white-space: nowrap; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(238,246,216,.75); text-shadow: 0 1px 0 var(--ink); }
   .copy a { color: inherit; }
   @media (max-width: 560px) { .demo-hold { bottom: auto; top: max(128px, calc(env(safe-area-inset-top) + 124px)); } .bar a { white-space: nowrap; } .meter { width: 70px; } .read { font-size: 22px; } .tube { width: 30px; height: 34vh; } .mini { width: 70px; } .safe b { font-size: 20px; } }
+  /* shown inside the Focus page: it has its own way back, full screen and footer */
+  body.embed :is(.bar > a, #fsBtn, .copy) { display: none; }
+  body.embed .bar { justify-content: flex-end; }
   @media (prefers-reduced-motion: reduce) { .pop, .card, .status.doom, .bar .live::before { animation: none; } .pop { opacity: 1; } }
 </style>
 </head>
@@ -220,6 +223,7 @@
   'use strict';
   const K = JungleKit, T = K.TONES, $ = (s) => document.querySelector(s);
   K.noDoubleTapZoom();
+  if (window !== window.top && /[?&]embed\b/.test(location.search)) document.body.classList.add('embed');
   document.querySelectorAll('.yr').forEach((e) => { e.textContent = new Date().getFullYear(); });
 
   /* ================= settings (kept in memory only) ================= */

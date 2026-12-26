@@ -833,6 +833,7 @@
       { id: 'trolley', title: 'Trolley Trials', url: 'trolley', icon: 'animal:capuchin', place: 'jungle' },
       { id: 'daily', title: 'Daily Games', url: 'daily', icon: 'animal:frog', place: 'jungle' },
       { id: 'arcade', title: 'Arcade', url: 'arcade', icon: 'animal:parrot', place: 'jungle' },
+      { id: 'focus', title: 'Focus', url: 'focus', icon: 'animal:sloth', place: 'jungle' },
       { id: 'contact', title: 'Contact', url: 'contact', icon: 'animal:frog' }
     ],
     socials: [
@@ -842,7 +843,7 @@
     ]
   };
   /** page folders that must not be used for new pages */
-  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub', 'puzzle-core', 'daily-desk', 'arcade-kit', 'profiles', 'profile', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
+  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'focus', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub', 'puzzle-core', 'daily-desk', 'arcade-kit', 'profiles', 'profile', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
   const pageSlug = (title, taken = []) => { let b = slugify(title); if (RESERVED.includes(b)) b += '-page'; let s = b, n = 1; while (taken.includes(s)) s = `${b}-${++n}`; return s; };
 
   /* =======================================================================
@@ -850,7 +851,7 @@
      accepts. Until then those values only live in memory for this visit.
      ======================================================================= */
   const CONSENT_KEY = 'harry-consent';
-  const FUNCTIONAL = ['harry-wx', 'harry-sound', 'harry-flappy', 'harry-trolley', 'harry-trivia', 'harry-swing', 'harry-stack', 'harry-snap', 'harry-sloth', 'harry-vocab', 'harry-adders', 'harry-adders-mute', 'harry-gecko', 'harry-grub'];
+  const FUNCTIONAL = ['harry-wx', 'harry-sound', 'harry-flappy', 'harry-trolley', 'harry-trivia', 'harry-swing', 'harry-stack', 'harry-snap', 'harry-sloth', 'harry-vocab', 'harry-adders', 'harry-adders-mute', 'harry-gecko', 'harry-grub', 'harry-focus', 'harry-focus-log'];
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage off */ } }, del(k) { try { localStorage.removeItem(k); } catch (e) { /* storage off */ } } };
   const MEM = {}, subs = [];
   const Consent = {
@@ -1047,7 +1048,8 @@ ${body}
       gecko: ['t', 'h']
     };
     const BESTS = { flappy: 'harry-flappy', swing: 'harry-swing', stack: 'harry-stack', snap: 'harry-snap', grub: 'harry-grub', trolley: 'harry-trolley' };
-    const WATCH = ['harry-trivia', 'harry-sloth', 'harry-vocab', 'harry-gecko'].concat(Object.values(BESTS));
+    const LOG = 'harry-focus-log';      // study time from the Focus page: { dev, days: { iso: { p, t, w, n, r } } }
+    const WATCH = ['harry-trivia', 'harry-sloth', 'harry-vocab', 'harry-gecko', LOG].concat(Object.values(BESTS));
     const E0 = Date.UTC(2026, 10, 1);
     const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
     const dayNum = (iso) => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - E0) / 864e5);
@@ -1061,10 +1063,20 @@ ${body}
     }
     function save(p) { p.upd = Date.now(); ls.set(KEY, JSON.stringify(p)); return !!ls.get(KEY); }
     function remove() { ls.del(KEY); }
+    /* study time: seconds per day from pomodoros (p), timers (t) and the stopwatch (w), n = sessions finished.
+       Every device writes only its own cell and raises r each time, so copies merge without counting anything twice. */
+    const DEV = /^[a-z0-9]{4}$/;
+    const cell = (x) => { const o = {}; ['p', 't', 'w'].forEach((k) => { o[k] = Math.min(86400, Math.max(0, Math.round(+(x || {})[k]) || 0)); }); ['n', 'r'].forEach((k) => { o[k] = Math.min(1e7, Math.max(0, Math.round(+(x || {})[k]) || 0)); }); return o; };
+    /** { iso: { s, p, t, w, n } } — every device added together, days with nothing left out */
+    function studyDays(p) {
+      const out = {};
+      Object.keys((p && p.study) || {}).forEach((iso) => { const d = { s: 0, p: 0, t: 0, w: 0, n: 0 }; Object.values(p.study[iso]).forEach((c) => { ['p', 't', 'w', 'n'].forEach((k) => { d[k] += c[k]; }); }); d.s = d.p + d.t + d.w; if (d.s > 0) out[iso] = d; });
+      return out;
+    }
     /** makes sure a profile (perhaps from someone else's link) has the right shape and nothing odd in it */
     function clean(p) {
       const out = { v: 1, id: String(p.id || '').replace(/[^A-Za-z]/g, '').slice(0, 40), icon: ICON_ANIMALS.includes(p.icon) ? p.icon : 'frog', iconAt: +p.iconAt || 0,
-        made: ISO.test(p.made) ? p.made : today(), d: {}, seen: {}, best: {}, upd: +p.upd || 0 };
+        made: ISO.test(p.made) ? p.made : today(), d: {}, seen: {}, best: {}, study: {}, upd: +p.upd || 0 };
       const num = (x) => (typeof x === 'number' && isFinite(x) ? x : undefined);
       const val = (o, ks) => { const r = {}; if (!o || typeof o !== 'object') return null; ks.forEach((k) => { const v = o[k]; if (k === 's' || k === 'boa') { if (typeof v === 'string' && /^[a-z]{1,8}$/.test(v)) r[k] = v; else if (num(v) != null) r[k] = v; } else if (num(v) != null) r[k] = v; }); if (ISO.test(o.on)) r.on = o.on; return r; };
       DAILY.forEach((g) => {
@@ -1080,6 +1092,10 @@ ${body}
         const s = ((p.seen || {})[g] || []).filter((n) => Number.isInteger(n) && n >= 0 && n < 40000);
         if (s.length) out.seen[g] = [...new Set(s)].sort((a, b) => a - b);
         const b = num((p.best || {})[g]); if (b != null && b > 0) out.best[g] = b;
+      });
+      Object.keys(p.study || {}).forEach((iso) => {
+        if (!ISO.test(iso)) return;
+        Object.keys(p.study[iso] || {}).slice(0, 40).forEach((dev) => { if (DEV.test(dev)) (out.study[iso] = out.study[iso] || {})[dev] = cell(p.study[iso][dev]); });
       });
       return out;
     }
@@ -1106,6 +1122,11 @@ ${body}
         let b = g === 'trolley' ? Math.max(0, ...Object.values(D.best || {}).filter((x) => typeof x === 'number')) : +D.best || 0;
         if (b > (p.best[g] || 0)) { p.best[g] = Math.round(b); changed = true; }
       });
+      const L = readJSON(LOG);
+      if (DEV.test(L.dev || '')) Object.keys(L.days || {}).forEach((iso) => {
+        if (!ISO.test(iso)) return; const c = cell(L.days[iso]), old = (p.study[iso] || {})[L.dev];
+        if (old ? c.r > old.r : c.p + c.t + c.w > 0) { (p.study[iso] = p.study[iso] || {})[L.dev] = c; changed = true; }
+      });
       return changed;
     }
     /** results first copied in on a later day were catch-ups from the archive: they count for scores but not streaks */
@@ -1125,6 +1146,7 @@ ${body}
       });
       Object.keys(q.seen).forEach((g) => { p.seen[g] = [...new Set((p.seen[g] || []).concat(q.seen[g]))].sort((a, b) => a - b); });
       Object.keys(q.best).forEach((g) => { if (q.best[g] > (p.best[g] || 0)) p.best[g] = q.best[g]; });
+      Object.keys(q.study).forEach((iso) => Object.keys(q.study[iso]).forEach((dev) => { const D = (p.study[iso] = p.study[iso] || {}), c = q.study[iso][dev]; if (!D[dev] || c.r > D[dev].r) { D[dev] = c; added++; } }));
       if (q.iconAt > p.iconAt) { p.icon = q.icon; p.iconAt = q.iconAt; }
       if (q.made < p.made) p.made = q.made;
       return added;
@@ -1144,7 +1166,7 @@ ${body}
     soon();
     addEventListener('pagehide', () => { if (tm) { clearTimeout(tm); sync(); } });
 
-    return { KEY, GAMES, ICON, DAILY, MODES, get, save, remove, clean, harvest, merge, create, markSeen, today, dayNum, dayIso };
+    return { KEY, GAMES, ICON, DAILY, MODES, get, save, remove, clean, harvest, merge, create, markSeen, studyDays, today, dayNum, dayIso };
   })();
 
   global.JungleKit = {

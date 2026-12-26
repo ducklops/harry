@@ -10,10 +10,10 @@
       "place": "menu"
     },
     {
-      "id": "shush",
-      "title": "Shush Snake",
-      "url": "shush",
-      "icon": "animal:snake",
+      "id": "focus",
+      "title": "Focus",
+      "url": "focus",
+      "icon": "animal:sloth",
       "place": "jungle"
     },
     {
