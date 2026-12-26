@@ -277,7 +277,7 @@
   <div class="reader-top"><a class="reader-home" id="readerHome" href="./">Harry</a><a class="reader-close" id="readerClose" href="./" aria-label="Back to the jungle">✕</a></div>
   <article class="sheet" id="readerBody"></article>
 </div>
-<footer class="copy" id="copy">Copyright © <span id="yr">2026</span> Ducklops · <a href="./cookies">Cookies</a></footer>
+<footer class="copy" id="copy">Copyright © <span id="yr">2026</span> Ducklops · <a href="./cookies">Cookies</a> · <a href="./sitemap/">Site map</a></footer>
 <div class="hud"><button id="soundBtn" aria-pressed="false" aria-label="Jungle sounds" title="Jungle sounds"><img id="soundIcon" class="px" alt=""></button></div>
 <noscript><div class="noscript">This jungle needs JavaScript switched on.</div></noscript>
 
@@ -1099,7 +1099,7 @@
      ===================================================================== */
   const ROOT = new URL('./', location.href);
   const DRAFT = /[?&]draft\b/.test(location.search);   // console preview: unpublished pages come from this device
-  const APP_PAGES = ['flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'focus', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub'];   // full pages of their own (games etc.) — not shown in the reading view
+  const APP_PAGES = ['flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'focus', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub', 'sitemap'];   // full pages of their own (games etc.) — not shown in the reading view
   let reading = false, readSeq = 0;
   /** {key, fetch, pretty} for an internal page link, otherwise null */
   function pageInfo(u) {

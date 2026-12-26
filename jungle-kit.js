@@ -843,7 +843,7 @@
     ]
   };
   /** page folders that must not be used for new pages */
-  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'focus', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub', 'puzzle-core', 'daily-desk', 'arcade-kit', 'profiles', 'profile', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
+  const RESERVED = ['icons', 'fonts', 'pages', 'index', 'console', 'site', 'favicon', 'cookies', 'flappy', 'trolley', 'trivia', 'arcade', 'swing', 'stack', 'snap', 'shush', 'focus', 'sloth', 'vocab', 'adders', 'daily', 'gecko', 'grub', 'sitemap', 'puzzle-core', 'daily-desk', 'arcade-kit', 'profiles', 'profile', 'share', 'media', '404', 'apple-touch-icon', 'jungle-kit', 'page', 'down', 'status', 'uptime'];
   const pageSlug = (title, taken = []) => { let b = slugify(title); if (RESERVED.includes(b)) b += '-page'; let s = b, n = 1; while (taken.includes(s)) s = `${b}-${++n}`; return s; };
 
   /* =======================================================================

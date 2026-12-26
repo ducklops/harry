@@ -39,6 +39,7 @@ A layered, pixel-art 3D jungle home page for GitHub Pages, with a console for ed
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | The "H" icon |
 | `icons/` | Icons you upload through the console end up here |
 | `robots.txt` | Tells search engines what to read: everything except the console and the old `pages` folder, and where the sitemap is |
+| `sitemap/` | The Jungle map, at harryh.xyz/sitemap: a readable list of every page for people. Pages you add, rename or remove in the console update by themselves under **About Harry**; for a new game, add a line to the right section in `sitemap/index.html` |
 | `sitemap.xml` | The list of pages for search engines: home, the games and the arcade. Add a line if you make a new game |
 | `share/` | The 1200×630 preview pictures shown when a game is shared or turns up in search (`home.jpg`, `trivia.jpg`, `sloth.jpg`, `vocab.jpg`, `adders.jpg`, `flappy.jpg`, `trolley.jpg`, `arcade.jpg`, `focus.jpg`, `swing.jpg`, `stack.jpg`, `snap.jpg`) |
 
@@ -82,7 +83,7 @@ harryh.xyz/focus hangs as a **Focus** sign in the jungle. No sign-up and no serv
 - **Background and sounds.** The live home jungle (the home page at `/?scene=1`), the canopy, the forest floor or a plain colour, with time of day and weather. The soundscape matches the background, or set each part by hand.
 - **Study time.** Each tool has a **Count as study time** switch (on for pomodoros, off for the others), and every session can be added or taken out at the end. The totals, streak and calendar show on the jungle profile and travel with it between devices. Each device keeps its own daily count, so merging never counts anything twice.
 - **Focus together.** Pick a start time and share the link. It carries the start time in GMT, the lengths and the look, and every device works out where the group is, so late joiners land in the right place. Pausing warns that you'll lose sync; **Rejoin the group** catches you up. If a device's clock is more than 2.5 seconds out, the page corrects for it using the website's own time.
-- **Full screen** (F) fills the display with the scene, for a projector. Space starts and pauses.
+- **Big view** (B) fills the browser tab with the timer and leaves the browser itself alone. **Full screen** (F) fills the whole display, for a projector. You can switch between the two. Space starts and pauses.
 
 To change the ready-made pomodoros, edit `BUILT` near the top of `focus/app.js`. The animals and their names are near the top of `focus/looks.js`.
 

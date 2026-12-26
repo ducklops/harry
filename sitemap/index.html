@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../status.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jungle map · Every page on Harry's site</title>
+<meta name="description" content="A map of harryh.xyz: every game, tool and page in one easy list, with a line about each.">
+<link rel="canonical" href="https://harryh.xyz/sitemap/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harry">
+<meta property="og:url" content="https://harryh.xyz/sitemap/">
+<meta property="og:title" content="Jungle map: every page on Harry's site">
+<meta property="og:description" content="Every game, tool and page in one easy list.">
+<meta property="og:image" content="https://harryh.xyz/share/home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1f2e">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --ice: #eef6d8; --lime: #c2ea6a; --gold: #f6d24a; --ink: #071410; --bark: #764a32; }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 16px; }
+  body { margin: 0; min-height: 100vh; background: #0e2018; color: var(--ice); font: 400 1.125rem/1.55 'Atkinson Hyperlegible Next', system-ui, sans-serif; }
+  #bg { position: fixed; inset: 0; z-index: -1; image-rendering: pixelated; }
+  a { color: var(--lime); }
+  :focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+  .skip { position: absolute; left: 8px; top: -80px; z-index: 5; padding: 12px 16px; background: var(--lime); color: var(--ink); font-weight: 700; } .skip:focus { top: 8px; }
+  header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 16px; }
+  .home { display: inline-flex; align-items: center; min-height: 48px; margin-top: 12px; padding: 0 16px; background: #071410; box-shadow: inset 0 0 0 3px rgba(238,246,216,.45); color: var(--ice); font-weight: 600; text-decoration: none; }
+  .home:hover { color: var(--lime); box-shadow: inset 0 0 0 3px var(--lime); }
+  h1, h2 { font-family: 'Lilita One', 'Arial Black', sans-serif; font-weight: 400; line-height: 1.1; }
+  h1 { margin: 24px 0 8px; font-size: clamp(2.5rem, 9vw, 4.5rem); text-shadow: 0 .06em 0 var(--ink); }
+  .intro { margin: 0 0 18px; font-size: 1.25rem; text-shadow: 0 1px 0 var(--ink), 0 0 8px var(--ink); }
+  .jump { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 36px; padding: 0; list-style: none; }
+  .jump a { display: flex; align-items: center; min-height: 48px; padding: 6px 16px; background: #071410; box-shadow: inset 0 0 0 3px var(--lime); font-weight: 600; text-decoration: none; }
+  .jump a:hover { background: var(--lime); color: var(--ink); }
+  /* one liana runs down the page and every section hangs from it as a wooden board */
+  main { position: relative; }
+  main::before { content: ''; position: absolute; left: 32px; top: 0; bottom: 0; width: 8px; background: repeating-linear-gradient(180deg, #237438 0 12px, #1c6034 12px 20px, #3a9c3a 20px 24px); box-shadow: 0 0 0 4px #0b1622; }
+  section { position: relative; margin: 0 0 36px; background: #0c2217; box-shadow: 0 0 0 4px #1e120c, 0 0 0 10px var(--bark), 0 0 0 14px #1e120c; }
+  section { margin-inline: 14px; padding: 20px 20px 10px; }
+  h2 { margin: 0; font-size: 1.85rem; color: var(--lime); }
+  .lead { margin: 4px 0 12px; }
+  section ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); column-gap: 24px; }
+  li { min-width: 0; }
+  section li { border-top: 2px solid rgba(238,246,216,.2); }
+  section li a { display: flex; align-items: center; gap: 16px; height: 100%; min-height: 76px; padding: 12px 8px; color: var(--ice); text-decoration: none; }
+  section li img { flex: none; width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; } section li img:not([src]) { visibility: hidden; }
+  section li b { display: block; font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: var(--ice); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .d { display: block; margin-top: 5px; }
+  section li a:hover { background: #1c4a2a; } section li a:hover b { color: var(--lime); }
+  footer { padding-bottom: 28px; } footer p { display: inline-block; margin: 0; padding: 8px 14px; background: #071410; font-size: 1rem; }
+  @media (forced-colors: active) { section { border: 2px solid; } main::before, #bg { display: none; } }
+  @media print { #bg, .home, .jump, main::before, .skip, footer { display: none; } body, section, .d, h1, h2, section li b { background: none; color: #000; text-shadow: none; box-shadow: none; } section { break-inside: avoid; margin-bottom: 12px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#map">Skip to the map</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header>
+  <a class="home" href="../">Back to the home page</a>
+  <h1>Jungle map</h1>
+  <p class="intro">Every page on the site, and what you'll find there.</p>
+  <nav aria-label="Sections of the map"><ul class="jump"><li><a href="#play">Daily games</a></li><li><a href="#arcade">Jungle Arcade</a></li><li><a href="#study">Study and classroom</a></li><li><a href="#about">About Harry</a></li><li><a href="#you">You and this site</a></li></ul></nav>
+</header>
+<main id="map" tabindex="-1">
+  <section aria-labelledby="play">
+    <h2 id="play">Daily games</h2>
+    <p class="lead">New every day at midnight, UK time</p>
+    <ul>
+      <li><a href="../daily/"><img data-icon="frog" alt="" width="44" height="44"><span><b>Daily Games</b><span class="d">Today's checklist, with all your scores in one place to share.</span></span></a></li>
+      <li><a href="../trivia/"><img data-icon="frog" alt="" width="44" height="44"><span><b>Tree-Frog Trivia</b><span class="d">A daily quiz that climbs from the forest floor to the canopy.</span></span></a></li>
+      <li><a href="../sloth/"><img data-icon="sloth" alt="" width="44" height="44"><span><b>Sloth Scramble</b><span class="d">Daily crosswords: a quick mini and a large one.</span></span></a></li>
+      <li><a href="../vocab/"><img data-icon="toucan" alt="" width="44" height="44"><span><b>Vocab Vine</b><span class="d">Three short word games a day.</span></span></a></li>
+      <li><a href="../gecko/"><img data-icon="gecko" alt="" width="44" height="44"><span><b>Gecko Grid</b><span class="d">A themed wordsearch in medium and hard.</span></span></a></li>
+      <li><a href="../trolley/"><img data-icon="capuchin" alt="" width="44" height="44"><span><b>Trolley Trials</b><span class="d">Sixty seconds of bargain hunting in a jungle market. A new shop each day.</span></span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="arcade">
+    <h2 id="arcade">Jungle Arcade</h2>
+    <p class="lead">Play as often as you like</p>
+    <ul>
+      <li><a href="../arcade/"><img data-icon="parrot" alt="" width="44" height="44"><span><b>The Arcade</b><span class="d">All the arcade cabinets, side by side.</span></span></a></li>
+      <li><a href="../flappy/"><img data-icon="macaw" alt="" width="44" height="44"><span><b>Jungle Flappy</b><span class="d">Flap a bird through the trees.</span></span></a></li>
+      <li><a href="../swing/"><img data-icon="monkey" alt="" width="44" height="44"><span><b>Vine Swing</b><span class="d">Swing a monkey across the crocodile river.</span></span></a></li>
+      <li><a href="../stack/"><img data-icon="capuchin" alt="" width="44" height="44"><span><b>Canopy Stack</b><span class="d">Drop planks to build a treehouse up to the stars.</span></span></a></li>
+      <li><a href="../snap/"><img data-icon="chameleon" alt="" width="44" height="44"><span><b>Tongue Snap</b><span class="d">Catch bugs with a chameleon's tongue.</span></span></a></li>
+      <li><a href="../grub/"><img data-icon="iguana" alt="" width="44" height="44"><span><b>Grub Sort</b><span class="d">Sort 30 jungle words into the right baskets.</span></span></a></li>
+      <li><a href="../adders/"><img data-icon="snake" alt="" width="44" height="44"><span><b>Snakes and 'Adders</b><span class="d">Snakes and ladders for 2 to 6 players on one device.</span></span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="study">
+    <h2 id="study">Study and classroom</h2>
+    <p class="lead">Tools for getting things done</p>
+    <ul>
+      <li><a href="../focus/"><img data-icon="sloth" alt="" width="44" height="44"><span><b>Focus</b><span class="d">Pomodoros, race timers, a stopwatch and a clock. Study in sync with friends.</span></span></a></li>
+      <li><a href="../shush/"><img data-icon="snake" alt="" width="44" height="44"><span><b>Shush Snake</b><span class="d">A noise meter: too loud, and the snake eats the animals.</span></span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="about">
+    <h2 id="about">About Harry</h2>
+    <p class="lead">Who&#x27;s behind the jungle</p>
+    <ul id="own">
+      <li data-page="about"><a href="../about/"><img data-icon="monkey" alt="" width="44" height="44"><span><b>About</b><span class="d">Hello from Harry.</span></span></a></li>
+      <li data-page="whats-new"><a href="../whats-new/"><img data-icon="lemur" alt="" width="44" height="44"><span><b>What's New</b><span class="d">What's happened recently, with Harry's latest film review.</span></span></a></li>
+      <li data-page="contact"><a href="../contact/"><img data-icon="turtle" alt="" width="44" height="44"><span><b>Contact</b><span class="d">How to get in touch.</span></span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="you">
+    <h2 id="you">You and this site</h2>
+    <p class="lead">Your stats, your privacy, and how the site is doing</p>
+    <ul>
+      <li><a href="../profiles/"><img data-icon="elephant" alt="" width="44" height="44"><span><b>Jungle profile</b><span class="d">Your streaks, scores and study time. No sign-up.</span></span></a></li>
+      <li><a href="../cookies/"><img data-icon="tiger" alt="" width="44" height="44"><span><b>Cookies and privacy</b><span class="d">What's kept on your device, and how to change it.</span></span></a></li>
+      <li><a href="../down/"><img data-icon="morpho" alt="" width="44" height="44"><span><b>Site status</b><span class="d">Whether everything's working, and past downtime.</span></span></a></li>
+    </ul>
+  </section>
+</main>
+<footer><p>Copyright © <span class="yr">2026</span> Ducklops · <a href="../cookies/">Cookies</a></p></footer>
+<script src="../jungle-kit.js"></script>
+<script>
+(() => {
+  'use strict';
+  // the list above is plain HTML, so it works without any of this
+  const K = JungleKit; document.querySelector('.yr').textContent = new Date().getFullYear();
+  const icons = () => document.querySelectorAll('img[data-icon]:not([src])').forEach((i) => { i.src = K.animalIconURL(i.dataset.icon, 40); }); icons();
+
+  function paint() {
+    const cv = document.getElementById('bg'), PX = Math.max(2, Math.min(5, Math.round(Math.min(innerWidth, innerHeight) / 220))), W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX);
+    cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
+    const c = cv.getContext('2d', { willReadFrequently: true }), P = new K.Painter(c, 27), T = K.TONES; K.setGrade({ mul: [0.92, 1, 0.95], sat: 1 });
+    P.vgrad(0, 0, W, H, [[0, '#6aa88a'], [0.5, '#c2dcae'], [1, '#2c5a3a']]);
+    for (let i = 0; i < 26; i++) P.clump(W * (i / 25), H * (0.6 + P.r() * 0.1), 12 + P.r() * 14, T.leafTeal, [0, -1]);
+    [0.05, 0.95].forEach((x) => P.trunk(W * x, -5, H + 5, W * 0.06, W * 0.084, T.barkCool));
+    for (let i = 0; i < 20; i++) { P.clump(P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [0.5, -1]); P.clump(W - P.r() * W * 0.26, P.r() * H * 0.25, 8 + P.r() * 10, T.leafA, [-0.5, -1]); }
+    for (let i = 0; i < 14; i++) P.frond(P.r() * W, H + 4, 22 + P.r() * 18, -Math.PI / 2 + (P.r() - 0.5) * 1.6, T.leafB);
+    K.finalize(c, W, H, { haze: 0.08, hazeColor: '#d6ecd6' }); cv.style.filter = 'brightness(.45) saturate(.9)';
+  }
+  paint(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 250); });
+
+  // pages added, renamed or removed in the console show up here by themselves
+  fetch('../site.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((s) => {
+    const own = document.getElementById('own'), slug = (u) => String(u || '').replace(/^[./]+|\/+$/g, ''), pages = (s.pages || []).filter((p) => p && p.url), known = new Set([...document.querySelectorAll('section a')].map((a) => slug(a.getAttribute('href'))));
+    own.querySelectorAll('[data-page]').forEach((li) => { const p = pages.find((x) => slug(x.url) === li.dataset.page); if (!p) li.remove(); else if (p.title) li.querySelector('b').textContent = p.title; });
+    pages.forEach((p) => {
+      if (known.has(slug(p.url))) return; const ext = /^https?:/i.test(p.url), li = document.createElement('li'), a = document.createElement('a'), sp = document.createElement('span'), b = document.createElement('b');
+      a.href = ext ? K.safeHref(p.url) : '../' + slug(p.url); b.textContent = p.title || slug(p.url); sp.appendChild(b); a.innerHTML = K.iconHTML(p, 'page', '../', {}, 40); a.appendChild(sp); li.appendChild(a); own.appendChild(li);
+    });
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

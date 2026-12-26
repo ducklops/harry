@@ -21,7 +21,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tabs button { background: none; box-shadow: none; }
 .tabs button[aria-selected=true] { background: var(--lime); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
 .tools { display: flex; gap: 8px; justify-self: end; }
-@media (max-width: 1240px) { .tools .key span { display: none; } .tools .key { width: 44px; padding: 0; } }
+@media (max-width: 1420px) { .tools .key span { display: none; } .tools .key { width: 44px; padding: 0; } }
 @media (max-width: 860px) { .bar { grid-template-columns: 1fr auto; } .tabs { grid-column: 1 / -1; grid-row: 2; } .tabs button { flex: 1 0 auto; padding: 0 11px; } }
 @media (max-width: 420px) { .tabs button { font-size: 12px; letter-spacing: .04em; padding: 0 8px; } }
 
@@ -126,7 +126,7 @@ dialog::backdrop { background: rgba(3,10,7,.72); }
 .toast { position: fixed; z-index: 60; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); padding: 12px 16px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--lime); font-size: 16px; }
 .copy { position: relative; z-index: 2; width: fit-content; margin: 0 auto 14px; padding: 4px 10px; background: rgba(7,14,22,.6); font: 12px var(--pix); letter-spacing: .16em; text-transform: uppercase; } .copy a { color: inherit; }
 
-/* ---------- full screen: the scene fills the room ---------- */
+/* ---------- big view: the scene fills the tab, or the whole screen ---------- */
 body.big { overflow: hidden; } body.big :is(.bar, .chips, .below, .copy, .look, .elsewhere, .groupbar) { display: none; }
 body.big #tool .frame { position: fixed; inset: 0; z-index: 10; margin: 0; box-shadow: none; } body.big .stage { height: 100vh; height: 100dvh; }
 body.big .face { position: absolute; left: 50%; top: 2.4vh; transform: translateX(-50%); padding: 10px 26px; background: rgba(7,14,22,.78); } body.big .digits { font-size: 15vmin; } body.big .frame:not(.ring):not(.plain):not(.clock) .under { display: none; }

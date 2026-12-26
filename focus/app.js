@@ -226,14 +226,14 @@
     $('#phase').textContent = S.tab === 'pomo' ? (P.phase === 'wait' ? NAME.wait : P.phase === 'focus' ? `Focus · ${P.round} of ${S.cfg.r}` : NAME[P.phase]) : S.tab === 'timer' ? 'Timer' : S.tab === 'sw' ? 'Stopwatch' : '';
     $('#phase').hidden = S.tab === 'clock';
     // buttons
-    let c = '', big = document.body.classList.contains('big');
+    let c = '';
     if (S.tab === 'pomo') {
       const g = P.group, begun = P.sess && !P.sess.closed;
       c = P.run ? (P.phase === 'wait' ? '' : btn('p-pause', 'Pause', 'big')) : btn('p-go', leftOf(P) < P.dur ? 'Carry on' : P.phase === 'focus' ? 'Start focus' : 'Start break', g && !g.sync ? 'big' : 'go big');
       if (g && !g.sync) c += btn('g-sync', 'Rejoin the group', 'go'); if (g) c += btn('g-leave', 'Leave group'); else { c += btn('p-skip', P.phase === 'focus' ? 'Skip to break' : 'Skip break') + btn('p-reset', 'Reset round'); if (begun || P.round > 1 || P.phase !== 'focus') c += btn('p-finish', 'Finish session'); }
     } else if (S.tab === 'timer') c = btn(TM.run ? 't-pause' : 't-go', TM.run ? 'Pause' : TM.over ? 'Go again' : TM.left < TM.dur ? 'Carry on' : 'Start', TM.run ? 'big' : 'go big') + btn('t-add', '+1 min') + btn('t-reset', 'Reset');
     else if (S.tab === 'sw') { const e = swNow(); c = btn(SW.run ? 's-pause' : 's-go', SW.run ? 'Pause' : e ? 'Carry on' : 'Start', SW.run ? 'big' : 'go big') + btn('s-lap', 'Lap', '', SW.run ? '' : 'disabled') + btn('s-finish', 'Finish', '', e || SW.run ? '' : 'disabled'); }
-    if (big) c += btn('small', 'Exit full screen'); $('#controls').innerHTML = c;
+    c += bigBtns(); $('#controls').innerHTML = c;
     $('#hint').innerHTML = S.tab === 'pomo' ? (P.group ? '' : nextUp()) : '';
     $('#soundBtn').setAttribute('aria-pressed', S.snd.on); renderGroup(); renderBelow(); wake(); tickText();
   }
@@ -272,7 +272,7 @@
     const on = S.tab === 'shush', box = $('#shushframe'); $('#bg').classList.toggle('off', on); SND.set({ hush: on });
     if (on && !box.firstChild) { const f = document.createElement('iframe'); f.allow = 'microphone; fullscreen'; f.title = 'Shush Snake, the jungle noise meter'; f.src = '../shush/?embed=1'; box.appendChild(f); }
     if (!on && box.firstChild) box.innerHTML = '';          // leaving the tab turns the mic off
-    if (on) { const a = active(), t = a || idleTool(), act = { pomo: P.run ? 'p-pause' : 'p-go', timer: 't-pause', sw: 's-pause' }[t.tab]; $('#strip').innerHTML = `<span class="phase">${ESC(t.name)}</span><div class="digits"></div>${t.tab === 'pomo' && P.phase === 'wait' ? '' : btn(act, a ? 'Pause' : 'Start focus', a ? '' : 'go')}${document.body.classList.contains('big') ? btn('small', 'Exit full screen') : ''}`; }
+    if (on) { const a = active(), t = a || idleTool(), act = { pomo: P.run ? 'p-pause' : 'p-go', timer: 't-pause', sw: 's-pause' }[t.tab]; $('#strip').innerHTML = `<span class="phase">${ESC(t.name)}</span><div class="digits"></div>${t.tab === 'pomo' && P.phase === 'wait' ? '' : btn(act, a ? 'Pause' : 'Start focus', a ? '' : 'go')}${bigBtns()}`; }
   }
 
   /* =====================================================================
@@ -331,7 +331,7 @@
   function setDlg() {
     const o = S.opt; open('Settings', `${switchHTML('autoB', 'Start breaks by themselves', o.autoB)}${switchHTML('autoF', 'Start the next round by itself after a break', o.autoF)}${switchHTML('notify', 'Show a notification when time\'s up', o.notify)}${switchHTML('wake', 'Keep the screen on while something\'s running', o.wake)}${switchHTML('h24', '24-hour time', o.h24)}
       <h3>Daily study goal</h3>${seg('goal', [[30, '30 min'], [60, '1 h'], [120, '2 h'], [180, '3 h'], [240, '4 h'], [360, '6 h']], o.goal)}<h3>Your pomodoros and timers</h3><div class="row" style="margin-top:0">${btn('mine', 'Save, download or import')}</div>
-      <h3>Keyboard</h3><p class="note" style="margin-top:0">Space starts and pauses. F is full screen, L is lap, M turns the jungle sounds on and off, and 1 to 5 switch tabs.</p><div class="row"><button type="button" class="btn go" data-act="close">Done</button></div>`, (b) => {
+      <h3>Keyboard</h3><p class="note" style="margin-top:0">Space starts and pauses. B fills this tab with the timer, F fills the whole screen, L is lap, M turns the jungle sounds on and off, and 1 to 5 switch tabs.</p><div class="row"><button type="button" class="btn go" data-act="close">Done</button></div>`, (b) => {
       wireSeg(b, (n, v) => { o.goal = +v; render(); save(); });
       b.addEventListener('change', async (e) => { const w = e.target.dataset.sw; if (!w) return; if (w === 'notify' && e.target.checked) { if (!('Notification' in window)) { e.target.checked = false; toast('This browser can\'t show notifications.'); return; } const r = await Notification.requestPermission(); if (r !== 'granted') { e.target.checked = false; toast('Your browser blocked notifications for this site.'); return; } } o[w] = e.target.checked; render(); save(); });
     });
@@ -437,7 +437,7 @@
       case 'g-sync': if (P.run && P.phase === 'focus') accrue(P, 'pomo', P.endAt); P.group.sync = true; P.group.at = -1; P.run = false; checkClock(); groupSync(true); if (P.group) toast('Back in sync.'); return;
       case 'look': lookDlg(); return; case 'make': edit(null); return; case 'mine': mineDlg(); return; case 'import': $('#file').click(); return; case 'savetimer': saveTimerDlg(); return;
       case 'downall': download('my-focus-timers', { app: 'harry-focus', v: 1, items: S.saved }); return;
-      case 'testalarm': SND.alarm(S.snd.alarm, 1); return; case 'close': dlg.close(); return; case 'small': big(false); return;
+      case 'testalarm': SND.alarm(S.snd.alarm, 1); return; case 'close': dlg.close(); return; case 'small': big(false); return; case 'fill': big('tab'); return; case 'full': big('full'); return;
       case 'cleartasks': S.tasks = S.tasks.filter((t) => !t.d); renderBelow(); save(); return;
       case 'copylaps': copy(SW.laps.map((t, i) => `Lap ${i + 1}: ${hms(t - (SW.laps[i - 1] || 0), true)}.${String(Math.floor((t - (SW.laps[i - 1] || 0)) % 1000 / 10)).padStart(2, '0')}`).join('\n'), 'Laps copied'); return;
       case 'flip': { const o = { pomo: P, timer: TM, sw: SW }[S.tab], s = o.sess; s.counted = !s.counted; logSync(s); setTimeout(renderBelow, 90); save(); return; }
@@ -463,18 +463,26 @@
     if (t.dataset.sw === 'count') { S.count[S.tab] = t.checked; const o = { pomo: P, timer: TM, sw: SW }[S.tab]; if (o.sess && !o.sess.closed) { o.sess.counted = t.checked; logSync(o.sess); } setTimeout(renderBelow, 90); save(); }
     if (t.dataset.sw === 'h24' || t.dataset.sw === 'secs') { S.opt[t.dataset.sw] = t.checked; save(); }
   });
-  $('#sceneBtn').onclick = sceneDlg; $('#soundBtn').onclick = soundDlg; $('#setBtn').onclick = setDlg; $('#lookBtn').onclick = lookDlg; $('#fullBtn').onclick = () => big(true);
+  $('#sceneBtn').onclick = sceneDlg; $('#soundBtn').onclick = soundDlg; $('#setBtn').onclick = setDlg; $('#lookBtn').onclick = lookDlg; $('#fullBtn').onclick = () => big('full'); $('#fillBtn').onclick = () => big('tab');
   $('#file').addEventListener('change', (e) => { importFiles([...e.target.files]); e.target.value = ''; });
   addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]); });
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || dlg.open || e.target.closest('input,textarea,select,[contenteditable]')) return; const k = e.key.toLowerCase();
     if (k === ' ') { if (e.target.closest('button,a,summary')) return; e.preventDefault(); const b = $('#controls .btn.big') || $('#strip .btn'); if (b) b.click(); }
-    else if (k === 'f') big(!document.body.classList.contains('big')); else if (k === 'escape') big(false); else if (k === 'l' && S.tab === 'sw' && SW.run) lap(); else if (k === 'm') { S.snd.on = !S.snd.on; SND.set({ on: S.snd.on }); render(); soon(); toast(S.snd.on ? 'Jungle sounds on' : 'Jungle sounds off'); } else if (k >= '1' && k <= '5') go(['pomo', 'timer', 'sw', 'clock', 'shush'][k - 1]);
+    else if (k === 'f') big(isFull() ? wasTab && 'tab' : 'full'); else if (k === 'b') big(!document.body.classList.contains('big') && 'tab'); else if (k === 'escape') big(false); else if (k === 'l' && S.tab === 'sw' && SW.run) lap(); else if (k === 'm') { S.snd.on = !S.snd.on; SND.set({ on: S.snd.on }); render(); soon(); toast(S.snd.on ? 'Jungle sounds on' : 'Jungle sounds off'); } else if (k >= '1' && k <= '5') go(['pomo', 'timer', 'sw', 'clock', 'shush'][k - 1]);
   });
 
   /* ---------- full screen, keeping the screen on, notifications ---------- */
-  function big(on) { const d = document, el = d.documentElement; d.body.classList.toggle('big', on); if (on) { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { const r = f.call(el); if (r && r.catch) r.catch(() => {}); } } else if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); if (on) scrollTo(0, 0); render(); poke(); }
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('big')) big(false); });
+  /* big('tab') fills this browser tab, big('full') fills the whole screen, big(false) goes back to the normal page */
+  const root = document.documentElement, askFull = root.requestFullscreen || root.webkitRequestFullscreen, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement); let wasTab = false;
+  function big(to) {
+    const was = document.body.classList.contains('big'); document.body.classList.toggle('big', !!to);
+    if (to === 'full') { wasTab = was && !isFull(); if (askFull && !isFull()) { const r = askFull.call(root); if (r && r.catch) r.catch(() => {}); } } else { wasTab = to === 'tab'; if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    if (to) scrollTo(0, 0); render(); poke();
+  }
+  // leaving full screen (Esc, or the browser's own button) goes back to whichever view you came from
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => { if (!isFull() && document.body.classList.contains('big') && !wasTab) big(false); else render(); }));
+  const bigBtns = () => (!document.body.classList.contains('big') ? '' : (isFull() ? btn('fill', 'Back to the tab') : askFull ? btn('full', 'Full screen') : '') + btn('small', 'Exit big view'));
   let idle; function poke() { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (document.body.classList.contains('big') && !dlg.open) document.body.classList.add('idle'); }, 3200); } ['pointermove', 'pointerdown', 'keydown'].forEach((n) => addEventListener(n, poke, { passive: true }));
   let lock = null, asking = false; async function wake() { const want = S.opt.wake && !document.hidden && (P.run || TM.run || SW.run); if (!navigator.wakeLock || asking) return; try { if (want && !lock) { asking = true; lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } else if (!want && lock) { const l = lock; lock = null; await l.release(); } } catch (e) { lock = null; } asking = false; }
   function notify(t) { if (!S.opt.notify || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return; try { const n = new Notification('Focus', { body: t, icon: '../favicon-512.png', tag: 'harry-focus' }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) { /* some phones only allow these from apps */ } }
