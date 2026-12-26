@@ -1,18 +1,30 @@
 {
-  "id": "letterboxd-review-1651191069",
-  "film": "Elf",
-  "year": "2003",
-  "rating": 4.5,
-  "stars": "★★★★½",
-  "liked": true,
-  "rewatch": true,
-  "watched": "2026-12-24",
+  "id": "letterboxd-review-1654234870",
+  "film": "In a Holidaze",
+  "year": "2026",
+  "rating": 2.5,
+  "stars": "★★½",
+  "liked": false,
+  "rewatch": false,
+  "watched": "2026-12-25",
   "spoilers": false,
-  "link": "https://letterboxd.com/harryhayw/film/elf/",
-  "poster": "letterboxd/poster.jpg?v=1651191069",
+  "link": "https://letterboxd.com/harryhayw/film/in-a-holidaze/",
+  "poster": "letterboxd/poster.jpg?v=1654234870",
   "paragraphs": [
     {
-      "text": "Yes, this is the best Christmas film.",
+      "text": "Netflix has done worse, they’ve probably done better too.",
+      "quote": false
+    },
+    {
+      "text": "It had an amazing cast who all feel like a family with each other, but the three who are meant to be in like a love triangle have no chemistry with each other.\nI’d have been perfectly happy with Andrew or Theo, and lowk Rob Lowe.",
+      "quote": false
+    },
+    {
+      "text": "But yeah Netflix Christmas film. Didn’t manage to ruin Christmas.",
+      "quote": false
+    },
+    {
+      "text": "Overall, I’m being generous when I say 2.5/5. Happy Christmas, everyone.",
       "quote": false
     }
   ],
